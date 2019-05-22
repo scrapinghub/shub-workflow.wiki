@@ -1,1 +1,3 @@
-Welcome to the shub-workflow wiki!
+# Table of contents
+
+* [Basic Tutorial](https://github.com/scrapinghub/shub-workflow/wiki/Basic-Tutorial)
