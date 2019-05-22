@@ -103,3 +103,11 @@ crawl_manager.py amazon.com --spider-args='{"department": "books", "search_strin
 ```
 
 The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package, the protagonist of the following section.
+
+# Adding stability, resumability and traceability with a crawl frontier
+
+For big crawls, a single spider job is usually problematic. If the spider is stopped for any reason, you have to recrawl from zero, thus loosing time and costs in resources. If you are reading this documentation, I don't have to explain all the pain that stops means with huge crawls when you run single job crawls: you are here because you are searching for a better approach for your project.
+
+A crawl frontier is a store of requests that can be filled and consumed progressively by different processes. ScrapyCloud provides a native crawl frontier, Hubstorage Crawl Frontier (HCF). And we provide an [HCF backend](https://github.com/scrapinghub/hcf-backend) for [Frontera](https://github.com/scrapinghub/frontera), a framework for development of crawl frontier handlers. For scrapy spides, the equation is completed with [scrapy-frontera](https://github.com/scrapinghub/scrapy-frontera), which provides a scrapy scheduler that supports Frontera without loosing any native behavior of the scrapy scheduler, so migrating a spider to frontera is painless.
+
+The present section will be dedicated to combine these tools.
