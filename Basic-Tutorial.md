@@ -87,7 +87,8 @@ The following two options come from the [base workflow manager](https://github.c
 
 - override the method `workflow_loop(self)`, which defines the actions performed on each loop and returns a boolean which determines whether looping must continue (`True`) or stop (`False`)
 
-- set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop execution (except if you set `loop_mode = 0`, which disables looping). You can override the default looping value you set in your class with the command line option `--loop-mode`.
+- set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop execution (except if you set `loop_mode = 0`, which disables looping). You can override the default looping value you set in your class with the command line option `--loop-mode`. In the case of the crawl manager, by default the loop mode is disabled, so it schedules the spider once and then exits. However, if you enable it, it will only try to schedule on each cycle the same spider again and again, with the same parameters.
 
 Another configuration inherited from the base workflow manager allows to set the maximal number of children jobs that can be running at a given moment. By default there is no maximal. You can put a limit to this number either by class attribute `default_max_jobs`, or by command line option `--max-running-jobs`.
 
+The remaining set of options are added by the `CrawlManager` class itself and they are self explicative.
