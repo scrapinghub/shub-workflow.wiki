@@ -166,6 +166,11 @@ The first step is to add scrapy-frontera and hcf-backend in your project require
 From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst), this is the basic configuration you need to apply in order to replace the native Scrapy scheduler by the `scrapy-frontera` one:
 
 ```
+# shut up frontera DEBUG flooding
+import logging                                                                                                                                                                  
+logger = logging.getLogger("manager.components")
+logger.setLevel(logging.INFO)
+
 SCHEDULER = 'scrapy_frontera.scheduler.FronteraScheduler'
 
 DOWNLOADER_MIDDLEWARES = {
@@ -190,12 +195,12 @@ class MyBroadCrawlSpider(Spider):
 
     def parse(self, response):
         urls = set()
-        for link in response.xpath('//a/@href'):
+        for link in response.xpath('//a/@href').extract():
             url = response.urljoin(link)
             if url not in urls:
                 urls.add(url)
                 yield Request(url)
-        yield {"url": response.url, status: response.status, "urls": urls}
+        yield {"url": response.url, "status": response.status, "urls": urls}
 ```
 
 
