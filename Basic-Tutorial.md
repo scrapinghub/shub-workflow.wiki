@@ -110,7 +110,7 @@ Another configuration inherited from the base workflow manager allows to set the
 
 The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 
-So, lets exemplify the usage of the crawl manager. Let suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`. From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
+So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`. From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
 crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}' --project-id=999999
@@ -130,6 +130,8 @@ When working with spiders we can identify two differentiated roles: a producer r
 * Dequeuing requests into the downloader, under specific prioritization rules.
 
 On the other hand, the [scheduler](https://github.com/scrapinghub/scrapy-frontera/blob/master/scrapy_frontera/scheduler.py) implemented in the `scrapy-frontera` package, which is a subclass of the scrapy scheduler, provides interface with `Frontera` and allows, either from spider code or configured by project settings, to send specific requests to `Frontera` backend. In this way, the `Frontera` backend assumes the responsibility of queuing, dequeuing and prioritization of requests sent to/read from it, while the remaining requests follow the usual flow within Scrapy backend. Still, the scheduler asks for requests from the `Frontera` backend, adapts them and puts them into their local queues. Important to notice here is that the scheduler asks for requests from the backend only if its own local queues are empty. So, requests in local queues has always priority over those in `Frontera` backend queues.
+
+So, when using an external frontier, like HCF, we can separate producer and consumer roles into different spiders, and so this division of roles becomes more evident. But whether we separate roles or not, depends on our specific implementation. It is possible to easily adapt a scrapy spider in order to work with HCF with minimal effort, both as producer and consumer. However, separation of roles into separated spiders (a producer spider and a consumer spider) is almost always much more convenient. That leads to more maintainable and easier to handle project architecture, as we will see.
 
 Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py). If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
 
@@ -155,5 +157,43 @@ setup(
 )
 ```
 
+Follow command line help for instructions of usage.
+
 # Preparing a Scrapy project for a crawl frontier with `scrapy-frontera`
 
+The first step is to add scrapy-frontera and hcf-backend in your project requirements. Then, configure your project to work with scrapy-frontera:
+
+From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst), this is the basic configuration you need to apply in order to replace the native Scrapy scheduler by the `scrapy-frontera` one:
+
+```
+SCHEDULER = 'scrapy_frontera.scheduler.FronteraScheduler'
+
+DOWNLOADER_MIDDLEWARES = {
+    'scrapy_frontera.middlewares.SchedulerDownloaderMiddleware': 0,
+}
+
+SPIDER_MIDDLEWARES = {
+    'scrapy_frontera.middlewares.SchedulerSpiderMiddleware': 0,
+}
+```
+
+Let's start by configuring a spider to be both a producer and a consumer. Let's suppose we have the following spider:
+
+```
+from scrapy import Spider, Request                                                                                                                                              
+
+class MyBroadCrawlSpider(Spider):
+    name = 'mybroadcrawlspider'
+
+    def start_requests(self):
+        yield Request(url=self.start_url)
+
+    def parse(self, response):
+        urls = set()
+        for link in response.xpath('//a/@href'):
+            url = response.urljoin(link)
+            if url not in urls:
+                urls.add(url)
+                yield Request(url)
+        yield {"url": response.url, status: response.status, "urls": urls}
+```
