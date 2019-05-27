@@ -169,6 +169,7 @@ From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera
 # shut up frontera DEBUG flooding
 import logging                                                                                                                                                                  
 logger = logging.getLogger("manager.components")
+logger = logging.getLogger("manager")
 logger.setLevel(logging.INFO)
 
 SCHEDULER = 'scrapy_frontera.scheduler.FronteraScheduler'
@@ -184,8 +185,11 @@ SPIDER_MIDDLEWARES = {
 
 Let's start by configuring a spider to be both a producer and a consumer. Let's suppose we have the following spider:
 
+
 ```
-from scrapy import Spider, Request                                                                                                                                              
+from scrapy import Spider, Request
+from scrapy.utils.request import request_fingerprint
+
 
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
@@ -194,14 +198,35 @@ class MyBroadCrawlSpider(Spider):
         yield Request(url=self.start_url)
 
     def parse(self, response):
-        urls = set()
+        urls = {}
         for link in response.xpath('//a/@href').extract():
             url = response.urljoin(link)
-            if url not in urls:
-                urls.add(url)
-                yield Request(url)
-        yield {"url": response.url, "status": response.status, "urls": urls}
+            request = Request(url)
+            fp = request_fingerprint(request)
+            if fp not in urls:
+                urls[fp] = url 
+                yield request
+        yield {
+            "url": response.url,
+            "title": (response.xpath('//title/text()').extract() + [''])[0].strip(),
+            "urls": list(urls.values()),                                                                                                                                        
+        }
 ```
 
+This is a broad crawl spider that admits a starting url via spider argument (`start_url`). Most probably it will stop only when operating system terminates it after there is not enough memory or disk available for storing all the generated requests, unless you set some `CLOSESPIDER_*` limit. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings:
+
+```
+class MyBroadCrawlSpider(Spider):
+    name = 'mybroadcrawlspider'
+
+    custom_settings = {
+        HCF_PROJECT: 22953,
+        HCF_PRODUCER_FRONTIER: name,
+        HCF_CONSUMER_FRONTIER: name,
+        HCF_PRODUCER_NUMBER_OF SLOTS: 32
+    }
+
+    (...)
+```
 
 [WIP...]
