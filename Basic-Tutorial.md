@@ -17,7 +17,7 @@ Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow
 
 # Simplest workflow with one spider task.
 
-The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `crawl_manager.py`:
+The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `bin/crawl_manager.py`:
 
 ```
 from shub_workflow.crawl import CrawlManager
@@ -25,6 +25,20 @@ from shub_workflow.crawl import CrawlManager
 if __name__ == '__main__':
     crawl_manager = CrawlManager()
     crawl_manager.run()
+```
+
+and declare it on your project `setup.py`, in the scripts section. For example:
+
+```
+from setuptools import setup, find_packages                                                                                                                                     
+
+setup(
+    name             = 'project',
+    version          = '1.0',
+    packages         = find_packages(),
+    scripts = ['bin/crawl_manager.py'],
+    entry_points     = {'scrapy': ['settings = myproject.settings']}
+)
 ```
 
 Let's analyze the help printed when the script is called without parameters from command line:
@@ -102,7 +116,7 @@ So, lets exemplify the usage of the crawl manager. Let suppose you have a spider
 crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}' --project-id=999999
 ```
 
-The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package, the protagonist of the following section.
+The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package.
 
 # Adding stability, resumability and traceability with a crawl frontier
 
@@ -115,4 +129,31 @@ When working with spiders we can identify two differentiated roles: a producer r
 * Queuing requests coming from spider, by default into a dual memory/disk queue
 * Dequeuing requests into the downloader, under specific prioritization rules.
 
-On the other hand, the [scheduler](https://github.com/scrapinghub/scrapy-frontera/blob/master/scrapy_frontera/scheduler.py) implemented in the `scrapy-frontera` package, which is a subclass of the scrapy scheduler, provides interface with `Frontera` and allows, either from spider code or configured by project settings, to send specific requests to `Frontera` backend. In this way, the `Frontera` backend assumes the responsibility of queuing, dequeuing and prioritization of requests sent to/read from it, while the remaining requests follow the usual flow within Scrapy backend. Still, the scheduler asks for requests from the `Frontera` backend, adapts them and puts them into their local queues. Important to notice here is that the scheduler asks for requests from the backend only if its own local queues are empty.
+On the other hand, the [scheduler](https://github.com/scrapinghub/scrapy-frontera/blob/master/scrapy_frontera/scheduler.py) implemented in the `scrapy-frontera` package, which is a subclass of the scrapy scheduler, provides interface with `Frontera` and allows, either from spider code or configured by project settings, to send specific requests to `Frontera` backend. In this way, the `Frontera` backend assumes the responsibility of queuing, dequeuing and prioritization of requests sent to/read from it, while the remaining requests follow the usual flow within Scrapy backend. Still, the scheduler asks for requests from the `Frontera` backend, adapts them and puts them into their local queues. Important to notice here is that the scheduler asks for requests from the backend only if its own local queues are empty. So, requests in local queues has always priority over those in `Frontera` backend queues.
+
+Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py). If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
+
+```
+from hcf_backend.utils.hcfpal import HCFPalScript
+
+if __name__ == '__main__':
+    script = HCFPalScript()
+    script.run()
+```
+
+and declare it in your project `setup.py`:
+
+```
+from setuptools import setup, find_packages                                                                                                                                     
+
+setup(
+    name             = 'project',
+    version          = '1.0',
+    packages         = find_packages(),
+    scripts = ['bin/crawl_manager.py', 'bin/hcfpal.py'],
+    entry_points     = {'scrapy': ['settings = myproject.settings']}
+)
+```
+
+# Preparing a Scrapy project for a crawl frontier with `scrapy-frontera`
+
