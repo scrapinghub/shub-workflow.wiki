@@ -271,5 +271,8 @@ PROJECT_ID=<project id> scrapy crawl mybroadcrawlspider -o items.jl
 
 If you want to split the crawl into small jobs that stop automatically (and that you can resume later), you can either use one of the `CLOSESPIDER_*` settings, or limit the job length via any of the hcf settings `HCF_CONSUMER_MAX_BATCHES` or `HCF_CONSUMER_MAX_REQUESTS` (see [hcf-backend code docstring](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/backend.py))
 
+And remember that you can inspect the content of the frontier at any time with the `hcfpal.py` tool.
+
+# Crawl frontier with crawl manager.
 
 [WIP...]
