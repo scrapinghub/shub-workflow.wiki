@@ -263,11 +263,13 @@ PROJECT_ID=<project id> scrapy crawl mybroadcrawlspider -a start_url=<a starting
 This crawl, as in the previous version, will ideally run "forever". However, it has many advantages with respect to the non crawl frontier version:
 
 - It uses much less memory and disk, because now the requests are sent to the frontier, so risks of stopping because of exhausted memory or disk space due to the amount of requests generated, disappear.
-- If for any reason it stops, you can resume it starting from the point it stopped. Try to cancel the job with Ctrl-C, and then resume with:
+- If for any reason it stops, you can resume it starting from the point it stopped. Try the following: cancel the crawl process with Ctrl-C, and then resume with:
 
 ```
 PROJECT_ID=<project id> scrapy crawl mybroadcrawlspider -o items.jl
 ```
+
+If you want to split the crawl into small jobs that stop automatically (and that you can resume later), you can either use one of the `CLOSESPIDER_*` settings, or limit the job length via any of the hcf settings `HCF_CONSUMER_MAX_BATCHES` or `HCF_CONSUMER_MAX_REQUESTS` (see [hcf-backend code docstring](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/backend.py))
 
 
 [WIP...]
