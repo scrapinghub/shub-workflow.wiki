@@ -15,6 +15,13 @@ Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow
 
 `pip install shub-workflow`
 
+For running examples in this tutorial, you will also need:
+
+```
+pip install hcf-backend
+pip install scrapy-frontera
+```
+
 # Simplest workflow with one spider task.
 
 The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `bin/crawl_manager.py`:
