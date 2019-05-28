@@ -218,7 +218,6 @@ class MyBroadCrawlSpider(Spider):
         yield {
             "url": response.url,
             "title": (response.xpath('//title/text()').extract() + [''])[0].strip(),
-            "status": response.status,
             "urls": list(urls.values()),
         }
 ```
