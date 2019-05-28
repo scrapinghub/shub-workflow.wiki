@@ -246,7 +246,7 @@ class MyBroadCrawlSpider(Spider):
     (...)
 ```
 
-Or even pass the additional settings via command line, without any change in code.
+Or even pass the additional settings via command line, without any change in code, either via `SCRAPY_` prefixed environment variables as usual or, in case of frontera settings, via the spider argument `frontera_settings_json` (see [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst))
 
 In the frontera settings above you could also include the `HCF_PROJECT_ID` setting in order to explicitly indicate the ScrapyCloud project space of the HCF we will work on, as the `scrapy-frontera` README indicates. However, unless you really need to force the project, it is better to leave for the backend to autodetect it. In this way, the project space used will be the project where the spider is running, in case it runs on ScrapyCloud. Or, if you want to run a test in your local environment, you can set the `PROJECT_ID` environment variable in order to indicate the project.
 
