@@ -189,10 +189,17 @@ Let's start by configuring a spider to be both a producer and a consumer. Let's 
 ```
 from scrapy import Spider, Request
 from scrapy.utils.request import request_fingerprint
+from scrapy.utils.httpobj import urlparse_cached
 
 
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
+
+    frontier_settings = { 
+        'HCF_PRODUCER_FRONTIER': name,
+        'HCF_CONSUMER_FRONTIER': name,
+        'FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER': ['parse'],
+    }   
 
     def start_requests(self):
         yield Request(url=self.start_url)
@@ -202,14 +209,16 @@ class MyBroadCrawlSpider(Spider):
         for link in response.xpath('//a/@href').extract():
             url = response.urljoin(link)
             request = Request(url)
-            fp = request_fingerprint(request)
-            if fp not in urls:
-                urls[fp] = url 
-                yield request
+            if urlparse_cached(request).scheme in ('http', 'https'):
+                fp = request_fingerprint(request)                                                                                                                               
+                if fp not in urls:
+                    urls[fp] = url 
+                    yield request
         yield {
             "url": response.url,
             "title": (response.xpath('//title/text()').extract() + [''])[0].strip(),
-            "urls": list(urls.values()),                                                                                                                                        
+            "status": response.status,
+            "urls": list(urls.values()),
         }
 ```
 
@@ -219,10 +228,9 @@ This is a broad crawl spider that admits a starting url via spider argument (`st
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
 
-    custom_settings = {
+    frontier_settings = {
         "HCF_PRODUCER_FRONTIER": name,
         "HCF_CONSUMER_FRONTIER": name,
-        "HCF_PRODUCER_NUMBER_OF_SLOTS": 32,
         "FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER": ['parse'],
     }
 
@@ -231,6 +239,9 @@ class MyBroadCrawlSpider(Spider):
 
 In the custom settings above you could also include the `HCF_PROJECT_ID` setting in order to explicitly indicate the ScrapyCloud project space of the HCF we will work on, as the `scrapy-frontera` README indicates. However, unless you really need to force the project, it is better to leave for the backend to autodetect it. In this way, the project space used will be the project where the spider is running, in case it runs on ScrapyCloud. Or, if you want to run a test in your local environment, you can set the `PROJECT_ID` environment variable in order to indicate the project.
 
-Also, either you run the spider on 
+Either you run the spider on ScrapyCloud or locally, you need to set the ScrapyCloud apikey for access to the HCF. One way is via the setting `HCF_AUTH`, but it is often more convenient to set the environment variable `SH_APIKEY`, because this is the standard way that `scrapinghub` python bindings library works. Deployment of environment variables into a ScrapyCloud project can be done via the project image Dockerfile.
+
+The setting `HCF_PRODUCER_FRONTIER` configures the spider as a producer. The setting `HCF_CONSUMER_FRONTIER` configures it as a consumer. The specified frontier names can be anything, but it is a good practice to use the spider name, as in this example. And of course, if your spider will consume requests from the same frontier it writes to, both settings need to be set to the same value.
+
 
 [WIP...]
