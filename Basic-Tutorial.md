@@ -228,7 +228,7 @@ This is a broad crawl spider that admits a starting url via spider argument (`st
 scrapy crawl mybroadcrawlspider -a start_url=<a starting url> -o items.jl
 ```
 
-Ideally this spider would run forever while crawling the entire web. But for sure it will stop when operating system terminates it after there is not enough memory or disk available for storing all the generated requests and items, unless you set some `CLOSESPIDER_*` limit or stop it manually. So, we have a usual scrapy spider here. Nothing new. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings:
+Ideally this spider would run forever while crawling the entire web. But for sure it will stop when operating system terminates it after there is not enough memory or disk available for storing all the generated requests and items, unless you set some `CLOSESPIDER_*` limit or stop it manually. So, we have a usual scrapy spider here. Nothing new. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings to the spider code:
 
 ```
 class MyBroadCrawlSpider(Spider):
@@ -245,6 +245,8 @@ class MyBroadCrawlSpider(Spider):
 
     (...)
 ```
+
+Or even pass the additional settings via command line, without any change in code.
 
 In the frontera settings above you could also include the `HCF_PROJECT_ID` setting in order to explicitly indicate the ScrapyCloud project space of the HCF we will work on, as the `scrapy-frontera` README indicates. However, unless you really need to force the project, it is better to leave for the backend to autodetect it. In this way, the project space used will be the project where the spider is running, in case it runs on ScrapyCloud. Or, if you want to run a test in your local environment, you can set the `PROJECT_ID` environment variable in order to indicate the project.
 
