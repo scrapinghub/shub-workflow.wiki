@@ -223,7 +223,7 @@ class MyBroadCrawlSpider(Spider):
         "HCF_PROJECT_ID": 22953,
         "HCF_PRODUCER_FRONTIER": name,
         "HCF_CONSUMER_FRONTIER": name,
-        "HCF_PRODUCER_NUMBER_OF SLOTS": 32,
+        "HCF_PRODUCER_NUMBER_OF_SLOTS": 32,
         "FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER": ['parse'],
     }
 
