@@ -175,11 +175,11 @@ From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera
 ```
 # shut up frontera DEBUG flooding
 import logging                                                                                                                                                                  
-logger = logging.getLogger("manager.components")
-logger = logging.getLogger("manager")
-logger.setLevel(logging.INFO)
+logging.getLogger("manager.components").setLevel(logging.INFO)
+logging.getLogger("manager").setLevel(logging.INFO)
 
 SCHEDULER = 'scrapy_frontera.scheduler.FronteraScheduler'
+BACKEND = 'hcf_backend.HCFBackend'
 
 DOWNLOADER_MIDDLEWARES = {
     'scrapy_frontera.middlewares.SchedulerDownloaderMiddleware': 0,
@@ -190,8 +190,7 @@ SPIDER_MIDDLEWARES = {
 }
 ```
 
-Let's start by configuring a spider to be both a producer and a consumer. Let's suppose we have the following spider:
-
+These changes alone will not affect the behavior of a scrapy project, but it will allow to implement spiders that works with HCF. Let's suppose we have the following spider:
 
 ```
 from scrapy import Spider, Request
@@ -229,7 +228,7 @@ This is a broad crawl spider that admits a starting url via spider argument (`st
 scrapy crawl mybroadcrawlspider -a start_url=<a starting url> -o items.jl
 ```
 
-Ideally this spider would run forever while crawling the entire web. But for sure it will stop when operating system terminates it after there is not enough memory or disk available for storing all the generated requests and items, unless you set some `CLOSESPIDER_*` limit or stop it manually. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings:
+Ideally this spider would run forever while crawling the entire web. But for sure it will stop when operating system terminates it after there is not enough memory or disk available for storing all the generated requests and items, unless you set some `CLOSESPIDER_*` limit or stop it manually. So, we have a usual scrapy spider here. Nothing new. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings:
 
 ```
 class MyBroadCrawlSpider(Spider):
