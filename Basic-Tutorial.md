@@ -220,7 +220,6 @@ class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
 
     custom_settings = {
-        "HCF_PROJECT_ID": 22953,
         "HCF_PRODUCER_FRONTIER": name,
         "HCF_CONSUMER_FRONTIER": name,
         "HCF_PRODUCER_NUMBER_OF_SLOTS": 32,
@@ -229,5 +228,9 @@ class MyBroadCrawlSpider(Spider):
 
     (...)
 ```
+
+In the custom settings above you could also include the `HCF_PROJECT_ID` setting in order to explicitly indicate the ScrapyCloud project space of the HCF we will work on, as the `scrapy-frontera` README indicates. However, unless you really need to force the project, it is better to leave for the backend to autodetect it. In this way, the project space used will be the project where the spider is running, in case it runs on ScrapyCloud. Or, if you want to run a test in your local environment, you can set the `PROJECT_ID` environment variable in order to indicate the project.
+
+Also, either you run the spider on 
 
 [WIP...]
