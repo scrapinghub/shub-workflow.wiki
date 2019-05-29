@@ -309,7 +309,7 @@ This way, a single spider job will consume at most 10 HCF batches. Each HCF batc
 
 And remember that you can inspect the content of the frontier at any time with the `hcfpal` tool.
 
-# Crawl frontier with crawl manager.
+# Crawl frontier with crawl manager, and parallelization.
 
 In a previous section we saw how we can automatize the scheduling of a spider via the `shub-workflow` crawl manager. We can use it for rescheduling the spider indefinitely, thus making the global crawl stable along time:
 
@@ -318,6 +318,14 @@ PROJECT_ID=<project id> crawl_manager.py mybroadcrawlspider --loop-mode=120 \
 --spider-args '{"start_url": "<a start url>"}'
 ```
 
+Jobs will be scheduled on the target ScrapyCloud project. If they finish prematurely with this error message:
 
+```
+builtins.RuntimeError: No API key provided and SH_APIKEY environment variable not set
+```
+
+it means that you forgot to set the `SH_APIKEY` environment variable in your project Dockerfile.
+
+So far, this approach is enough for many situations. But when you need a high throughput crawl, you will find some limitations, like network I/O bandwidth, CPU bandwidth, or target site session bandwidth. Network bandwidth limitation can be partly or mostly surpassed, depending on the case, with a proxy service like Crawlera. But still part of the network bandwidth limitation may reside in the limited resources of the ScrapyCloud container where your crawler is running. In the case of sites that need to be crawled from multiple sessions, it is possible to implement your spider for handling several sessions in a single job. However, not only you may easily find the resources limit as the crawl speed increases, but also the logic of the spider will increase in complexity, errors and difficulty to track and maintain. So, either you have container resources limitations (CPU being the most common one), or the target site has to be crawled into multiple sessions, crawler parallelization is the standard approach. And frequently, that includes separation of links discovering from page processing, that is, separation of producer role from consumer role. As a plus, parallelization offers an elastic assignation of resources devoted to a crawl.
 
 [WIP...]
