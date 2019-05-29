@@ -120,7 +120,7 @@ The remaining set of options, and the main argument, are added by the `CrawlMana
 So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`. From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}' --project-id=999999
+PROJECT_ID=999999 crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
 The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package.
@@ -140,7 +140,13 @@ On the other hand, the [scheduler](https://github.com/scrapinghub/scrapy-fronter
 
 So, when using an external frontier, like HCF, we can separate producer and consumer roles into different spiders, and so this division of roles becomes more evident. But whether we separate roles or not, depends on our specific implementation. It is possible to easily adapt a scrapy spider in order to work with HCF with minimal effort, both as producer and consumer. However, separation of roles into separated spiders (a producer spider and a consumer spider) is almost always much more convenient. That leads to more maintainable and easier to handle project architecture, as we will see.
 
-Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py). If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
+Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py):
+
+```
+python -m hcf_backend.utils.hcfpal
+```
+
+If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
 
 ```
 from hcf_backend.utils.hcfpal import HCFPalScript
@@ -201,6 +207,10 @@ from scrapy.utils.httpobj import urlparse_cached
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
 
+    custom_settings = {
+        'CONCURRENT_REQUESTS_PER_IP': 2,
+    }
+
     def start_requests(self):
         if hasattr(self, 'start_url'):
             yield Request(url=self.start_url)
@@ -240,6 +250,7 @@ class MyBroadCrawlSpider(Spider):
     }
 
     custom_settings = {
+        'CONCURRENT_REQUESTS_PER_IP': 2,
         'FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER': ['parse'],
     }
 
@@ -279,10 +290,33 @@ PROJECT_ID=<project id> scrapy crawl mybroadcrawlspider -o items.jl
 
 You don't even need a starting url.
 
-If you want to split the crawl into small jobs that stop automatically (and that you can resume later), you can either use one of the `CLOSESPIDER_*` settings, or limit the job length via any of the hcf settings `HCF_CONSUMER_MAX_BATCHES` or `HCF_CONSUMER_MAX_REQUESTS` (see [hcf-backend code docstring](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/backend.py))
+If you want to split the crawl into small jobs that stop automatically (and that you can resume later), you can either use one of the `CLOSESPIDER_*` settings, or limit the job length via any of the hcf settings `HCF_CONSUMER_MAX_BATCHES` or `HCF_CONSUMER_MAX_REQUESTS` (see [hcf-backend code docstring](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/backend.py)). For example:
 
-And remember that you can inspect the content of the frontier at any time with the `hcfpal.py` tool.
+```
+class MyBroadCrawlSpider(Spider):
+    name = 'mybroadcrawlspider'
+
+    frontera_settings = { 
+        'HCF_PRODUCER_FRONTIER': name,
+        'HCF_CONSUMER_FRONTIER': name,
+        'HCF_CONSUMER_MAX_BATCHES': 10,
+    }
+
+    (...)
+```
+
+This way, a single spider job will consume at most 10 HCF batches. Each HCF batch contains up to 100 requests, and once all them are processed, the job will stop.
+
+And remember that you can inspect the content of the frontier at any time with the `hcfpal` tool.
 
 # Crawl frontier with crawl manager.
+
+In a previous section we saw how we can automatize the scheduling of a spider via the `shub-workflow` crawl manager. We can use it for rescheduling the spider indefinitely, thus making the global crawl stable along time:
+
+```
+PROJECT_ID=<your project id> crawl_manager.py mybroadcrawlspider --loop-mode=120 --spider-args '{"start_url": "<a start url>"}'
+```
+
+
 
 [WIP...]
