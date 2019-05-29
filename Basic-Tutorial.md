@@ -120,7 +120,7 @@ The remaining set of options, and the main argument, are added by the `CrawlMana
 So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`. From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-PROJECT_ID=999999 crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
+PROJECT_ID=<project id> crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
 The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package.
@@ -143,7 +143,7 @@ So, when using an external frontier, like HCF, we can separate producer and cons
 Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py):
 
 ```
-PROJECT_ID=999999 python -m hcf_backend.utils.hcfpal
+PROJECT_ID=<project id> python -m hcf_backend.utils.hcfpal
 ```
 
 If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
@@ -314,7 +314,8 @@ And remember that you can inspect the content of the frontier at any time with t
 In a previous section we saw how we can automatize the scheduling of a spider via the `shub-workflow` crawl manager. We can use it for rescheduling the spider indefinitely, thus making the global crawl stable along time:
 
 ```
-PROJECT_ID=<your project id> crawl_manager.py mybroadcrawlspider --loop-mode=120 --spider-args '{"start_url": "<a start url>"}'
+PROJECT_ID=<project id> crawl_manager.py mybroadcrawlspider --loop-mode=120 \
+--spider-args '{"start_url": "<a start url>"}'
 ```
 
 
