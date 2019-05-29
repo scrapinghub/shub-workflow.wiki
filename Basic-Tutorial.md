@@ -107,11 +107,11 @@ The `--name` option allows to assign a workflow name to the script. The same scr
 
 The `--tag` command line option allows to add custom tags to the children jobs.
 
-The following two options come from the [base workflow manager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) class. By default, a workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. Most workflows however, need its manager to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the workflow, etc. In order a manager script to work in loop mode, two steps are required:
+The following two options come from the [base workflow manager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) class. By default, a workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. Most workflows however, need its manager to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the workflow, etc. In order a manager script to work in loop mode, you can either:
 
-- override the method `workflow_loop(self)`, which defines the actions performed on each loop and returns a boolean which determines whether looping must continue (`True`) or stop (`False`)
+- In your custom crawl manager class, set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop execution (except if you set `loop_mode = 0`, which is the default and disables looping).
 
-- set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop execution (except if you set `loop_mode = 0`, which disables looping). You can override the default looping value you set in your class with the command line option `--loop-mode`.
+- You can override the default looping value in your class with the command line option `--loop-mode`.
 
 Another configuration inherited from the base workflow manager allows to set the maximal number of children jobs that can be running at a given moment. By default there is no maximal. You can put a limit to this number either by class attribute `default_max_jobs`, or by command line option `--max-running-jobs`.
 
