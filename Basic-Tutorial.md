@@ -143,7 +143,7 @@ So, when using an external frontier, like HCF, we can separate producer and cons
 Each ScrapyCloud project has its own HCF space separated from the rest. Within a project, HCF can be subdivided via frontier names, which in turn can be subdivided into slots via slots names. Frontier names and slot names are created on the fly by the producer agents. `hcf-backend` comes with a handy tool for managing (deleting, listing, dumping, counting, etc) HCF objects: [hcfpal.py](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/utils/hcfpal.py):
 
 ```
-python -m hcf_backend.utils.hcfpal
+PROJECT_ID=999999 python -m hcf_backend.utils.hcfpal
 ```
 
 If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
