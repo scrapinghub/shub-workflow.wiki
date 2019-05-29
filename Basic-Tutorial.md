@@ -107,7 +107,7 @@ The `--name` option allows to assign a workflow name to the script. The same scr
 
 The `--tag` command line option allows to add custom tags to the children jobs.
 
-The following two options come from the [base workflow manager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) class. By default, a workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. Most workflows however, need its manager to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the workflow, etc. In order a manager script to work in loop mode, you can either:
+The following two options come from the [base workflow manager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) class. By default, a workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. Most workflows however, need its manager to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the workflow, etc. In order the crawl manager script to work in loop mode, you can either:
 
 - In your custom crawl manager class, set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop execution (except if you set `loop_mode = 0`, which is the default and disables looping).
 
