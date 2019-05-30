@@ -338,9 +338,35 @@ In the case of our broad crawl example, parallelization is not directly possible
 
 So let's leave aside our broad crawler example and focus on more mundane use cases. Despite the described limitation, it is not a relevant one for them. In most use cases we not only can bypass this limitation, but also it imposes the adoption of better practices for organizing the crawler architecture. For example, in most uses cases, we can separate the crawling job into a single producer and multiple consumers. Or, we can have multiple producers, but each one intended to be processed by different spiders, and so each one writes to a different set of slots. For example, some links are sent to a spider that extracts products data while others are sent to a spider that extracts brands data. Either way, producer spiders can take care of the discovery of links (crawling only), while consumers takes care of processing pages (data extraction only). Very frequently the discovery of links can be performed over different pages than the ones from where we extract data, so in those cases this approach will not even imply to download same pages twice.
 
-And if you can organize your crawler in those ways, it is much better than having a single spider that does everything. Separation of tasks reduces complexity and maintenance of the crawler. And allows a producer job to discover links much faster while leaving the heavy task of data extraction to other ones. Additionally, as discovering of links is a light task while extraction is a heavy one, it means that not only the producers are less benefited by parallelization but also, there won't be benefit in generating links much faster than the consumers can read. Having a single producer for 16 or even more consumers, for example, is a typical situation and still consumers be the speed bottleneck.
+And if you can organize your crawler in those ways, it is much better than having a single spider that does everything. Separation of tasks reduces complexity and maintenance of the crawler. And allows a producer job to discover links much faster while leaving the heavy task of data extraction and storing to other ones. Additionally, as discovering of links is a light task while extraction is a heavy one, it means that not only the producers are less benefited by parallelization but also, there won't be benefit in generating links much faster than the consumers can read. Having a single producer for dozens of consumers, for example, is a typical situation and still consumers be the speed bottleneck.
 
-A typical use case is when you have a set of seed urls from where to extract links that need to be visited for extracting articles data.
+A typical use case of this architecture is when you have a set of seed urls from where to extract articles links that need to be downloaded for extracting articles data, for example. We can have a single-job spider that reads the seeds, visits them, extracts links and send to a frontier with N slots (let's call it `myproject-links`), and a parallelized consumer spider that reads these slots for article requests, downloads the pages, extracts and stores the articles data (let's call it `myproject-articles`).
 
+The producer can be configured in this way:
+
+```
+class MyProjectLinksSpider(Spider):
+    name = 'myproject-links'
+    frontera_settings = {
+        'HCF_PRODUCER_FRONTIER': 'myproject-articles',
+        'HCF_PRODUCER_SLOT_PREFIX': 'test',
+        'HCF_PRODUCER_NUMBER_OF_SLOTS': 8,
+    }
+    
+    custom_settings = {
+        'FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER': ['parse_article'],
+    }
+
+    def parse_article(self, response):
+        pass
+    
+    (... link discovery code ...)
+```
+
+Some new elements are introduced here. We have the hcf settings `HCF_PRODUCER_SLOT_PREFIX` and `HCF_PRODUCER_NUMBER_OF_SLOTS`. The default values for these settings are '' and 1 respectively. That is why, as we saw before, when those settings are not provided, the hcf backend will generate a single slot with name `'0'`. The configuration in this new example will generate, instead, 8 slots, named from `'test0'` to `'test7'`.
+
+An aspect you may find weird is the implementation of a method `parse_article()` that does nothing. This is required because the requests that this spider will send to the frontier, need to reference a callback with the same name as the one in the `myproject-articles` spider that will process the response. That is, you will create here the requests with `Request(..., callback=self.parse_article,...)`, but the actual implementation of `parse_article()` is not in this spider, but in `myproject-articles` instead.
+
+An alternative to the setting `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` is to add to the requests that has to be sent to the frontier, the request meta key `'cf_store': True`. This requires, however, more intervention in the spider code and less separation of implementation from configuration. But it is up to the taste of the developer which approach to use. `cf_store` is really conserved for backward compatibility with older versions of scrapy-frontera, and for eventual fine tuning requirements.
 
 [WIP...]
