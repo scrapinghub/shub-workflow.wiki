@@ -406,11 +406,16 @@ positional arguments:
 (...)
 ```
 
-So, in order to run this crawler, you first schedule producer, and after a couple of minutes (so to ensure the producer already started to send requests to the frontier), the hcf crawlmanager:
+So, in order to run this crawler, you first schedule the producer, and after a couple of minutes (so to ensure the producer already started to write requests to the frontier), the hcf crawlmanager:
 
 ```
-# PROJECT_ID=<project_id> crawlmanager.py myproject-links
-# sleep 120; PROJECT_ID=<project id> hcf_crawlmanager.py myproject-articles myproject-articles test --loop-mode=120
+# export PROJECT_ID=<project_id>
+# crawlmanager.py myproject-links
+# sleep 120; hcf_crawlmanager.py myproject-articles myproject-articles test --loop-mode=120
 ```
 
+The hcf_crawlmanager loop checks which slots are available, that is, which ones has requests pending to be processed, and for which there is not already a spider job consuming them. Then randomly schedules a new job for consuming any of the available ones, passing the hcf setting `HCF_CONSUMER_SLOT` with the corresponding value. It continues looping until all the slots has been fully consumed and all consumer jobs has been completed.
+
+
+# 
 [WIP....]
