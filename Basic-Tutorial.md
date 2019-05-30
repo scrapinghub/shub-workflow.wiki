@@ -26,26 +26,27 @@ pip install scrapy-frontera
 
 # Simplest workflow with one spider task.
 
-The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `bin/crawl_manager.py`:
+The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `script/crawlmanager.py`:
 
 ```
 from shub_workflow.crawl import CrawlManager
 
 if __name__ == '__main__':
-    crawl_manager = CrawlManager()
-    crawl_manager.run()
+    crawlmanager = CrawlManager()
+    crawlmanager.run()
 ```
 
-and declare it on your project `setup.py`, in the scripts section. For example:
+and add a proper scripts line on your project `setup.py`. For example:
 
 ```
+import glob
 from setuptools import setup, find_packages                                                                                                                                     
 
 setup(
     name             = 'project',
     version          = '1.0',
     packages         = find_packages(),
-    scripts = ['bin/crawl_manager.py'],
+    scripts          = glob.glob('scripts/*.py'),
     entry_points     = {'scrapy': ['settings = myproject.settings']}
 )
 ```
@@ -53,7 +54,7 @@ setup(
 Let's analyze the help printed when the script is called without parameters from command line:
 
 ```
-# python crawl_manager.py --help
+# python crawlmanager.py -h
 usage: You didn't set description for this script. Please set description property accordingly.
        [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID] [--tag TAG]
        [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS]
@@ -95,8 +96,8 @@ class CrawlManager(SHCrawlManager):
         return 'Crawl manager for MyProject.'
 
 if __name__ == '__main__':
-    crawl_manager = CrawlManager()
-    crawl_manager.run()
+    crawlmanager = CrawlManager()
+    crawlmanager.run()
 ```
 
 Let's focus on the command line options and arguments. The first four options also come from the base script class.
@@ -122,7 +123,7 @@ The remaining set of options, and the main argument, are added by the `CrawlMana
 So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`. From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-PROJECT_ID=<project id> crawl_manager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
+PROJECT_ID=<project id> crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
 The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you enable loop mode, it will only try to schedule on each cycle the same spider again and again, with the same parameters. Thus its loop logic is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class for more complex crawl managers, like the one coming in hcf-backend package.
@@ -148,7 +149,7 @@ Each ScrapyCloud project has its own HCF space separated from the rest. Within a
 PROJECT_ID=<project id> python -m hcf_backend.utils.hcfpal
 ```
 
-If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `bin/hcfpal.py`:
+If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `scripts/hcfpal.py`:
 
 ```
 from hcf_backend.utils.hcfpal import HCFPalScript
@@ -156,20 +157,6 @@ from hcf_backend.utils.hcfpal import HCFPalScript
 if __name__ == '__main__':
     script = HCFPalScript()
     script.run()
-```
-
-and declare it in your project `setup.py`:
-
-```
-from setuptools import setup, find_packages                                                                                                                                     
-
-setup(
-    name             = 'project',
-    version          = '1.0',
-    packages         = find_packages(),
-    scripts = ['bin/crawl_manager.py', 'bin/hcfpal.py'],
-    entry_points     = {'scrapy': ['settings = myproject.settings']}
-)
 ```
 
 Follow command line help for instructions of usage.
@@ -318,7 +305,7 @@ And remember that you can inspect the content of the frontier at any time with t
 In a previous section we saw how we can automatize the scheduling of a spider via the `shub-workflow` crawl manager. We can use it for rescheduling the spider indefinitely, thus making the global crawl stable along time:
 
 ```
-PROJECT_ID=<project id> crawl_manager.py mybroadcrawlspider --loop-mode=120 \
+PROJECT_ID=<project id> crawlmanager.py mybroadcrawlspider --loop-mode=120 \
 --spider-args '{"start_url": "<a start url>"}'
 ```
 
@@ -369,4 +356,61 @@ An aspect you may find weird is the implementation of a method `parse_article()`
 
 An alternative to the setting `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` is to add to the requests that has to be sent to the frontier, the request meta key `'cf_store': True`. This requires, however, more intervention in the spider code and less separation of implementation from configuration. But it is up to the taste of the developer which approach to use. `cf_store` is really conserved for backward compatibility with older versions of scrapy-frontera, and for eventual fine tuning requirements.
 
-[WIP...]
+On the side of the consumer spider:
+
+```
+class MyProjectArticlesSpider(Spider):
+    name = 'myproject-articles'
+    frontera_settings = {
+        'HCF_CONSUMER_FRONTIER': 'myproject-articles',
+        'HCF_CONSUMER_MAX_BATCHES': 50,
+    }
+
+    def parse_article(self, response):
+        (... actual implementation of the article parsing method ...)
+
+    (...)
+
+```
+
+We need to indicate the slot that a consumer job must consume. This is set via the hcf setting `HCF_CONSUMER_SLOT`. But we can't hard code this setting because different jobs of same spider will read from different slots. So this setting has to be passed via command line. However setting eight separated jobs each one with a different slot is not practical. A specialized hcf crawl manager will help here. Create the following script with the name `scripts/hcf_crawlmanager.py`:
+
+```
+from hcf_backend.utils.crawlmanager import HCFCrawlManager
+
+
+if __name__ == '__main__':
+    hcf_crawlmanager = HCFCrawlManager()
+    hcf_crawlmanager.run()
+```
+
+This crawl manager is a subclass of the described one above. Command line is the same except for two additional positional arguments, `frontier` and `prefix`:
+
+```
+# hcf_crawlmanager.py -h
+usage:
+Script for easy managing of consumer spiders from multiple slots. It checks available slots and schedules
+a job for each one.
+
+       [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID]
+       [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS] [--tag TAG]
+       [--spider-args SPIDER_ARGS] [--job-settings JOB_SETTINGS]
+       [--units UNITS]
+       spider frontier prefix
+
+positional arguments:
+  spider                Spider name
+  frontier              Frontier name
+  prefix                Slot prefix
+
+(...)
+```
+
+So, in order to run this crawler, you first schedule producer, and after a couple of minutes (so to ensure the producer already started to send requests to the frontier), the hcf crawlmanager:
+
+```
+# PROJECT_ID=<project_id> crawlmanager.py myproject-links
+# sleep 120; PROJECT_ID=<project id> hcf_crawlmanager.py myproject-articles myproject-articles test --loop-mode=120
+```
+
+[WIP....]
