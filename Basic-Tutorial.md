@@ -91,6 +91,7 @@ Some of the options are inherited from parent classes, other ones are added by `
 from shub_workflow.crawl import CrawlManager as SHCrawlManager
 
 class CrawlManager(SHCrawlManager):
+
     @property
     def description(self):
         return 'Crawl manager for MyProject.'
@@ -414,8 +415,79 @@ So, in order to run this crawler, you first schedule the producer, and after a c
 # sleep 120; hcf_crawlmanager.py myproject-articles myproject-articles test --loop-mode=120
 ```
 
-The hcf_crawlmanager loop checks which slots are available, that is, which ones has requests pending to be processed, and for which there is not already a spider job consuming them. Then randomly schedules a new job for consuming any of the available ones, passing the hcf setting `HCF_CONSUMER_SLOT` with the corresponding value. It continues looping until all the slots has been fully consumed and all consumer jobs has been completed.
+The hcf_crawlmanager loop checks which slots are available, that is, which ones has requests pending to be processed, and for which there is not already a spider job consuming them. Then randomly schedules a new job for consuming any of the available ones, passing the hcf setting `HCF_CONSUMER_SLOT` with the corresponding value. The HCF crawl manager continues looping until all the slots has been fully consumed and all consumer jobs has been completed.
+
+Once your first tests with your crawler ran ok, you may want to override the slot prefix for using production slots:
+
+```
+# crawlmanager.py myproject-links --spider-args '{"frontera_settings_json": {"HCF_PRODUCER_SLOT_PREFIX": "production"}}'
+# sleep 120; hcf_crawlmanager.py myproject-articles myproject-articles production --loop-mode=120
+```
+
+Notice that in the first step we are using the crawl manager only for easy scheduling of the links spider from console into ScrapyCloud. From ScrapyCloud, you can schedule the spider directly.
+
+# Multitask workflows with Graph Manager
+
+The last two step workflow is a good candidate for introducing the Graph Manager. This manager allows to define complex workflows of arbitrary number of chained and parallel tasks, impose chain conditions, wait times, etc. Let's add a graph manager script for defining this specific workflow, so we can deploy it on ScrapyCloud. The script name could be `scripts/manager_articles.py`:
 
 
-# 
+```
+import json
+
+from shub_workflow.graph import GraphManager
+from shub_workflow.graph.task import Task, SpiderTask
+
+class ArticlesManager(GraphManager):
+    name = 'articles'
+    loop_mode = 120
+    frontier = 'myproject-articles'
+
+    def add_argparser_options(self):
+        super().add_argparser_options()
+        self.argparser.add_argument('--slot-prefix', default='test')
+
+    def configure_workflow(self):
+        producer_frontera_settings = {
+            'HCF_PRODUCER_SLOT_PREFIX': self.args.slot_prefix,
+            'HCF_PRODUCER_FRONTIER': self.frontier
+        }
+        linksJob = SpiderTask('links', 'myproject-links',
+                              frontera_settings_json=json.dumps(producer_frontera_settings))
+        articlesJob = Task('articles', 'hcf_crawlmanager.py',
+                           init_args=['myproject-articles', self.frontier,
+                                      self.args.slot_prefix, '--loop-mode=120'])
+        linksJob.add_next_task(articlesJob)
+        return linksJob,
+```
+
+Then, you invoke this manager as:
+
+```
+# manager_articles.py --starting-job=linksJob --slot-prefix=production
+```
+
+This command line execution reproduces exactly the same workflow defined at the end of previous section: the scheduling of `myproject-links` spider, then a wait time of 120 seconds, and finally the scheduling of the hcf_crawlmanager.py for controlling the `myproject-articles` spider consumer jobs.
+
+The method configure_workflow() is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which even may not be the root ones.
+
+The `myproject-links` spider job is represented by the line
+
+```
+        linksJob = SpiderTask('links', 'myproject-links',
+                              frontera_settings_json=json.dumps(producer_frontera_settings))
+```
+
+The `SpiderTask` class is an abstraction for a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. The hcf_crawlmanager.py job is represented by:
+
+
+```
+        articlesJob = Task('articles', 'hcf_crawlmanager.py',
+                           init_args=['myproject-articles', self.frontier,
+                                      self.args.slot_prefix, '--loop-mode=120'])
+```
+
+The `Task` class is an abstraction for a script job. We initialize it with a task name, the script name, and the script command line arguments. For more reference on classes `Task` and `SpiderTask`, see [task.py module](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/task.py#L202)).
+
+
+
 [WIP....]
