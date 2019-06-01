@@ -11,7 +11,8 @@ Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow
 
 So, this tutorial is not only about `shub-workflow`. It is also about `hcf-backend` and `scrapy-frontera`.
 
-**Note: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
+**Note 1: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
+**Note 2: All components included here are still under important development process. This tutorial is based on newests versions of them, so if you don't have last ones, don't expect they will work exactly as described here. Also expect some bugs. Updating to last versions is strongly recommended.**
 
 # Installation
 
@@ -439,7 +440,7 @@ from shub_workflow.graph.task import Task, SpiderTask
 
 class ArticlesManager(GraphManager):
     name = 'articles'
-    loop_mode = 120
+    loop_mode = 90
     frontier = 'myproject-articles'
 
     def add_argparser_options(self):
@@ -453,41 +454,43 @@ class ArticlesManager(GraphManager):
         }
         linksJob = SpiderTask('links', 'myproject-links',
                               frontera_settings_json=json.dumps(producer_frontera_settings))
-        articlesJob = Task('articles', 'hcf_crawlmanager.py',
+        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120'])
-        linksJob.add_next_task(articlesJob)
-        return linksJob,
+        return linksJob, articlesJob
 ```
 
 Then, you invoke this manager as:
 
 ```
-# manager_articles.py --starting-job=linksJob --slot-prefix=production
+# manager_articles.py --starting-job=links --starting-job=articles --slot-prefix=production
 ```
 
-This command line execution reproduces exactly the same workflow defined at the end of previous section: the scheduling of `myproject-links` spider, then a wait time of 120 seconds, and finally the scheduling of the hcf_crawlmanager.py for controlling the `myproject-articles` spider consumer jobs.
+This command line execution reproduces almost exactly the same workflow defined at the end of previous section: the scheduling of the `myproject-links` spider, then a wait time of 120 seconds, and finally the scheduling of the hcf_crawlmanager.py for controlling the `myproject-articles` spider consumer jobs. There are however three differences:
 
-The method configure_workflow() is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which even may not be the root ones.
+- all the scheduled jobs, from the workflow manager to the spiders scheduled by the hcf crawl manager, will have exactly the same `FLOW_ID`. Having the same `FLOW_ID` for all jobs of the same workflow instance will allow easier tracking among many other jobs in same ScrapyCloud project. This property is relevant not only for monitoring and following the workflow along many jobs. It will also provide other advantages that we will see soon.
+- The producer spider will not be scheduled by a crawl manager, but directly by the workflow manager, through the wrapper `SpiderTask` (more on this below).
+- The hcf manager job will not wait exactly 120 seconds, as we will see.
 
-The `myproject-links` spider job is represented by the line
+Let's discuss how the workflow is defined. The method `configure_workflow()` is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which may not even be the root ones at all. The producer spider job is represented by the line
 
 ```
         linksJob = SpiderTask('links', 'myproject-links',
                               frontera_settings_json=json.dumps(producer_frontera_settings))
-```
-
-The `SpiderTask` class is an abstraction for a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. The hcf_crawlmanager.py job is represented by:
-
 
 ```
-        articlesJob = Task('articles', 'hcf_crawlmanager.py',
+
+The `SpiderTask` class wraps a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. Notice that we are passing the `HCF_PRODUCER_FRONTIER` on frontera settings, so we can remove this setting from the producer spider code. This measure allows to delegate the control of the frontier to the workflow manager. On the other hand, the hcf manager job that controls the consumer spider jobs is represented by the line
+
+```
+        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120'])
 ```
 
-The `Task` class is an abstraction for a script job. We initialize it with a task name, the script name, and the script command line arguments. For more reference on classes `Task` and `SpiderTask`, see [task.py module](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/task.py#L202)).
+The `Task` class is wraps a script job. We initialize it with a task name, the script name, a wait time of 120 seconds, and the script command line arguments. For detailed reference on class `Task` and `SpiderTask` constructor arguments, see [task.py module](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/task.py).
 
+The result of this topology instantiated with both producer and consumer tasks as starting jobs, is that both tasks will be added to the internal pending queue when workflow starts. That is, in the first workflow execution loop. But while the links job is scheduled immediately, the articles job will not because it has to wait a minimal of 120 seconds, the time specified here in `wait_time` parameter. Because the loop_mode attribute was set to 90, the second execution loop will take place after 90 seconds completed the first loop. The pending queue is checked and because the wait time of 120 seconds was not still fulfilled, the articles job will still wait for another loop. Only during the third loop, that is, another 90 seconds after the second loop, or 180 seconds since the time it was added to queue, the articles job will be scheduled on ScrapyCloud.
 
 
 [WIP....]
