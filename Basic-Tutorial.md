@@ -325,11 +325,11 @@ HCF allows parallelization by splitting a frontier into an arbitrary number of s
 
 In the case of our broad crawl example, parallelization is not directly possible because by design (for high performance) HCF does not support multiple producers writing to the same slot at same time. In a first glance we could think that if each parallel job reads/write from/into a single slot, we will bypass the problem. However, that will imply to loose request deduplication between jobs. As a consequence, by doing that we will only achieve several independent crawlers, rather than a single parallelized crawl. A smarter approach is to split the crawl space in a way that each crawler will only write requests mapped to the slot it is consuming, but this will result in loosing links, the ones that are not referred by any page in the same crawling space. And this effect will worsen as more splits you have. It is possible to override the default request mapping that `scrapy_frontera` implements, and for example, map requests to slot by domain instead of by request fingerprint. In this case, we may loose entire domains when they are not referred by another domain in the same crawl space. But in this case the limitation could be overcome by a separated process for discovering domains. Depending on your needs, there are a bunch of possible approaches. However, it is not the intention of this document to discuss about broad crawlers strategies. And if you don't need extremely high speed, you may even not need to parallelize the crawl at the cost of more complexity, loosing of requests, etc.
 
-So let's leave aside our broad crawler example and focus on more mundane use cases. Despite the described limitation, it is not a relevant one for them. In most use cases we not only can bypass this limitation, but also it imposes the adoption of better practices for organizing the crawler architecture. For example, in most uses cases, we can separate the crawling job into a single producer and multiple consumers. Or, we can have multiple producers, but each one intended to be processed by different spiders, and so each one writes to a different set of slots. For example, some links are sent to a spider that extracts products data while others are sent to a spider that extracts brands data. Either way, producer spiders can take care of the discovery of links (crawling only), while consumers takes care of processing pages (data extraction only). Very frequently the discovery of links can be performed over different pages than the ones from where we extract data, so in those cases this approach will not even imply to download same pages twice.
+So let's leave aside our broad crawler example and focus on more mundane use cases. Despite the described limitation, in most use cases we not only can bypass this limitation, but also it imposes the adoption of better practices for organizing the crawler architecture. For example, in most uses cases, we can separate the crawling job into a single producer and multiple consumers. Or, we can have multiple producers, but each one intended to be processed by different spiders, and so each one writes to a different set of slots. For example, some links are sent to a spider that extracts products data while others are sent to a spider that extracts brands data. Either way, producer spiders can take care of the discovery of links (crawling only), while consumers takes care of processing pages (data extraction only). Very frequently the discovery of links can be performed over different pages than the ones from where we extract data, so in those cases this approach will not even imply to download same pages twice.
 
 And if you can organize your crawler in those ways, it is much better than having a single spider that does everything. Separation of tasks reduces complexity and maintenance of the crawler. And allows a producer job to discover links much faster while leaving the heavy task of data extraction and storing to other ones. Additionally, as discovering of links is a light task while extraction is a heavy one, it means that not only the producers are less benefited by parallelization but also, there won't be benefit in generating links much faster than the consumers can read. Having a single producer for dozens of consumers, for example, is a typical situation and still consumers be the speed bottleneck.
 
-A typical use case of this architecture is when you have a set of seed urls from where to extract articles links that need to be downloaded for extracting articles data, for example. We can have a single-job spider that reads the seeds, visits them, extracts links and send to a frontier with N slots (let's call it `myproject-links`), and a parallelized consumer spider that reads these slots for article requests, downloads the pages, extracts and stores the articles data (let's call it `myproject-articles`).
+A typical use case of this architecture is when you have a set of seed urls from where to start the discovery of articles links that need to be downloaded for extracting articles data, for example. We can have a single-job spider that starts crawling from the seeds, and sends the articles links it discover to a frontier with N slots (let's call this spider `myproject-links`), and a parallelized consumer spider that reads these slots for article requests, downloads the pages, extracts and stores the articles data (let's call this spider `myproject-articles`).
 
 The producer can be configured in this way:
 
@@ -348,8 +348,10 @@ class MyProjectLinksSpider(Spider):
 
     def parse_article(self, response):
         pass
-    
-    (... link discovery code ...)
+
+    def parse(Self, response):
+        (... link discovery code ...)
+
 ```
 
 Some new elements are introduced here. We have the hcf settings `HCF_PRODUCER_SLOT_PREFIX` and `HCF_PRODUCER_NUMBER_OF_SLOTS`. The default values for these settings are '' and 1 respectively. That is why, as we saw before, when those settings are not provided, the hcf backend will generate a single slot with name `'0'`. The configuration in this new example will generate, instead, 8 slots, named from `'test0'` to `'test7'`.
@@ -372,7 +374,6 @@ class MyProjectArticlesSpider(Spider):
         (... actual implementation of the article parsing method ...)
 
     (...)
-
 ```
 
 We need to indicate the slot that a consumer job must consume. This is set via the hcf setting `HCF_CONSUMER_SLOT`. But we can't hard code this setting because different jobs of same spider will read from different slots. So this setting has to be passed via command line. However setting eight separated jobs each one with a different slot is not practical. A specialized hcf crawl manager will help here. Create the following script with the name `scripts/hcf_crawlmanager.py`:
@@ -468,8 +469,8 @@ Then, you invoke this manager as:
 
 This command line execution reproduces almost exactly the same workflow defined at the end of previous section: the scheduling of the `myproject-links` spider, then a wait time of 120 seconds, and finally the scheduling of the hcf_crawlmanager.py for controlling the `myproject-articles` spider consumer jobs. There are however three differences:
 
-- all the scheduled jobs, from the workflow manager to the spiders scheduled by the hcf crawl manager, will have exactly the same `FLOW_ID`. Having the same `FLOW_ID` for all jobs of the same workflow instance will allow easier tracking among many other jobs in same ScrapyCloud project. This property is relevant not only for monitoring and following the workflow along many jobs. It will also provide other advantages that we will see soon.
-- The producer spider will not be scheduled by a crawl manager, but directly by the workflow manager, through the wrapper `SpiderTask` (more on this below).
+- all the scheduled jobs, from the graph manager to the spiders scheduled by the hcf crawl manager, will have exactly the same `FLOW_ID`. Having the same `FLOW_ID` for all jobs of the same workflow instance will allow easier tracking among many other jobs in same ScrapyCloud project. This property is relevant not only for monitoring and following the workflow along many jobs. It will also provide other advantages that we will see later.
+- The producer spider will not be scheduled by a crawl manager, but directly by the graph manager, through the wrapper `SpiderTask` (more on this below).
 - The hcf manager job will not wait exactly 120 seconds, as we will see.
 
 Let's discuss how the workflow is defined. The method `configure_workflow()` is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which may not even be the root ones at all. The producer spider job is represented by the line
@@ -480,7 +481,7 @@ Let's discuss how the workflow is defined. The method `configure_workflow()` is 
 
 ```
 
-The `SpiderTask` class wraps a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. Notice that we are passing the `HCF_PRODUCER_FRONTIER` on frontera settings, so we can remove this setting from the producer spider code. This measure allows to delegate the control of the frontier to the workflow manager. On the other hand, the hcf manager job that controls the consumer spider jobs is represented by the line
+The `SpiderTask` class wraps a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. Notice that we are passing the `HCF_PRODUCER_FRONTIER` and `` on frontera settings, so we can remove this setting from the producer spider code. This measure allows to delegate the control of the frontier to the graph manager. On the other hand, the hcf manager job that controls the consumer spider jobs is represented by the line
 
 ```
         articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
@@ -488,9 +489,92 @@ The `SpiderTask` class wraps a spider job. The instance here is initialized with
                                       self.args.slot_prefix, '--loop-mode=120'])
 ```
 
-The `Task` class is wraps a script job. We initialize it with a task name, the script name, a wait time of 120 seconds, and the script command line arguments. For detailed reference on class `Task` and `SpiderTask` constructor arguments, see [task.py module](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/task.py).
+The `Task` class wraps a script job. We initialize it with a task name, the script name, a wait time of 120 seconds, and the script command line arguments. For detailed reference on class `Task` and `SpiderTask` constructor arguments, see [task.py module](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/task.py).
 
-The result of this topology instantiated with both producer and consumer tasks as starting jobs, is that both tasks will be added to the internal pending queue when workflow starts. That is, in the first workflow execution loop. But while the links job is scheduled immediately, the articles job will not because it has to wait a minimal of 120 seconds, the time specified here in `wait_time` parameter. Because the loop_mode attribute was set to 90, the second execution loop will take place after 90 seconds completed the first loop. The pending queue is checked and because the wait time of 120 seconds was not still fulfilled, the articles job will still wait for another loop. Only during the third loop, that is, another 90 seconds after the second loop, or 180 seconds since the time it was added to queue, the articles job will be scheduled on ScrapyCloud.
+The result of this topology instantiated with both producer and consumer tasks as starting jobs, is that both tasks will be added to the internal pending queue when workflow starts. That is, in the first workflow execution loop. But while the links job is scheduled immediately, the articles job will not because it has to wait a minimal of 120 seconds, the time specified here in `wait_time` parameter. Because the loop_mode attribute of this graph manager was set to 90, the second execution loop will take place after 90 seconds completed the first loop. The pending queue is checked and because the wait time of 120 seconds was not still accomplished, the articles job will still wait for another loop. Only during the third loop, that is, another 90 seconds after the second loop, or 180 seconds since the time it was added to queue, the articles job will be scheduled on ScrapyCloud. Notice then, that while the wait time was set to 120, the actual wait time became around 180 seconds.
+
+# An alternative workflow for our example, and HCF backend revisited
+
+What if the producer spider needs long time to be completed and a failure in the middle stops it prematurely, thus loosing an important amount of links? If we want to avoid that risk, and we don't want to schedule the producer from zero, we can make the producer resumable with HCF. But we cannot write the links that are intended to be followed by our producer, on the same slots destined to our consumer, the articles spider. We need a way to map own requests to a different set of slots. And that feature is provided by the scrapy-frontera setting `FRONTERA_SCHEDULER_CALLBACK_SLOT_PREFIX_MAP`. Let's reformulate then our articles links producer:
+
+```
+class MyProjectLinksSpider(Spider):
+    name = 'myproject-links'
+
+    custom_settings = {
+        'FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER': ['parse_article', 'parse'],
+    }
+
+    def parse_article(self, response):
+        pass
+    
+    def parse(Self, response):
+        (... link discovery code ...)
+```
+
+Notice the addition of 'parse' into the `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` list. Also, all frontera settings were removed from spider code. They will be controlled by the graph manager, modified as follows:
+
+```
+import json
+
+from shub_workflow.graph import GraphManager
+from shub_workflow.graph.task import Task, SpiderTask
+
+class ArticlesManager(GraphManager):
+    name = 'articles'
+    loop_mode = 90
+    frontier = 'myproject-articles'
+
+    def add_argparser_options(self):
+        super().add_argparser_options()
+        self.argparser.add_argument('--slot-prefix', default='test')
+        self.argparser.add_argument('--num-slots', default=8, type=int)
+
+    def configure_workflow(self):
+        producer_spider_args = {
+            "frontera_settings_json": {
+                "HCF_PRODUCER_NUMBER_OF_SLOTS": 1,
+            }
+        }
+
+        producer_settings = {
+            'FRONTERA_SCHEDULER_CALLBACK_SLOT_PREFIX_MAP': {
+                'parse_article': f'{self.args.slot_prefix}/{self.args.num_slots}',
+            },
+        }
+
+        linksJob = Task('links', 'hcf_crawlmanager.py', init_args=[
+                            myproject-links, self.frontier, 'links', '--loop-mode=120',
+                            '--job-settings=%s' % json.dumps(producer_settings),
+                            '--spider-args=%s' % json.dumps(producer_spider_args),
+                        ])
+
+        consumer_spider_args = {
+            "frontera_settings_json": {
+                'HCF_CONSUMER_FRONTIER': 'myproject-articles',
+                'HCF_CONSUMER_MAX_BATCHES': 50,
+            }
+        }
+
+        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
+                           init_args=['myproject-articles', self.frontier,
+                                      self.args.slot_prefix, '--loop-mode=120',
+                                      '--spider-args=%s' % json.dumps(consumer_spider_args)])
+        return linksJob, articlesJob
+```
+
+Some things changed with respect to the previous versions:
+
+- `links` task is now an hcf crawlmanager task instead of a spider task. This hcf crawlmanager will control the links spider as a consumer of the requests generated to itself. That is the reason why the slot prefix argument value is `'links'`, and we send, through spider argument, the frontera setting `HCF_PRODUCER_NUMBER_OF_SLOTS` with value 1.
+- We pass `FRONTERA_SCHEDULER_CALLBACK_SLOT_PREFIX_MAP` as job setting for the links spider, that instruct to which slots to send the requests destined to the articles spider. This is built from the command line options `--slot-prefix` and a newly added one, `--num-slots`.
+- All frontera settings for the articles spider are now controlled from the graph manager code and passed through the spider arguments as well. So, frontera settings can be removed from the articles spider code.
+
+As a result:
+
+- we have now a links spider that is a producer for the articles spider, and also as a producer/consumer for itself. The hcf crawlmanager will then take care of re scheduling in case it finishes by any reason, while there are still requests to be consumed from own links slots.
+- we have as before the articles spider which is a consumer of articles links producer by the links spider.
+- all frontera related settings, except for the `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` setting of the links spider are under the control of the graph manager. We could also move the control of that setting to the graph manager. However, we judged that, unlike the rest of settings, this one is coupled to the implementation of the spiders, so it is better to have it there.
+
 
 
 [WIP....]
