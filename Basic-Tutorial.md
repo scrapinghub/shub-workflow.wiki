@@ -453,12 +453,12 @@ class ArticlesManager(GraphManager):
             'HCF_PRODUCER_SLOT_PREFIX': self.args.slot_prefix,
             'HCF_PRODUCER_FRONTIER': self.frontier
         }
-        linksJob = SpiderTask('links', 'myproject-links',
+        linksTask = SpiderTask('links', 'myproject-links',
                               frontera_settings_json=json.dumps(producer_frontera_settings))
-        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
+        articlesTask = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120'])
-        return linksJob, articlesJob
+        return linksTask, articlesTask
 ```
 
 Then, you invoke this manager as:
@@ -476,7 +476,7 @@ This command line execution reproduces almost exactly the same workflow defined 
 Let's discuss how the workflow is defined. The method `configure_workflow()` is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which may not even be the root ones at all. The producer spider job is represented by the line
 
 ```
-        linksJob = SpiderTask('links', 'myproject-links',
+        linksTask = SpiderTask('links', 'myproject-links',
                               frontera_settings_json=json.dumps(producer_frontera_settings))
 
 ```
@@ -484,7 +484,7 @@ Let's discuss how the workflow is defined. The method `configure_workflow()` is 
 The `SpiderTask` class wraps a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. Notice that we are passing the `HCF_PRODUCER_FRONTIER` and `` on frontera settings, so we can remove this setting from the producer spider code. This measure allows to delegate the control of the frontier to the graph manager. On the other hand, the hcf manager job that controls the consumer spider jobs is represented by the line
 
 ```
-        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
+        articlesTask = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120'])
 ```
@@ -543,7 +543,7 @@ class ArticlesManager(GraphManager):
             },
         }
 
-        linksJob = Task('links', 'hcf_crawlmanager.py', init_args=[
+        linksTask = Task('links', 'hcf_crawlmanager.py', init_args=[
                             myproject-links, self.frontier, 'links', '--loop-mode=120',
                             '--job-settings=%s' % json.dumps(producer_settings),
                             '--spider-args=%s' % json.dumps(producer_spider_args),
@@ -556,11 +556,11 @@ class ArticlesManager(GraphManager):
             }
         }
 
-        articlesJob = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
+        articlesTask = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120',
                                       '--spider-args=%s' % json.dumps(consumer_spider_args)])
-        return linksJob, articlesJob
+        return linksTask, articlesTask
 ```
 
 Some things changed with respect to the previous versions:
@@ -574,6 +574,54 @@ As a result:
 - we have now a links spider that is a producer for the articles spider, and also as a producer/consumer for itself. The hcf crawlmanager will then take care of re scheduling in case it finishes by any reason, while there are still requests to be consumed from own links slots.
 - we have as before the articles spider which is a consumer of articles links producer by the links spider.
 - all frontera related settings, except for the `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` setting of the links spider are under the control of the graph manager. We could also move the control of that setting to the graph manager. However, we judged that, unlike the rest of settings, this one is coupled to the implementation of the spiders, so it is better to have it there.
+
+# Making deliveries and chaining jobs
+
+When you have a large crawl split into many jobs, the delivery of data into a single file can become a pain. Shub-workflow provides a deliver script that facilitates that, by following all the jobs of the given spider (or given list of spiders), with same FLOW_ID as the delivery script. Let's suppose we want to deliver our job items into s3 (for the moment, the only protocol supported), so we would add to our project the script `scripts/deliver.py`:
+
+```
+from shub_workflow.deliver import S3DeliverScript
+
+
+class MyDeliverScript(S3DeliverScript):
+
+    s3_bucket_name = 'myproject_bucket'
+    
+
+if __name__ == '__main__':
+    deliver = MyDeliverScript()
+    deliver.run()
+
+```
+
+For fast deployment, this s3 delivery script provides some defaults for the file format and file name format. However most projects requires customization. The class [S3DeliverScript](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/deliver.py) is designed for easy overriding of methods in order to provide very flexible customization. Check the docstring and the code for more details.
+
+So, how do we add a deliver job into our workflow? We need to run it once our articles job is finished, so we have to add the following lines in our graph manager `configure_workflow()` method:
+
+```
+    def configure_workflow(self):
+
+        (...)
+
+        deliverTask = Task('deliver', 'deliver.py', init_args=['myproject-articles'])
+        articlesTask.add_next_task(deliverTask)
+
+        (...)
+```
+
+We created a new task, `deliverTask`, which will deliver the items generated by all the `myproject-articles` job belonging to the current FLOW_ID (every other job will be ignored). And we added it in the workflow via `add_next_task()` method of `articlesTask` task. In this way we ensure that `deliverTask` will be run once the `articlesTask` is completed. And because this task was added via `add_next_task()`, we don't need to include it in the return value of `configure_workflow()` (remember that this return value must include only the root tasks).
+
+Finally, a good workflow must include the cleaning of the frontier slots for a future crawl:
+
+    def configure_workflow(self):
+        (...)
+
+        cleanTask = Task('clean', 'hcfpal.py', init_args=['myproject-articles', self.args.slot_prefix])
+        articlesTask.add_next_task(cleanTask)
+        cleanLinksTask = Task('cleanLinks', 'hcfpal.py', init_args=['myproject-articles', 'links'])
+        LinksTask.add_next_task(cleanLinksTask)
+
+        (...)
 
 
 [WIP....]
