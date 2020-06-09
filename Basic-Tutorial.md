@@ -29,7 +29,7 @@ pip install scrapy-frontera
 
 The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example, `script/crawlmanager.py`:
 
-```
+```python
 from shub_workflow.crawl import CrawlManager
 
 if __name__ == '__main__':
@@ -39,7 +39,7 @@ if __name__ == '__main__':
 
 and add a proper scripts line on your project `setup.py`. For example:
 
-```
+```python
 import glob
 from setuptools import setup, find_packages                                                                                                                                     
 
@@ -88,7 +88,7 @@ optional arguments:
 
 Some of the options are inherited from parent classes, other ones are added by `CrawlManager` class. A first message that may grab your attention, is the initial description message: `You didn't set description for this script. Please set description property accordingly.`. Every script subclassed from [base script class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/script.py) will print this message if a description for it (or a parent class) was not created. For creating it you have to add the property `description`. In our example, it could be something like this:
 
-```
+```python
 from shub_workflow.crawl import CrawlManager as SHCrawlManager
 
 class CrawlManager(SHCrawlManager):
@@ -153,7 +153,7 @@ PROJECT_ID=<project id> python -m hcf_backend.utils.hcfpal
 
 If you need to make it available on a project deployed on ScrapyCloud you need, as usual, to define your own script, i.e, `scripts/hcfpal.py`:
 
-```
+```python
 from hcf_backend.utils.hcfpal import HCFPalScript
 
 if __name__ == '__main__':
@@ -169,7 +169,7 @@ The first step is to add scrapy-frontera and hcf-backend in your project require
 
 From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst), this is the basic configuration you need to apply in order to replace the native Scrapy scheduler by the `scrapy-frontera` one:
 
-```
+```python
 # shut up frontera DEBUG flooding
 import logging                                                                                                                                                                  
 logging.getLogger("manager.components").setLevel(logging.INFO)
@@ -189,7 +189,7 @@ SPIDER_MIDDLEWARES = {
 
 These changes alone will not affect the behavior of a scrapy project, but it will allow to implement spiders that works with HCF. Let's suppose we have the following spider:
 
-```
+```python
 from scrapy import Spider, Request
 from scrapy.utils.request import request_fingerprint
 from scrapy.utils.httpobj import urlparse_cached
@@ -231,7 +231,7 @@ scrapy crawl mybroadcrawlspider -a start_url=<a starting url> -o items.jl
 
 Ideally this spider would run forever while crawling the entire web. But for sure it will stop when operating system terminates it after there is not enough memory or disk available for storing all the generated requests and items, unless you set some `CLOSESPIDER_*` limit or stop it manually. So, we have a usual scrapy spider here. Nothing new. A controlled approach can be implemented using frontier requests. For this, we only require to add some extra settings to the spider code:
 
-```
+```python
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
 
@@ -285,7 +285,7 @@ An essential feature of HCF is request deduplication: any request sent to the fr
 
 If you want to split the crawl into small jobs that stop automatically (and that you can resume later), you can either use one of the `CLOSESPIDER_*` settings, or limit the job length via any of the hcf settings `HCF_CONSUMER_MAX_BATCHES` or `HCF_CONSUMER_MAX_REQUESTS` (see [hcf-backend code docstring](https://github.com/scrapinghub/hcf-backend/blob/master/hcf_backend/backend.py)). For example:
 
-```
+```python
 class MyBroadCrawlSpider(Spider):
     name = 'mybroadcrawlspider'
 
@@ -333,7 +333,7 @@ A typical use case of this architecture is when you have a set of seed urls from
 
 The producer can be configured in this way:
 
-```
+```python
 class MyProjectLinksSpider(Spider):
     name = 'myproject-links'
     frontera_settings = {
@@ -362,7 +362,7 @@ An alternative to the setting `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER`
 
 On the side of the consumer spider:
 
-```
+```python
 class MyProjectArticlesSpider(Spider):
     name = 'myproject-articles'
     frontera_settings = {
@@ -378,7 +378,7 @@ class MyProjectArticlesSpider(Spider):
 
 We need to indicate the slot that a consumer job must consume. This is set via the hcf setting `HCF_CONSUMER_SLOT`. But we can't hard code this setting because different jobs of same spider will read from different slots. So this setting has to be passed via command line. However setting eight separated jobs each one with a different slot is not practical. A specialized hcf crawl manager will help here. Create the following script with the name `scripts/hcf_crawlmanager.py`:
 
-```
+```python
 from hcf_backend.utils.crawlmanager import HCFCrawlManager
 
 
@@ -433,7 +433,7 @@ Notice that in the first step we are using the crawl manager only for easy sched
 The last two step workflow is a good candidate for introducing the Graph Manager. This manager allows to define complex workflows of arbitrary number of chained and parallel tasks, impose chain conditions, wait times, etc. Let's add a graph manager script for defining this specific workflow, so we can deploy it on ScrapyCloud. The script name could be `scripts/manager_articles.py`:
 
 
-```
+```python
 import json
 
 from shub_workflow.graph import GraphManager
@@ -475,7 +475,7 @@ This command line execution reproduces almost exactly the same workflow defined 
 
 Let's discuss how the workflow is defined. The method `configure_workflow()` is where you declare the tasks and their workflow. It must return a tuple containing the root jobs of the workflow tree, which are most frequently, but not necessarily, the same as the actual starting jobs called in the command line. While root jobs are part of the topological declaration of the workflow, starting jobs are actually the jobs from which you want to start the execution in a particular workflow instance, which may not even be the root ones at all. The producer spider job is represented by the line
 
-```
+```python
         linksTask = SpiderTask('links', 'myproject-links',
                               frontera_settings_json=json.dumps(producer_frontera_settings))
 
@@ -483,7 +483,7 @@ Let's discuss how the workflow is defined. The method `configure_workflow()` is 
 
 The `SpiderTask` class wraps a spider job. The instance here is initialized with a task name, the spider name, and spider job arguments, in this case, `frontera_settings_json`. Notice that we are passing the `HCF_PRODUCER_FRONTIER` and `` on frontera settings, so we can remove this setting from the producer spider code. This measure allows to delegate the control of the frontier to the graph manager. On the other hand, the hcf manager job that controls the consumer spider jobs is represented by the line
 
-```
+```python
         articlesTask = Task('articles', 'hcf_crawlmanager.py', wait_time=120,
                            init_args=['myproject-articles', self.frontier,
                                       self.args.slot_prefix, '--loop-mode=120'])
@@ -497,7 +497,7 @@ The result of this topology instantiated with both producer and consumer tasks a
 
 What if the producer spider needs long time to be completed and a failure in the middle stops it prematurely, thus loosing an important amount of links? If we want to avoid that risk, and we don't want to schedule the producer from zero, we can make the producer resumable with HCF. But we cannot write the links that are intended to be followed by our producer, on the same slots destined to our consumer, the articles spider. We need a way to map own requests to a different set of slots. And that feature is provided by the scrapy-frontera setting `FRONTERA_SCHEDULER_CALLBACK_SLOT_PREFIX_MAP`. Let's reformulate then our articles links producer:
 
-```
+```python
 class MyProjectLinksSpider(Spider):
     name = 'myproject-links'
 
@@ -514,7 +514,7 @@ class MyProjectLinksSpider(Spider):
 
 Notice the addition of 'parse' into the `FRONTERA_SCHEDULER_REQUEST_CALLBACKS_TO_FRONTIER` list. Also, all frontera settings were removed from spider code. They will be controlled by the graph manager, modified as follows:
 
-```
+```python
 import json
 
 from shub_workflow.graph import GraphManager
@@ -579,7 +579,7 @@ As a result:
 
 When you have a large crawl split into many jobs, the delivery of data into a single file can become a pain. Shub-workflow provides a deliver script that facilitates that, by following all the jobs of the given spider (or given list of spiders), with same FLOW_ID as the delivery script. Let's suppose we want to deliver our job items into s3 (for the moment, the only protocol supported), so we would add to our project the script `scripts/deliver.py`:
 
-```
+```python
 from shub_workflow.deliver import S3DeliverScript
 
 
@@ -598,7 +598,7 @@ For fast deployment, this s3 delivery script provides some defaults for the file
 
 So, how do we add a deliver job into our workflow? We need to run it once our articles job is finished, so we have to add the following lines in our graph manager `configure_workflow()` method:
 
-```
+```python
     def configure_workflow(self):
 
         (...)
@@ -613,6 +613,7 @@ We created a new task, `deliverTask`, which will deliver the items generated by 
 
 Finally, a good workflow must include the cleaning of the frontier slots for a future crawl:
 
+```python
     def configure_workflow(self):
         (...)
 
@@ -622,6 +623,6 @@ Finally, a good workflow must include the cleaning of the frontier slots for a f
         LinksTask.add_next_task(cleanLinksTask)
 
         (...)
-
+```
 
 [WIP....]
