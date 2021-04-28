@@ -4,8 +4,8 @@
 additional tools for performing specific, frequently needed tasks, like data delivering, job cloning, and a base class for defining scripts meant to  perform custom
 tasks in the context of a workflow.
 
-There are a couple of related libraries that frequently work together with `shub-workflow`, because scrapy spiders workflows usually imply relying on ScrapyCloud
-frontier (HCF) capabilities:
+There are a couple of related libraries that frequently work together with `shub-workflow`, because scrapy spiders workflows usually relies on
+Hubstorage Crawl Frontier (HCF) capabilities:
 
 - [hcf-backend](https://github.com/scrapinghub/hcf-backend). A HCF backend for [Frontera](https://github.com/scrapinghub/frontera)
 - A fully functional [Scrapy](https://github.com/scrapy/scrapy) scheduler compatible with [Frontera](https://github.com/scrapinghub/frontera).
@@ -13,10 +13,8 @@ frontier (HCF) capabilities:
 Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow` base crawl manager class, which facilitates the scheduling of consumer spiders (spiders
 that consumes requests from a frontier) and can be one task of a workflow. In the present tutorial we will exemplify the usage of them too.
 
-So, this tutorial is not only about `shub-workflow`. It is also about `hcf-backend` and `scrapy-frontera`. However, you can define workflows with `shub-workflow` without using
-at all `hcf-backend`, not even `scrapy-frontera`. But provided your use case is not extremely simple, you may need to build your own crawl manager component and/or a
-frontera backend compliant with scrapy-frontera for your particular usage. We use `hcf-backend` in this tutorial only because we need to exemplify the usage of
-`shub-workflow` in some way, and because it provides a widely used approach.
+The present document describes basic classes and use cases. For HCF specific tutorial check
+[Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 
 **Note 1: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
 **Note 2: All components included here are still under important development process. This tutorial is based on newests versions of them, so if you don't have last ones,
@@ -24,14 +22,10 @@ don't expect they will work exactly as described here. Also expect some bugs. Up
 
 ## Installation
 
-`pip install shub-workflow`
-
-For running examples in this tutorial, you will also need:
-
 ```
-pip install hcf-backend
-pip install scrapy-frontera
+pip install shub-workflow
 ```
+
 
 ## Simplest workflow with one spider task.
 
@@ -159,4 +153,4 @@ The loop mode is disabled by default, so when we execute the line above, the spi
 enable loop mode, on each loop cycle it will check whether the spider finished and if so, stop itself with the same close reason as the spider job. Thus its loop logic
 is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much
 useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class
-for more complex crawl managers, like the one coming in hcf-backend package.
+for more complex crawl managers, like the one coming in `hcf-backend` package.
