@@ -1,7 +1,6 @@
 ## Prerequisites
 
 ```
-pip install shub-workflow
 pip install hcf-backend
 pip install scrapy-frontera
 ```
