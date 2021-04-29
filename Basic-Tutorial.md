@@ -30,8 +30,9 @@ pip install shub-workflow
 ## Simplest workflow with one spider task.
 
 The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a
-single spider job. Not much useful by itself, but it helps to illustrate basic concepts. The first step is to create a crawl manager script in your project repository for
-deploying in ScrapyCloud. Save the following lines in a file called, for example, `script/crawlmanager.py`:
+single spider job. Not much useful by itself, but it helps to illustrate basic concepts.
+The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example,
+`script/crawlmanager.py`:
 
 ```python
 from shub_workflow.crawl import CrawlManager
@@ -98,11 +99,13 @@ class) was not created. For creating it you have to add the property `descriptio
 ```python
 from shub_workflow.crawl import CrawlManager as SHCrawlManager
 
+
 class CrawlManager(SHCrawlManager):
 
     @property
     def description(self):
         return 'Crawl manager for MyProject.'
+
 
 if __name__ == '__main__':
     crawlmanager = CrawlManager()
@@ -128,9 +131,10 @@ workflow), and a name identification can be useful in some situations. We will s
 The `--tag` command line option allows to add custom tags to the children jobs.
 
 The following two options come from the [base workflow manager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) class. By default, a
-workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. Most workflows however, need its manager
-to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the workflow, etc. In order the crawl manager script to work in loop mode,
-you can either:
+workflow manager script performs a single loop and exits. The crawl manager for example, will schedule a spider job and finish. But if you set loop mode, it will continue
+alive, looping each every given seconds, and checking on each loop the status of the scheduled job. Once the job is finished, the crawl manager finishes too. Not much useful
+for this crawl manager. Most workflows however, need its manager to work in loop mode, for scheduling new jobs as previous ones finishes, monitoring the status of the
+workflow, etc. In order the crawl manager script to work in loop mode, you can either:
 
 - In your custom crawl manager class, set the class attribute `loop_mode` to an integer that determines the number of seconds that manager must sleep between each loop
 execution (except if you set `loop_mode = 0`, which is the default and disables looping).
@@ -149,11 +153,70 @@ From command line, assuming you have a fully installed development environment f
 PROJECT_ID=<project id> crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
-The loop mode is disabled by default, so when we execute the line above, the spider 'amazon.com' will be scheduled once, and then the crawl manager exits. However, if you
-enable loop mode, on each loop cycle it will check whether the spider finished and if so, stop itself with the same close reason as the spider job. Thus its loop logic
-is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much
-useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class
-for more complex crawl managers, like the one coming in `hcf-backend` package.
+## Periodic Crawl Manager
+
+The periodic crawl manager is very similar to the simplest one described in previous section. But instead of scheduling a simple spider job,
+on each loop it will check periodically for the job status. And when the job finishes, it schedules a new job. For activating this behaviour
+you need to set loop mode as explained above. Example:
+
+
+```python
+from shub_workflow.crawl import PeriodicCrawlManager
+
+
+class CrawlManager(PeriodicCrawlManager):
+
+    # check every 180 seconds the status of the scheduled job
+    loop_mode = 180
+
+    @property
+    def description(self):
+        return 'Periodic Crawl manager for MyProject.'
+
+
+if __name__ == '__main__':
+    crawlmanager = CrawlManager()
+    crawlmanager.run()
+```
+
+
+## Generator Crawl Manager
+
+This crawl manager also schedules a spider periodically (in fact, it is a sub class of the `PeriodicCrawlManager`), but instead of being controlled
+by an infinite loop, it is controlled by a generator that provides the arguments for each spider job it will schedule. Once the generator stops
+iterating and all scheduled jobs are completed, the crawl manager finishes itself.
+
+The generator method is an abstract class method that need to be overridden. It must yield dictionaries with {argument name: argument value} pairs.
+Each new yielded dictionary will override the base spider arguments already defined by command line, if any.
+
+On each loop, it will check whether the number of running spiders is below the max number of jobs allowed (controlled either by attribute `default_max_jobs`
+or by command line). If so, it will take a new dictionary of arguments from the generator, and schedule a new job with them. For other details see the code.
+
+This is useful, for example, when each spider job need to process files from an s3 folder. A very simple exaple:
+
+
+```python
+from shub_workflow.crawl import GeneratorCrawlManager
+from myproject.utils.s3 import list_folder
+
+
+INPUT_FOLDER = "s3://mybucket/myinputfolder"
+
+
+class CrawlManager(GeneratorCrawlManager):
+
+    loop_mode = 120
+    default_max_jobs = 4
+
+    description = "My generator manager"
+
+    def set_parameters_gen(self):
+        for input_file in list_folder(INPUT_FOLDER):
+            yield {
+                "input_file": input_file,
+            }
+```
+
 
 ---
 
