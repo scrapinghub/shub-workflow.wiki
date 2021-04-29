@@ -154,3 +154,7 @@ enable loop mode, on each loop cycle it will check whether the spider finished a
 is very simple (check the `workflow_loop()` method of [CrawlManager class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)), and not much
 useful really. You could just have scheduled the spider directly, without need of an intermediary crawl manager. This class is rather meant for providing a base class
 for more complex crawl managers, like the one coming in `hcf-backend` package.
+
+---
+
+Next Chapter: [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)

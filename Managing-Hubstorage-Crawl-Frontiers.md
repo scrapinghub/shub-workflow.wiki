@@ -1,3 +1,8 @@
+
+Previous Chapter: [Basic Tutorial](https://github.com/scrapinghub/shub-workflow/wiki/Basic-Tutorial)
+
+---
+
 ## Prerequisites
 
 ```
