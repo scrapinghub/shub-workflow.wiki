@@ -47,7 +47,8 @@ Follow command line help for instructions of usage.
 
 The first step is to add scrapy-frontera and hcf-backend in your project requirements. Then, configure your project to work with scrapy-frontera:
 
-From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst), this is the basic configuration you need to apply in order to replace the native Scrapy scheduler by the `scrapy-frontera` one:
+From the [scrapy-frontera README](https://github.com/scrapinghub/scrapy-frontera/blob/master/README.rst), this is the basic configuration you need to add on
+your project `settings.py` file in order to replace the native Scrapy scheduler by the `scrapy-frontera` one:
 
 ```python
 # shut up frontera DEBUG flooding
