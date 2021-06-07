@@ -8,7 +8,7 @@ There are a couple of related libraries that frequently work together with `shub
 Hubstorage Crawl Frontier (HCF) capabilities:
 
 - [hcf-backend](https://github.com/scrapinghub/hcf-backend). A HCF backend for [Frontera](https://github.com/scrapinghub/frontera)
-- A fully functional [Scrapy](https://github.com/scrapy/scrapy) scheduler compatible with [Frontera](https://github.com/scrapinghub/frontera).
+- [scrapy-frontera](https://github.com/scrapinghub/scrapy-frontera).  A fully functional [Scrapy](https://github.com/scrapy/scrapy) scheduler compatible with [Frontera](https://github.com/scrapinghub/frontera).
 
 Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow` base crawl manager class, which facilitates the scheduling of consumer spiders (spiders
 that consumes requests from a frontier) and can be one task of a workflow. In the present tutorial we will exemplify the usage of them too.
