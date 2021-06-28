@@ -123,6 +123,9 @@ children jobs must run. But for some applications you may want to run jobs in a 
 option for those cases. Also, it is possible to run the manager outside scrapy cloud. In this case, project id cannot be autodetected, so you must provide it either with the
 `--project-id` option, or the `PROJECT_ID` environment variable.
 
+When a script is invoked on command line, try to guess the project id from `default` entry in project `scrapinghub.yml`. For overriding or providing when such entry is not available,
+use either the `PROJECT_ID` environment variable, or the `--project-id` command line option)
+
 * `--name`
 
 The `--name` option allows to assign a workflow name to the script. The same script can run in the context of many different workflows (not only instances of the same
@@ -171,7 +174,7 @@ So, let's exemplify the usage of the crawl manager. Let's suppose you have a spi
 From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-PROJECT_ID=<project id> crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
+crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
 ## Periodic Crawl Manager
