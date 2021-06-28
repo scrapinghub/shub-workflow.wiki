@@ -117,13 +117,13 @@ Let's focus on the command line options and arguments. The first seven options (
 
 * `--project-id`
 
-When a script runs in ScrapyCloud, the project id where it operates is autodetected: by default it is the id of the ScrapyCloud project where the script itself is running.
+When a shub-workflow script runs in ScrapyCloud, the project id where it operates is autodetected: by default it is the id of the ScrapyCloud project where the script itself is running.
 In the context of a script that schedules other jobs (from now on, a *manager script*), like our crawl manager, this project id determines the target project where these
 children jobs must run. But for some applications you may want to run jobs in a different project than the one where the manager is running. So you can provide `--project-id`
 option for those cases. Also, it is possible to run the manager outside scrapy cloud. In this case, project id cannot be autodetected, so you must provide it either with the
 `--project-id` option, or the `PROJECT_ID` environment variable.
 
-When a script is invoked on command line, try to guess the project id from `default` entry in project `scrapinghub.yml`. For overriding or providing when such entry is not available,
+When a shub-workflow script is invoked on command line, it tries to guess the project id from `default` entry in project `scrapinghub.yml`. For overriding or providing when such entry is not available,
 use either the `PROJECT_ID` environment variable, or the `--project-id` command line option)
 
 * `--name`
