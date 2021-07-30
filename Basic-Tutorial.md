@@ -219,7 +219,7 @@ This is useful, for example, when each spider job need to process files from an 
 
 ```python
 from shub_workflow.crawl import GeneratorCrawlManager
-from myproject.utils.s3 import list_folder
+from shub_workflow.deliver.futils import list_folder
 
 
 INPUT_FOLDER = "s3://mybucket/myinputfolder"
