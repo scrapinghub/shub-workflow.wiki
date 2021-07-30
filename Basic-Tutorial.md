@@ -16,9 +16,7 @@ that consumes requests from a frontier) and can be one task of a workflow. In th
 The present document describes basic classes and use cases. For HCF specific tutorial check
 [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 
-**Note 1: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
-**Note 2: All components included here are still under important development process. This tutorial is based on newests versions of them, so if you don't have last ones,
-don't expect they will work exactly as described here. Also expect some bugs. Updating to last versions is strongly recommended.**
+**Note: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
 
 ## Installation
 
