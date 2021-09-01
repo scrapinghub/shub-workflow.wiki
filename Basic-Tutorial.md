@@ -58,7 +58,7 @@ setup(
 Let's analyze the help printed when the script is called without parameters from command line:
 
 ```
-# python crawlmanager.py -h
+> python crawlmanager.py -h
 usage: You didn't set description for this script. Please set description property accordingly.
        [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID] [--tag TAG]
        [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS]
@@ -172,7 +172,7 @@ So, let's exemplify the usage of the crawl manager. Let's suppose you have a spi
 From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
+> python crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
 ## Periodic Crawl Manager
@@ -239,6 +239,23 @@ class CrawlManager(GeneratorCrawlManager):
             }
 ```
 
+
+All crawl managers support implicit target spider via the class attribute `spider`. If provided, the `spider` command line argument is unavailable:
+
+```python
+
+class MyCrawlManager(...):
+
+    loop_mode = 120
+    spider = "amazon.com"
+
+```
+
+So the command line call will be the same as before, but without the `spider` argument:
+
+```
+> python crawlmanager.py [--spider-args=... ...]
+```
 
 ---
 
