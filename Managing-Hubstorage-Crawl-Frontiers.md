@@ -387,7 +387,7 @@ class MyArticlesGraphManager(GraphManager):
             ]
         )
 
-        discover.add_next_job(scrapers)
+        discover.add_next_task(scrapers)
         return (discover,)
 ```
 
