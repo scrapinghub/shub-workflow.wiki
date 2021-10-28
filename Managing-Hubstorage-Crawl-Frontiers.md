@@ -1,5 +1,5 @@
 
-Previous Chapter: [Basic Tutorial](https://github.com/scrapinghub/shub-workflow/wiki/Basic-Tutorial)
+Previous Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
 
 ---
 

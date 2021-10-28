@@ -1,33 +1,7 @@
-## What is shub-workflow
 
-`shub-workflow` is a suite of classes for defining and controlling complex workflow of spiders and scripts running over zyte ScrapyCloud platform. It also provides
-additional tools for performing specific, frequently needed tasks, like data delivering, job cloning, and a base class for defining scripts meant to  perform custom
-tasks in the context of a workflow.
+Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
 
-There are a couple of related libraries that frequently work together with `shub-workflow`, because scrapy spiders workflows usually relies on
-Hubstorage Crawl Frontier (HCF) capabilities:
-
-- [hcf-backend](https://github.com/scrapinghub/hcf-backend). A HCF (Hubstorage Cloud Frontier) backend for [Frontera](https://github.com/scrapinghub/frontera)
-- [scrapy-frontera](https://github.com/scrapinghub/scrapy-frontera).  A fully functional [Scrapy](https://github.com/scrapy/scrapy) scheduler compatible with [Frontera](https://github.com/scrapinghub/frontera).
-
-Even more, `hcf-backend` provides a crawl manager subclassed from `shub-workflow` base crawl manager class, which facilitates the scheduling of consumer spiders (spiders
-that consumes requests from a frontier) and can be one task of a workflow. In the present tutorial we will exemplify the usage of them too.
-
-However, workflows defined with shub-workflow are not limited to the usage of HCF. Any storage technology can be used and mixed, and in practice it is being used
-for coordination of workflow pipelines with spiders and post processing scripts running on ScrapyCloud, using storage technologies like S3 or GCS for massive
-data exchange between them. The library also provides utils for working conveniently with those technologies in the context of the workflow pipelines built
-with it.
-
-The present document describes basic classes and use cases. For HCF specific tutorial check
-[Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
-
-**Note: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
-
-## Installation
-
-```
-pip install shub-workflow
-```
+---
 
 
 ## Simplest workflow with one spider task.
