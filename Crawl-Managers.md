@@ -154,6 +154,24 @@ From command line, assuming you have a fully installed development environment f
 > python crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
 
+All crawl managers support implicit target spider via the class attribute `spider`. If provided, the `spider` command line argument is unavailable:
+
+```python
+
+class MyCrawlManager(...):
+
+    loop_mode = 120
+    spider = "amazon.com"
+
+```
+
+So the command line call will be the same as before, but without the `spider` argument:
+
+```
+> python crawlmanager.py [--spider-args=... ...]
+```
+
+
 ## Periodic Crawl Manager
 
 The periodic crawl manager is very similar to the simplest one described in previous section. But instead of scheduling a simple spider job,
@@ -208,6 +226,7 @@ class CrawlManager(GeneratorCrawlManager):
 
     loop_mode = 120
     default_max_jobs = 4
+    spider = "myspider"
 
     description = "My generator manager"
 
@@ -218,23 +237,39 @@ class CrawlManager(GeneratorCrawlManager):
             }
 ```
 
+Here, the attribute `spider` (or the command line argument for the spider, in case the attribute is not provided) indicates which spider use by default when scheduling
+a new job. In the above example, the spider `myspider` with argument `input_file=<...>` will be scheduled for each input file found at the listed folder.
 
-All crawl managers support implicit target spider via the class attribute `spider`. If provided, the `spider` command line argument is unavailable:
+However, the spider name itself can be included in the yielded parameters. Example:
+
 
 ```python
+from shub_workflow.crawl import GeneratorCrawlManager
+from shub_workflow.deliver.futils import list_folder
 
-class MyCrawlManager(...):
+
+INPUT_FOLDER = "s3://mybucket/myinputfolder"
+
+
+class CrawlManager(GeneratorCrawlManager):
 
     loop_mode = 120
-    spider = "amazon.com"
+    default_max_jobs = 4
+    spider = "myspider"
 
+    description = "My generator manager"
+
+    def set_parameters_gen(self):
+        for input_file in list_folder(INPUT_FOLDER):
+            spider = input_file.split("_")[0]
+            yield {
+                "spider": spider,
+                "input_file": input_file,
+            }
 ```
 
-So the command line call will be the same as before, but without the `spider` argument:
-
-```
-> python crawlmanager.py [--spider-args=... ...]
-```
+In the specific example code above the spider class attribute may seem unnecessary. However, it allows to disable the command line argument that sets the
+spider.
 
 ---
 
