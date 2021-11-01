@@ -6,9 +6,7 @@ Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapi
 
 ## Script classes
 
-
-![](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png)
-<img src="https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png" width="100%"/>
+<img src="https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png" style="max-width:100%;"/>
 
 ### Base classes
 
