@@ -7,7 +7,7 @@ Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapi
 ## Script classes
 
 
-![](https://github.com/scrapinghub/shub-worfklow/wiki/scripts.drawio.png)
+![](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png)
 
 
 --
