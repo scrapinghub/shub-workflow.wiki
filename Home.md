@@ -3,6 +3,7 @@
 ## Tutorial
 
 * [Table of Contents and Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
+* [General Features](https://github.com/scrapinghub/shub-workflow/wiki/General-Features)
 * [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
 * [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 
@@ -45,4 +46,4 @@ pip install shub-workflow
 
 ---
 
-Next Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
+Next Chapter: [General Features](https://github.com/scrapinghub/shub-workflow/wiki/General-Features)
