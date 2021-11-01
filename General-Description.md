@@ -6,7 +6,7 @@ Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapi
 
 ## Script classes
 
-<img src="https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png" style="max-width:100%;"/>
+![](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png)
 
 ### Base classes
 
@@ -25,6 +25,7 @@ Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapi
 * **CrawlManager** - Provides base code and interface for scripts that manage scheduling of spiders. It is also a standalone script for basic spider scheduling.
 * **PeriodicCrawlManager** - Schedules a spider with same arguments periodically and continuously, waiting for a job to finish before scheduling the next.
 * **GeneratorCrawlManager** - Schedules spider jobs according to a generator of parameters.
+* **HCFCrawlManager** - Schedules spiders that read from/write to a dynamic frontier.
 
 ### Graph Manager
 
