@@ -11,14 +11,14 @@
 
 ## What is shub-workflow
 
-This library is originally inspired on tools like Apache Airflow. Its original purpose is to run worflows on ScrapyCloud and fully take advantage on it, without relying on external components required by
-Airflow or similar tools.
+The initial purpose of this library is to provide classes to run worflows on ScrapyCloud and fully take advantage on it, without relying on external components required by
+Airflow or similar tools, from where it took inspiration.
 
 With time it evolved to much more than that. Currently `shub-workflow` is a suite of classes for defining and controlling simple and complex workflow of spiders and scripts running over zyte ScrapyCloud
 platform. It also provides additional tools for performing specific, frequently needed tasks during workflows, like data delivering, job cloning, s3 and gcs storage, and bases classes for defining
 scripts meant to perform custom tasks in the context of a workflow.
 
-Many of these additional components come from the harvesting, fitting and generalization of code seen in many different projects developed by many people. So the net result is a library that gathers
+Many of these additional components come from the harvesting, fitting and generalization of ideas coded in many different projects, developed by many people. So the net result is a library that gathers
 good practices and ideas from many people, with the aim to promote their standardization.
 
 There are a couple of related libraries that frequently work together with `shub-workflow`, because scrapy spiders workflows usually relies on
