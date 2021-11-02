@@ -16,8 +16,8 @@ Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapi
 
 ### Utility classes
 
-* **DeliverScript** - Provides base code and interface for scripts that read and deliver items from jobs under same workflow.
-* **BaseClonner** - Provides base code and interface for scripts that clone jobs
+* **DeliverScript** - Provides base code and interface for scripts that read and deliver items from jobs that belong to same workflow.
+* **BaseClonner** - Provides base code and interface for objects that clone jobs
 * **CloneJobScript** - Standalone script for clonning jobs with exactly the same or modified parameters.
 
 ### Crawl Managers
