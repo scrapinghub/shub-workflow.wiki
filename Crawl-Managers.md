@@ -209,7 +209,8 @@ The generator method is an abstract class method that need to be overridden. It 
 Each new yielded dictionary will override the base spider arguments already defined by command line, if any.
 
 On each loop, it will check whether the number of running spiders is below the max number of jobs allowed (controlled either by attribute `default_max_jobs`
-or by command line). If so, it will take a new dictionary of arguments from the generator, and schedule a new job with them. For other details see the code.
+or by command line). If so, it will take multiple dictionaries of arguments from the generator (as much as to fill the free slots), and schedule a new job for each one.
+For other details see the code.
 
 This is useful, for example, when each spider job need to process files from an s3 folder. A very simple exaple:
 
