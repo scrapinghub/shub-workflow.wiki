@@ -272,7 +272,7 @@ class CrawlManager(GeneratorCrawlManager):
 In the specific example code above the spider class attribute may seem unnecessary. However, it allows to disable the command line argument that sets the
 spider.
 
-Parameters like `project_id` (for cross project scheduling), `units` and `tags` can be included as well on yielded parameters.
+Scrapy Cloud parameters like `project_id` (for cross project scheduling), `units` and `tags` can be included as well on yielded parameters.
 
 ---
 
