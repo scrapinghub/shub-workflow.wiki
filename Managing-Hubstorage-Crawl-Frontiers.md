@@ -179,10 +179,9 @@ Notice that we are not indicating anywhere in the consumer code the  `HCF_CONSUM
 run several consumers in parallel, which is the typical use case of using a frontier, we need to pass this setting at run time. The way to do this is via
 the spider argument `frontera_settings_json`, for example:
 
-```
-
+```python
 > scrapy crawl mysite.com-articles -a frontera_settings_json='{"HCF_CONSUMER_SLOT": "test3"}'
-
+```
 
 An aspect you may find weird is the implementation of a method `parse_article()` that does nothing. This is required because the requests that this spider will send to the frontier,
 need to reference to a callback with the same name as the one in the `mysite.com-articles` spider that will process the response. That is, you
