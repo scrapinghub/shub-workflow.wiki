@@ -298,8 +298,8 @@ This method will be called when a job finishes with any of the outcomes defined 
 
 defined in `WorkFlowManager` class. You can append any other custom failed outcome to `self.failed_outcomes`.
 
-Lets suppose some spiders may finish with memory problems, and in that case you want to retry it with a bigger number of units. In that case, you can add the following
-method to your generator crawl manager:
+As a simple example, lets suppose some spiders may finish with memory problems, and in that case you want to retry it with a bigger number of units. In that case, you can
+add the following method to your generator crawl manager:
 
 ```python
 
@@ -309,6 +309,7 @@ class CrawlManager(GeneratorCrawlManager):
 
     def bad_outcome_hook(self, spider, outcome, spider_args_override, jobkey):
         if outcome == "memusage_exceeded" and spider_args_override.get("units") == 1:
+            LOGGER.info(f"Job {jobkey} failed with {outcome}. Will retry with 6 units.")
             spider_args_override["units"] = 6
             self.add_job(spider, spider_args_override)
 ```
