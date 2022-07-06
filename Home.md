@@ -54,7 +54,8 @@ So, the question shub-workflow vs Airflow need to consider that. The decision to
 of ScrapyCloud, and to implement base components specific to crawling tasks, that were able to run on Airflow platform. In addition, even the partially replacement of ScrapyCloud will imply
 to have a specialized technical team for maintenance and support of Airflow servers and workers.
 
-Shub-workflow, on the other hand, allow easy and fast deployment of crawl and post proceessing scripts workflows on ScrapyCloud. No need of external workflow platforms like Airflow.
+Shub-workflow, on the other hand, allow easy and fast deployment of crawl and post proceessing scripts workflows on ScrapyCloud. No need of external workflow platforms like Airflow. Using Airflow
+along with ScrapyCloud in a project in order to run workflows, will imply to duplicate what ScrapyCloud already does. Airflow is rather a duplication or replacement of ScrapyCloud, not of shub-workflow.
 
 ---
 
