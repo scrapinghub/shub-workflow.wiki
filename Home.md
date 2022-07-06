@@ -44,6 +44,18 @@ with it.
 pip install shub-workflow
 ```
 
+## Shub-workflow vs Airflow
+
+Airflow is a platform with a server and multiple workers, and a set of tools for defining workflows running on them. Shub-workflow, on the other hand, is a set of tools for defining workflows
+for running on ScrapyCloud, plus a suite of base clases ready to use for defining crawl workflows. So, shub-workflow is a complement of ScrapyCloud. It is not a replacement of Airflow, neither
+Airflow is a replacement of shub-workflow. Shub-workflow only adds what ScrapyCloud needs in order to handle workflows.
+
+So, the question shub-workflow vs Airflow need to consider that. The decision to use Airflow implies not only to skip usage of shub-workflow. But also to replace, partially or totally, the usage
+of ScrapyCloud, and to implement base components specific to crawling tasks, that were able to run on Airflow platform. In addition, even the partially replacement of ScrapyCloud will imply
+to have a specialized technical team for maintenance and support of Airflow servers and workers.
+
+Shub-workflow, on the other hand, allow easy and fast deployment of crawl and post proceessing scripts workflows on ScrapyCloud. No need of external workflow platforms like Airflow.
+
 ---
 
 Next Chapter: [General Description](https://github.com/scrapinghub/shub-workflow/wiki/General-Description)
