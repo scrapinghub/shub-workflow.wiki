@@ -105,8 +105,9 @@ use either the `PROJECT_ID` environment variable, or the `--project-id` command 
 
 * `--name`
 
-The `--name` option allows to assign a workflow name to the script. The same script can run in the context of many different workflows (not only instances of the same
-workflow), and a name identification can be useful in some situations.
+The `--name` option overrides the manager attribute `name`. This attribute allows to assign a workflow name to the script. The same script can run in the context of many different workflows
+(not only instances of the same workflow), and a name identification is useful in many situations, like recognizing owned jobs on workflow resuming. In particular, any object derived from
+`WorkFlowManager` requires a name. Either as class attribute, or passed via command line. In addition, different scripts that may run on the same workflow, must have different names.
 
 * `--flow-id`
 
@@ -160,6 +161,7 @@ All crawl managers support implicit target spider via the class attribute `spide
 
 class MyCrawlManager(...):
 
+    name = ´crawl'
     loop_mode = 120
     spider = "amazon.com"
 
@@ -185,6 +187,7 @@ from shub_workflow.crawl import PeriodicCrawlManager
 
 class CrawlManager(PeriodicCrawlManager):
 
+    name = ´crawl'
     # check every 180 seconds the status of the scheduled job
     loop_mode = 180
 
@@ -225,6 +228,7 @@ INPUT_FOLDER = "s3://mybucket/myinputfolder"
 
 class CrawlManager(GeneratorCrawlManager):
 
+    name = ´crawl'
     loop_mode = 120
     default_max_jobs = 4
     spider = "myspider"
@@ -254,6 +258,7 @@ INPUT_FOLDER = "s3://mybucket/myinputfolder"
 
 class CrawlManager(GeneratorCrawlManager):
 
+    name = 'crawl'
     loop_mode = 120
     default_max_jobs = 4
     spider = "myspider"
@@ -273,6 +278,45 @@ In the specific example code above the spider class attribute may seem unnecessa
 spider.
 
 Scrapy Cloud parameters like `project_id` (for cross project scheduling), `units`, `tags` and `job_settings` can be included on yielded parameters as well.
+
+## Handling bad outcomes
+
+When a spider job finishes with an abnormal finish status (outcome), we typically want to do something. For example, raising an alert somewhere, or retrying
+the spider with modified spider arguments. For handling bad outcome jobs, you must override the method `bad_outcome_hook()`, available in all crawl manager classes.
+This method will be called when a job finishes with any of the outcomes defined in the list attribute `self.failed_outcomes` which, by default are the following ones:
+
+```python
+    base_failed_outcomes = (
+        "failed",
+        "killed by oom",
+        "cancelled",
+        "cancel_timeout",
+        "memusage_exceeded",
+        "cancelled (stalled)",
+    )
+```
+
+defined in `WorkFlowManager` class. You can append any other custom failed outcome to `self.failed_outcomes`.
+
+Lets suppose some spiders may finish with memory problems, and in that case you want to retry it with a bigger number of units. In that case, you can add the following
+method to your generator crawl manager:
+
+```python
+
+class CrawlManager(GeneratorCrawlManager):
+
+    (...)
+
+    def bad_outcome_hook(self, spider, outcome, spider_args_override, jobkey):
+        if outcome == "memusage_exceeded" and spider_args_override.get("units") == 1:
+            spider_args_override["units"] = 6
+            self.add_job(spider, spider_args_override)
+```
+
+The code above instructs to add a new job with increased number of units, and all other parameters equal, when a spider finishes with outcome `memusage_exceeded`. The jobs
+added with this method will run first, before continue processing the `set_parameters_gen()` generator.
+
+Note: the method `add_job()` is only available on `GeneratorCrawlManager`. Its purpose is not compatible with the use cases of `CrawlManager` and `PeriodicCrawlManager`.
 
 ---
 
