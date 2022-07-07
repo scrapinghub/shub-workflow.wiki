@@ -47,15 +47,17 @@ pip install shub-workflow
 ## Shub-workflow vs Airflow
 
 Airflow is a platform with a server and multiple workers, and a set of tools for defining workflows running on them. Shub-workflow, on the other hand, is a set of tools for defining workflows
-for running on ScrapyCloud, plus a suite of base clases ready to use for defining crawl workflows. So, shub-workflow is a complement of ScrapyCloud. It is not a replacement of Airflow, neither
-Airflow is a replacement of shub-workflow. Shub-workflow only adds what ScrapyCloud needs in order to handle workflows.
+for running on ScrapyCloud, plus a suite of base clases ready to use for defining crawl workflows. So, shub-workflow is a complement of ScrapyCloud, which is already a platform for
+running jobs in parallel, specialized on crawling tasks. Shub-workflow is not a replacement of Airflow, neither Airflow is a replacement of shub-workflow. Shub-workflow only adds what ScrapyCloud
+needs in order to handle workflows.
 
-So, the question shub-workflow vs Airflow need to consider that. The decision to use Airflow implies not only to skip usage of shub-workflow. But also to replace, partially or totally, the usage
-of ScrapyCloud, and to implement base components specific to crawling tasks, that were able to run on Airflow platform. In addition, even the partially replacement of ScrapyCloud will imply
+So, the question shub-workflow vs Airflow is misspointed. The decision to use Airflow implies not only to skip usage of shub-workflow. But also to replace, partially or totally, the usage
+of ScrapyCloud, and to reimplement base components specific to crawling tasks, which ScrapyCloud already does very well. In addition, even the partially replacement of ScrapyCloud will imply
 to have a specialized technical team for maintenance and support of Airflow servers and workers.
 
 Shub-workflow, on the other hand, allow easy and fast deployment of crawl and post proceessing scripts workflows on ScrapyCloud. No need of external workflow platforms like Airflow. Using Airflow
-along with ScrapyCloud in a project in order to run workflows, will imply to duplicate what ScrapyCloud already does. Airflow is rather a duplication or replacement of ScrapyCloud, not of shub-workflow.
+along with ScrapyCloud in a project in order to run workflows, will imply to duplicate in great extent what ScrapyCloud already does greatly. Airflow is rather a duplication or replacement of
+ScrapyCloud, not of shub-workflow.
 
 ---
 
