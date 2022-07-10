@@ -24,7 +24,7 @@ we ended up building a workflow where a producer spider run first, and a crawl m
 components either manually or by programming their scheduling separately at specific times. We can also build a more sophisticated scheduling by using
 another external script, a graph manager. The graph manager allows to automatize the building of Zyte Scrapy Cloud workflows by defining a graph of tasks.
 
-With this idea in mind, We could create a graph that schedules the producer spider and the hcf crawl manager that schedules the consumers. In this chapter we will explain
+With this idea in mind, we could create a graph that schedules the producer spider and the hcf crawl manager that schedules the consumers. In this chapter we will explain
 this approach, but without having a separated producer and consumer spider. We will rather use a single spider that can either run standalone, or plugged into a workflow
 to run in two different modes, producer and consumer, without performing any change in its code. If you still prefer the splitted spiders version, you can easily adapt
 the example used here for your purpose. But notice that starting from a single spider will be the most common case, as most spiders are implemented in that way. This approach
@@ -258,7 +258,7 @@ is 100, this will also ensure that `HCF_CONSUMER_MAX_BATCHES` is equal or smalle
 
 ## Making deliveries and cleaning the frontier
 
-When you have a large crawl split into many jobs, the delivery of data into a single file can become a pain. Shub-workflow provides a deliver script that facilitates this spider, by reading items
+When you have a large crawl split into many jobs, the delivery of data into a single file can become a pain. Shub-workflow provides a deliver script that facilitates this task, by reading items
 from all the jobs of the given target spider jobs with same `FLOW_ID` tag as the delivery script. As all the scripts scheduled by a graph manager and hcf manager inherits same flow id, it is ensured
 that all and only the spider jobs belonging to same crawl will be read and delivered by the deliver script.
 
