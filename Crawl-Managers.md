@@ -139,7 +139,8 @@ there is no maximal. You can put a limit to this number either by class attribut
 
 * `--resume-workflow`
 
-A flag option. It must be used in combination with the `FLOW_ID` tag or, in case this flag is not present, with the `--flow-id` option. See 
+A flag option. It must be used in combination with the `FLOW_ID` tag or, in case this flag is not present, with the `--flow-id` option. See
+[Workflow Resuming](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Resuming) for details and usage.
 
 The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 
