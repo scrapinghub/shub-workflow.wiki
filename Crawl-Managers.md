@@ -61,7 +61,7 @@ optional arguments:
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running
                         at once. Default: inf
-  --resume-workflow     Resume workflow. You must use it in combination with --flow-id in order to set the flow id of the worklow you want to resume.
+  --resume-workflow     Resume workflow.
   --spider-args SPIDER_ARGS
                         Spider arguments dict in json format
   --job-settings JOB_SETTINGS
@@ -139,12 +139,7 @@ there is no maximal. You can put a limit to this number either by class attribut
 
 * `--resume-workflow`
 
-A flag option. It must be used in combination with `--flow-id`. When you set a flow id in this way, and add `--resume-workflow`, the crawl manager will infer the status
-of a workflow by reading information from all the jobs with the same flow id, and resume from that. At moment it is only implemented for CrawlManager and its subclasses.
-In this case, the manager will check all the spider jobs with same flow id, and if some is running, it will acquire them as own. This is needed for example, in order
-to avoid to schedule more jobs than allowed by max running jobs.
-
-For more complex workwflow classes (i.e. the Graph Manager introduced in the next chapter), this is still a TO DO feature.
+A flag option. It must be used in combination with the `FLOW_ID` tag or, in case this flag is not present, with the `--flow-id` option. See 
 
 The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 

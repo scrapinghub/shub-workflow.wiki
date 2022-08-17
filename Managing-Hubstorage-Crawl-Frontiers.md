@@ -252,7 +252,7 @@ optional arguments:
   --loop-mode SECONDS   If provided, manager will run in loop mode, with a cycle each given number of seconds. Default: 0
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running at once. Default: 1
-  --resume-workflow     Resume workflow. You must use it in combination with --flow-id in order to set the flow id of the worklow you want to resume.
+  --resume-workflow     Resume workflow.
   --spider-args SPIDER_ARGS
                         Spider arguments dict in json format
   --job-settings JOB_SETTINGS
