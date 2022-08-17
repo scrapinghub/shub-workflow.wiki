@@ -10,7 +10,7 @@ pip install hcf-backend
 pip install scrapy-frontera
 ```
 
-## Adding stability, resumability and traceability with a crawl frontier
+## Adding stability, crawl resumability and traceability with a crawl frontier
 
 For big crawls, a single spider job is usually problematic. If the spider is stopped for any reason, you have to recrawl from zero, thus loosing time and costs in resources. If you are reading
 this documentation, I don't have to explain all the pain that stops mean with huge crawls when you run a single job crawl: you are here most probably because you are searching for a better
