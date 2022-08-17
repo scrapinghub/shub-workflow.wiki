@@ -7,6 +7,7 @@
 * [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
 * [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 * [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
+* [Workflow Resuming](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Resuming)
 
 # Introduction
 
