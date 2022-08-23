@@ -233,7 +233,7 @@ usage:
 shub-workflow based script (runs on Zyte ScrapyCloud) for easy managing of consumer spiders from multiple slots. It checks available slots and schedules
 a job for each one.
 
-       [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID] [--tag TAG] [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS] [--resume-workflow] [--spider-args SPIDER_ARGS]
+       [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID] [--children-tag TAG] [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS] [--spider-args SPIDER_ARGS]
        [--job-settings JOB_SETTINGS] [--units UNITS] [--frontera-settings-json FRONTERA_SETTINGS_JSON]
        spider frontier prefix
 
@@ -248,11 +248,10 @@ optional arguments:
                         Overrides target project id.
   --name NAME           Script name.
   --flow-id FLOW_ID     If given, use the given flow id.
-  --tag TAG             Additional tag added to the scheduled jobs. Can be given multiple times.
+  --children-tag TAG             Additional tag added to the scheduled jobs. Can be given multiple times.
   --loop-mode SECONDS   If provided, manager will run in loop mode, with a cycle each given number of seconds. Default: 0
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running at once. Default: 1
-  --resume-workflow     Resume workflow.
   --spider-args SPIDER_ARGS
                         Spider arguments dict in json format
   --job-settings JOB_SETTINGS
