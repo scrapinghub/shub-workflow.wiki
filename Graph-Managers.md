@@ -266,12 +266,31 @@ Let's suppose we want to deliver our job items into s3 (the script also supports
 
 
 ```python
-from shub_workflow.deliver import S3DeliverScript
+import json
+from tempfile import mktemp
 
+from shub_workflow.deliver import BaseDeliverScript
+from shub_workflow.deliver.futils import mv_file
 
-class MyDeliverScript(S3DeliverScript):
+class MyDeliverScript(BaseDeliverScript):
 
-    s3_bucket_name = 'myproject_bucket'
+    def add_argparser_options(self):
+        super().add_argparser_options()
+        self.argparser.add_argument("--output-file")
+
+    def on_item(self, item: dict, scrapername: str):
+        print(json.dumps(item), file=self.tempfile)
+
+    def run(self):
+        if self.args.output_file is not None:
+            self.tempfile = open(mktemp(), "w", encoding="utf8")
+            super().run()
+
+    def on_close(self):
+        if self.args.output_file and self.total_items_count > 0:
+            self.tempfile.close()
+            mv_file(self.tempfile.name, self.args.output_file)
+        super().on_close()
 
 
 if __name__ == '__main__':
@@ -280,8 +299,8 @@ if __name__ == '__main__':
 
 ```
 
-The above subclassing is just the simplest one, and only overrides a single attribute. But this class is designed for easy overriding of multiple attributes and methods
-in order to provide very flexible customization for the specific needs of a project. (see [DeliverScript](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/deliver.py) docstring).
+The above subclassing is very simple and it is easy to understand what it does. But this class is designed for easy overriding of multiple attributes and methods
+in order to provide very flexible customization for the specific needs of a project. (see [DeliverScript](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py) docstring).
 So, in our example, once the crawl is finished, which happens once the consumer task is completed, you want a delivery:
 
 ```python
@@ -289,7 +308,9 @@ So, in our example, once the crawl is finished, which happens once the consumer 
 
         (...)
 
-        deliverTask = Task('deliver', 'deliver.py', init_args=['mysite.com'])
+        (... compute destination parameters ...)
+
+        deliverTask = Task("deliver", "deliver.py", init_args=["mysite.com", f"--output-file=s3://{mybucket}/{myfolder}/{myfilename}"])
         scrapers.add_next_task(deliverTask)
 
         (...)
