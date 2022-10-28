@@ -308,9 +308,8 @@ So, in our example, once the crawl is finished, which happens once the consumer 
 
         (...)
 
-        (... compute destination parameters ...)
-
-        deliverTask = Task("deliver", "deliver.py", init_args=["mysite.com", f"--output-file=s3://{mybucket}/{myfolder}/{myfilename}"])
+        myfilename = str(int(time.time()))
+        deliverTask = Task("deliver", "deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         scrapers.add_next_task(deliverTask)
 
         (...)
