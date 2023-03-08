@@ -1,4 +1,4 @@
-Previous Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
+Previous Chapter: [Graph Managers with HCF](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-HCF)
 
 ---
 

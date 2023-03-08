@@ -326,4 +326,4 @@ In the previous chapter we already described graph managers basic usage. In the 
 
 ---
 
-Next Chapter: [Graph Managers with HCF](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-HCF)
+Next Chapter: [Graph Managers with HCF](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-HCF)
