@@ -1,5 +1,5 @@
 
-Previous Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
+Previous Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
 
 ---
 
@@ -320,10 +320,10 @@ class MySiteArticlesSpider(Spider):
 ```
 
 We can run the spider as a normal one without using frontier. Or we can reproduce the same frontier workflow intended in the method 1 section, by using
-another external script, a graph manager. The graph manager allows to automatize the building of Zyte Scrapy Cloud workflows by defining a graph of tasks.
+another external script, a graph manager.
 
-Next chapter will introduce Graph Manager based on this use case.
+In the previous chapter we already described graph managers basic usage. In the next chapter we will describe a more complex workflow for the frontier use case.
 
 ---
 
-Next Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
+Next Chapter: [Graph Managers with HCF](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-HCF)

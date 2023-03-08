@@ -316,4 +316,4 @@ Note: the method `add_job()` is only available on `GeneratorCrawlManager`. Its p
 
 ---
 
-Next Chapter: [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
+Next Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
