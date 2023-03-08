@@ -289,7 +289,7 @@ This method will be called when a job finishes with any of the outcomes defined 
 
 defined in `WorkFlowManager` class. You can append any other custom failed outcome to `self.failed_outcomes`.
 
-By default, the GeneratorCrawlManager implements a retry logic in this hook, that you can configure with the manager attribute `MAX_RETRIES` (which is defaulted to `0`).
+By default, the GeneratorCrawlManager implements a retry logic in this hook, that you can configure with the manager attribute `MAX_RETRIES` (which is defaulted to 0).
 This retry operates for all failed outcomes except `cancelled` one (as it is assumed that you don't want to retry a manually cancelled job) and only if `MAX_RETRIES` is
 bigger than 0.
 
@@ -302,11 +302,11 @@ class CrawlManager(GeneratorCrawlManager):
 
     (...)
 
-    def bad_outcome_hook(self, spider, outcome, spider_args_override, jobkey):
-        if outcome == "memusage_exceeded" and spider_args_override.get("units") == 1:
+    def bad_outcome_hook(self, spider, outcome, job_args_override, jobkey):
+        if outcome == "memusage_exceeded" and job_args_override.get("units") == 1:
             LOGGER.info(f"Job {jobkey} failed with {outcome}. Will retry with 6 units.")
-            spider_args_override["units"] = 6
-            self.add_job(spider, spider_args_override)
+            job_args_override["units"] = 6
+            self.add_job(spider, job_args_override)
 ```
 
 The code above instructs to add a new job with increased number of units, and all other parameters equal, when a spider finishes with outcome `memusage_exceeded`. The jobs
