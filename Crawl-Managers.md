@@ -282,14 +282,19 @@ This method will be called when a job finishes with any of the outcomes defined 
         "cancelled",
         "cancel_timeout",
         "memusage_exceeded",
+        "diskusage_exceeded",
         "cancelled (stalled)",
     )
 ```
 
 defined in `WorkFlowManager` class. You can append any other custom failed outcome to `self.failed_outcomes`.
 
-As a simple example, lets suppose some spiders may finish with memory problems, and in that case you want to retry it with a bigger number of units. In that case, you can
-add the following method to your generator crawl manager:
+By default, the GeneratorCrawlManager implements a retry logic in this hook, that you can configure with the manager attribute `MAX_RETRIES` (which is defaulted to `0`).
+This retry operates for all failed outcomes except `cancelled` one (as it is assumed that you don't want to retry a manually cancelled job) and only if `MAX_RETRIES` is
+bigger than 0.
+
+But you can also override the bad outcome hook logic. As a simple example, lets suppose some spiders may finish with memory problems, and in that case you want to retry it with
+a bigger number of units. In that case, you can add the following method to your generator crawl manager:
 
 ```python
 
