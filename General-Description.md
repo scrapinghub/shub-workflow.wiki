@@ -35,4 +35,4 @@ which is a frontera backend for Hubstorage Crawl Frontier.
 
 --
 
-Next Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers) 
+Next Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)

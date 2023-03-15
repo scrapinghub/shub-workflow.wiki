@@ -1,5 +1,5 @@
 
-Previous Chapter: [General Description](https://github.com/scrapinghub/shub-workflow/wiki/General-Description)
+Previous Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
 
 ---
 

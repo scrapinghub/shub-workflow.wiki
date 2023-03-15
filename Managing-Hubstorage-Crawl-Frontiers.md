@@ -264,13 +264,12 @@ Here we add two positonal arguments: `frontier` and slot `prefix`and the option 
 crawl manager we don't even need to provide any frontera settings in the consumer code, so we can remove all them, and pass eveything via the crawl manager:
 
 ```
-$ SH_APIKEY=<your zyte apikey>
 $ python hcf_crawlmanager.py mysite.com-articles mysite-articles-frontier test --frontera-settings-json='{"HCF_CONSUMER_MAX_BATCHES": 50, "BACKEND": "hcf_backend.HCFBackend"}' --max-running-jobs=8 --loop-mode=60
 ```
 
 The manager will take care of scheduling up to 8 jobs in parallel, one per slot, as we also set to 8 the frontera setting `HCF_PRODUCER_NUMBER_OF_SLOTS` in the producer.
 Once a job completes the processing of 50 batches, a free slot is available to schedule a new consumer job and the crawl manager will do that and repeat in cycles, until
-all the batches are consumed. Notice the previous exporting of `SH_APIKEY` environment variable. This apikey is needed for accessing HCF resources in Zyte Scrapy Cloud.
+all the batches are consumed.
 
 When invoked in this way, by deault, the spiders will be scheduled in the SC project defined by the `default` entry in the `scrapinghub.yml` file. The target project can be
 overriden either via the `PROJECT_ID` environment variable, or more explicitly by adding the option `--project-id` in the command line invokation. If the script is invoked
