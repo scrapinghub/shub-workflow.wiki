@@ -1,4 +1,4 @@
-Previous Chapter: [Table of Contents and Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
+Previous Chapter: [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
 
 --
 
