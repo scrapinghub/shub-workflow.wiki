@@ -300,28 +300,11 @@ $ python hcf_crawlmanager.py mysite.com-articles mysite-articles-frontier test -
 ```
 
 
-## Method 2: Single spider, all configuration provided on runtime.
+## Method 2: Single spider, all frontier configuration provided externally on runtime.
 
-Let rewrite our two-spider crawler into a single one, this time with no frontera related hardcoded settings at all:
-
-
-```python
-class MySiteArticlesSpider(Spider):
-
-    name = 'mysite.com'
-
-    def parse(Self, response):
-        (... link discovery logic ...)
-        yield Request(..., callback=self.parse_article)
-
-    def parse_article(self, response):
-        (... actual implementation of the article parsing method ...)
-```
-
-We can run the spider as a normal one without using frontier. Or we can reproduce the same frontier workflow intended in the method 1 section, by using
-another external script, a graph manager.
-
-In the previous chapter we already described graph managers basic usage. In the next chapter we will describe a more complex workflow for the frontier use case.
+The method 1 is rather for demonstrative purpose. In the real case, however, we will prefer instead to write or reuse a spider that doesn't know anything about the crawl
+frontier, and just plug it into a workflow in order to reproduce the same behavior illustrated in the first method without changing any line of the spider code (or at most,
+just stablish some standard with no reference to frontier at all). In the next chapter we will explain how to use graph manager for this purpose. 
 
 ---
 
