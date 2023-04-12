@@ -1,5 +1,3 @@
-Previous Chapter: [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
-
 --
 
 # General Description
@@ -34,5 +32,3 @@ which is a frontera backend for Hubstorage Crawl Frontier.
 * **GraphManager** - Allows to define a complex workflow by defining a directed graph of tasks.
 
 --
-
-Next Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
