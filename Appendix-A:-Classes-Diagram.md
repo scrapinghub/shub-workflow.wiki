@@ -1,7 +1,5 @@
 --
 
-# General Description
-
 ## Script classes
 
 ![](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png)
