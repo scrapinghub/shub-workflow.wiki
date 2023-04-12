@@ -16,8 +16,8 @@ from shub_workflow.utils import kumo_settings
 (...)
 
 settings_from_kumo = kumo_settings()
-# SC_APIKEY must be defined on zyte dash settings.
-os.environ["SH_APIKEY"] = settings_from_kumo["SC_APIKEY"]
+if "SC_APIKEY" in settings_from_kumo:
+    os.environ["SH_APIKEY"] = settings_from_kumo["SC_APIKEY"]
 ```
 
 This approach avoids to hard code the SC apikey directly on `settings.py`. Of course, if you need to run shub-workflow scripts in your local environment, you will not have
