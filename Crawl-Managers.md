@@ -22,14 +22,13 @@ if __name__ == '__main__':
 and add a proper scripts line on your project `setup.py`. For example:
 
 ```python
-import glob
 from setuptools import setup, find_packages                                                                                                                                     
 
 setup(
     name             = 'project',
     version          = '1.0',
     packages         = find_packages(),
-    scripts          = glob.glob('scripts/*.py'),
+    scripts          = ['scripts/crawlmanager.py'],
     entry_points     = {'scrapy': ['settings = myproject.settings']}
 )
 ```
