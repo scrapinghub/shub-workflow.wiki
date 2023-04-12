@@ -56,4 +56,4 @@ capabilities of ScrapyCloud.
 
 ---
 
-Next Chapter: [General Description](https://github.com/scrapinghub/shub-workflow/wiki/General-Description)
+Next Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)

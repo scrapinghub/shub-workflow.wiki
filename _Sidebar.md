@@ -2,7 +2,6 @@ Tutorial TOC
 ============
 
 * [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
-* [General Description](https://github.com/scrapinghub/shub-workflow/wiki/General-Description)
 * [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
 * [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
 * [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
