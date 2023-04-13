@@ -81,7 +81,7 @@ class MyArticlesGraphManager(GraphManager):
 
         scrapers = Task(
             "scrapers",
-            "hcf_crawlmanager.py",
+            "py:hcf_crawlmanager.py",
             init_args=[
                 "mysite.com",
                 self.frontier,
@@ -96,7 +96,7 @@ class MyArticlesGraphManager(GraphManager):
         discover.add_next_task(scrapers)
 
         myfilename = str(int(time.time()))
-        deliverTask = Task("deliver", "deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
+        deliverTask = Task("deliver", "py:deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         scrapers.add_next_task(deliverTask)
 
         return (discover,)
@@ -139,7 +139,7 @@ the scrapers task the `wait_time` parameter, and returning both discover and scr
 
         scrapers = Task(
             "scrapers",
-            "hcf_crawlmanager.py",
+            "py:hcf_crawlmanager.py",
             init_args=[
                 "mysite.com",
                 self.frontier,
@@ -202,7 +202,7 @@ modify the previous `configure_workflow()` method by changing the producer secti
         }
         discover = Task(
             "discover",
-            "hcf_crawlmanager.py",
+            "py:hcf_crawlmanager.py",
             init_args=[
                 "mysite.com",
                 self.frontier,
@@ -275,7 +275,7 @@ Finally, a good workflow that uses HCF must include the cleaning of the frontier
     def configure_workflow(self):
         (...)
 
-        clean = Task('clean', 'hcfpal.py', init_args=["delete", self.frontier, self.args.slot_prefix])
+        clean = Task('clean', 'py:hcfpal.py', init_args=["delete", self.frontier, self.args.slot_prefix])
         scrapers.add_next_task(clean)
 
         (...)
@@ -290,7 +290,7 @@ And additionally, for the broad crawler example:
     def configure_workflow(self):
         (...)
 
-        cleanLinks = Task('cleanLinks', 'hcfpal.py', init_args=["delete", self.frontier, 'links'])
+        cleanLinks = Task('cleanLinks', 'py:hcfpal.py', init_args=["delete", self.frontier, 'links'])
         discover.add_next_task(cleanLinks)
 
         (...)

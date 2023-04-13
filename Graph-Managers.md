@@ -46,10 +46,10 @@ class MyArticlesGraphManager(GraphManager):
 
     def configure_workflow(self) -> Tuple[Task]:
 
-        crawlTask = Task("crawl", "crawlmanager.py", init_args=["mysite.com"])
+        crawlTask = Task("crawl", "py:crawlmanager.py", init_args=["mysite.com"])
 
         myfilename = str(int(time.time()))
-        deliverTask = Task("deliver", "deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
+        deliverTask = Task("deliver", "py:deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         crawlTask.add_next_task(deliverTask)
 
         return (crawl,)
