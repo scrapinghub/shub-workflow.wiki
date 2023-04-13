@@ -6,7 +6,8 @@ Previous Chapter: [Introduction](https://github.com/scrapinghub/shub-workflow/wi
 `shub-workflow` library depends on scrapinghub python bindings library. For operation on ScrapyCloud (SC), the client from scrapinghub library needs either an explicit
 passing of SC credentials in its constructor, or to setup it via the environment variable `SH_APIKEY`. `shub-workflow` chooses the second alternative, so you need to
 setup this environment variable somehow in your project. There are several alternatives. The recommended approach is to add a setting with the ScrapyCloud apikey in
-zyte dash settings and set it as environment variable in the project `settings.py` file, e.g:
+zyte dash settings and set it as environment variable in the project `settings.py` file, e.g (assuming the zyte project setting is named `SC_APIKEY`, edit according
+to your case):
 
 ```python
 import os
