@@ -251,7 +251,7 @@ class CrawlManager(GeneratorCrawlManager):
     name = 'crawl'
     loop_mode = 120
     default_max_jobs = 4
-    spider = ""
+    spider = "myspider"
 
     description = "My generator manager"
 
@@ -265,7 +265,7 @@ class CrawlManager(GeneratorCrawlManager):
 ```
 
 In the specific example code above the class attribute `spider` may seem unnecessary. However, if not specified (that is, set to `None`), the command line
-will require the spider as argument. In order to prevent this, you can either set it, as in previous examples, to a default value (which will be used in case one
+will require the spider as argument. In order to prevent this, you can either set it, as in the example, to a default value (which will be used in case one
 of the yielded parameters don't include it explicitly) or set to empty string (in which case you always need to include it explicitly in the yielded paramaters).
 
 Scrapy Cloud parameters like `project_id` (for cross project scheduling), `units`, `tags` and `job_settings` can be included on yielded parameters as well.
