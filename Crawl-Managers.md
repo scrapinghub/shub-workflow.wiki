@@ -313,6 +313,14 @@ added with this method will run first, before continue processing the `set_param
 
 Note: the method `add_job()` is only available on `GeneratorCrawlManager`. Its purpose is not compatible with the use cases of `CrawlManager` and `PeriodicCrawlManager`.
 
+## Finished ok hook
+
+The CrawlManager base class also provides the method `finished_ok_hook()`. This method is called when a job finishes with no bad outcome. That is, either `bad_outcome_hook()`
+or `finished_ok_hook()` will be called, but not both. The default implementation does nothing. But you can implement here any action you want to be executed after each
+spider job finished succesfully, including to schedule some script or another spider. The arguments of this hook are the same as in the `bad_outcome_hook()`, so you have
+presumably all the data you need to feed the required action.
+
+
 ---
 
 Next Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
