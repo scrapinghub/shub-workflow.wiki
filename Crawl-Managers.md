@@ -179,6 +179,7 @@ class CrawlManager(PeriodicCrawlManager):
     name = ´crawl'
     # check every 180 seconds the status of the scheduled job
     loop_mode = 180
+    spider = "amazon.com"
 
     @property
     def description(self):
@@ -250,7 +251,7 @@ class CrawlManager(GeneratorCrawlManager):
     name = 'crawl'
     loop_mode = 120
     default_max_jobs = 4
-    spider = "myspider"
+    spider = ""
 
     description = "My generator manager"
 
@@ -263,8 +264,9 @@ class CrawlManager(GeneratorCrawlManager):
             }
 ```
 
-In the specific example code above the spider class attribute may seem unnecessary. However, it allows to disable the command line argument that sets the
-spider.
+In the specific example code above the class attribute `spider` may seem unnecessary. However, if not specified (that is, set to `None`), the command line
+will require the spider as argument. In order to prevent this, you can either set it, as in previous examples, to a default value (which will be used in case one
+of the yielded parameters don't include it explicitly) or set to empty string (in which case you always need to include it explicitly in the yielded paramaters).
 
 Scrapy Cloud parameters like `project_id` (for cross project scheduling), `units`, `tags` and `job_settings` can be included on yielded parameters as well.
 
