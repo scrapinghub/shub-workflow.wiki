@@ -71,6 +71,9 @@ If you need to make it available on a project deployed on ScrapyCloud you need, 
 from hcf_backend.utils.hcfpal import HCFPalScript
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     script = HCFPalScript()
     script.run()
 ```
@@ -220,6 +223,9 @@ from hcf_backend.utils.crawlmanager import HCFCrawlManager
 
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     hcf_crawlmanager = HCFCrawlManager()
     hcf_crawlmanager.run()
 ```
@@ -289,6 +295,9 @@ class MyHCFCrawlManager(HCFCrawlManager):
 
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     hcf_crawlmanager = MyHCFCrawlManager()
     hcf_crawlmanager.run()
 ```

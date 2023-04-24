@@ -15,6 +15,9 @@ The first step is to create a crawl manager script in your project repository fo
 from shub_workflow.crawl import CrawlManager
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     crawlmanager = CrawlManager()
     crawlmanager.run()
 ```
@@ -84,6 +87,9 @@ class CrawlManager(SHCrawlManager):
 
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     crawlmanager = CrawlManager()
     crawlmanager.run()
 ```
@@ -187,6 +193,9 @@ class CrawlManager(PeriodicCrawlManager):
 
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     crawlmanager = CrawlManager()
     crawlmanager.run()
 ```

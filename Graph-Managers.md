@@ -109,6 +109,9 @@ class MyDeliverScript(BaseDeliverScript):
 
 
 if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
     deliver = MyDeliverScript()
     deliver.run()
 
