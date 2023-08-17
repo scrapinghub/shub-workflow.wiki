@@ -54,7 +54,7 @@ In conclusion, shub-workflow implements some features that Airflow already perfo
 replacing, reimplementing and duplicating ScrapyCloud features too. The only scenarios where you would prefer to use Airflow is when, for any reason, you decided not to use the specialized
 capabilities of ScrapyCloud.
 
-## Crawl managers and Graph Managers
+## Crawl Managers and Graph Managers
 
 shub-workflow provides two base classes of workflow managers: crawl managers and graph managers.
 
