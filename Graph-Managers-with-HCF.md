@@ -297,5 +297,3 @@ And additionally, for the broad crawler example:
 ```
 
 ---
-
-Next Chapter: [Workflow Resuming](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Resuming)
