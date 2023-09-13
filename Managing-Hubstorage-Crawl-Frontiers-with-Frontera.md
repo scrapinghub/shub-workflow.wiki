@@ -10,14 +10,9 @@ pip install hcf-backend
 pip install scrapy-frontera
 ```
 
-## Adding stability, crawl resumability and traceability with a crawl frontier
+## Generalities
 
-For big crawls, a single spider job is usually problematic. If the spider is stopped for any reason, you have to recrawl from zero, thus loosing time and costs in resources. If you are reading
-this documentation, I don't have to explain all the pain that stops mean with huge crawls when you run a single job crawl: you are here most probably because you are searching for a better
-approach for your project.
-
-A crawl frontier is a store of requests that can be filled and consumed progressively by different processes. ScrapyCloud provides a native crawl frontier, Hubstorage Crawl Frontier (HCF).
-And we provide an [HCF backend](https://github.com/scrapinghub/hcf-backend) for [Frontera](https://github.com/scrapinghub/frontera), which in turn is a framework for development of crawl
+As previously said, we provide an [HCF backend](https://github.com/scrapinghub/hcf-backend) for [Frontera](https://github.com/scrapinghub/frontera), which in turn is a framework for development of crawl
 frontier handlers (backends), by stablishing both a common protocol and a common interface, plus provisioning of some extra facilities. For scrapy spiders,
 the equation is completed with [scrapy-frontera](https://github.com/scrapinghub/scrapy-frontera), which provides a scrapy scheduler that supports `Frontera` without loosing any native
 behavior from the original scrapy scheduler, so migration of a scrapy spider to `Frontera` becomes painless.
