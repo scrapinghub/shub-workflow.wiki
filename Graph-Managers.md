@@ -85,7 +85,7 @@ import json
 from tempfile import mktemp
 
 from shub_workflow.deliver import BaseDeliverScript
-from shub_workflow.deliver.futils import mv_file
+from shub_workflow.utils.futils import mv_file
 
 class MyDeliverScript(BaseDeliverScript):
 
