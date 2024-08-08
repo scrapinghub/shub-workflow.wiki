@@ -1,0 +1,174 @@
+
+Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera)
+
+---
+
+Spidermon is an excellent package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider jobs and scripts,
+a big view of what is going on in the entire workflow is usually required. And spidermon has no this big view. In addition, events that are usually a bad sign within a single job, like zero
+items extracted, is not necessarily an error in the context of a big amount of jobs. Lets think for example in a job that makes searches all the time. Some jobs may not yield results. Others does.
+
+`shub-workflow` provides a base monitor class, easily configurable, that allows to quickly set up a monitor script that aggregates and generate stats from spiders and scripts stats and logs, over
+any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and jobs. For example, this is the most
+basic monitor you can build:
+
+```python
+import logging
+
+from shub_workflow.utils.monitor import BaseMonitor
+
+class Monitor(BaseMonitor):
+    pass
+
+
+if __name__ == "__main__":
+    import logging
+    from shub_workflow.utils import get_kumo_loglevel
+
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+    script = Monitor()
+    script.run()
+```
+
+Then run the help on the resulting script:
+
+```
+> python monitor.py -h
+Couldn't find Dash project settings, probably not running in Dash
+usage: You didn't set description for this script. Please set description property accordingly. [-h] [--project-id PROJECT_ID] [--flow-id FLOW_ID] [--children-tag CHILDREN_TAG] [--period PERIOD]
+                                                                                                [--end-time END_TIME] [--start-time START_TIME]
+
+options:
+  -h, --help            show this help message and exit
+  --project-id PROJECT_ID
+                        Overrides target project id.
+  --flow-id FLOW_ID     If given, use the given flow id.
+  --children-tag CHILDREN_TAG, -t CHILDREN_TAG
+                        Additional tag added to the scheduled jobs. Can be given multiple times.
+  --period PERIOD, -p PERIOD
+                        Target period in seconds. Default: 86400
+  --end-time END_TIME, -e END_TIME
+                        End side of the target period. By default it is just now. Format: any string that can be recognized by dateparser.
+  --start-time START_TIME, -s START_TIME
+                        Starting side of the target period. By default it is the end side minus the period. Format: any string that can be recognized by dateparser.
+
+
+```
+
+As you can see from the help, the default time window that the monitor will explore are the last 24 hours, ending right now. But let's say you want to print all stats for all the spiders that ran
+in your project in the last hour:
+
+```
+> python monitor.py --project-id=<project id> -s "one hour ago"
+python monitor.py --project-id=645812 -s "one hour ago"
+Couldn't find Dash project settings, probably not running in Dash
+2024-08-08 15:46:51,809 shub_workflow.script [WARNING]: SHUB_JOBKEY not set: not running on ScrapyCloud.
+2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: Start time: 2024-08-08 14:46:51.839459
+2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: End time: 2024-08-08 15:46:51.809693
+2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: Checking script_logs...
+2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: Checking scripts_stats...
+2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: Checking spiders...
+2024-08-08 15:46:57,525 shub_workflow.script [INFO]: {'downloader/response_count/35photo': 1655,
+ 'downloader/response_count/500px': 6545,
+ 'downloader/response_count/behance': 9976,
+ 'downloader/response_count/deviantart': 28275,
+ 'downloader/response_count/imgur': 13417,
+ 'downloader/response_count/instagram': 11959,
+ 'downloader/response_count/pinterest': 3543,
+ 'jobs/35photo': 8,
+ 'jobs/500px': 7,
+ 'jobs/behance': 1,
+ 'jobs/deviantart': 60,
+ 'jobs/imgur': 301,
+ 'jobs/instagram': 90,
+ 'jobs/pinterest': 4,
+ 'scraped_items/35photo': 849,
+ 'scraped_items/500px': 12,
+ 'scraped_items/behance': 8606,
+ 'scraped_items/deviantart': 10971,
+ 'scraped_items/imgur': 16415,
+ 'scraped_items/instagram': 8232,
+ 'scraped_items/pinterest': 3188,
+ 'scraped_items/total': 48472,
+ 'scraped_items_ratio/35photo': 1.75,
+ 'scraped_items_ratio/500px': 0.02,
+ 'scraped_items_ratio/behance': 17.75,
+ 'scraped_items_ratio/deviantart': 22.63,
+ 'scraped_items_ratio/imgur': 33.86,
+ 'scraped_items_ratio/instagram': 16.98,
+ 'scraped_items_ratio/pinterest': 6.58}
+```
+
+The same for the entire previous day:
+
+```
+> python monitor.py --project-id=645812 -e "today at 0:00 GMT"
+Couldn't find Dash project settings, probably not running in Dash
+2024-08-08 16:12:46,632 shub_workflow.script [WARNING]: SHUB_JOBKEY not set: not running on ScrapyCloud.
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Period set: 1 day, 0:00:00
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Start time: 2024-08-06 21:00:00
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: End time: 2024-08-07 21:00:00
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Checking script_logs...
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Checking scripts_stats...
+2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Checking spiders...
+2024-08-08 16:12:57,949 shub_workflow.utils.monitor [INFO]: Read 1000 jobs
+2024-08-08 16:13:01,692 shub_workflow.utils.monitor [INFO]: Read 2000 jobs
+2024-08-08 16:13:05,377 shub_workflow.utils.monitor [INFO]: Read 3000 jobs
+2024-08-08 16:13:09,081 shub_workflow.utils.monitor [INFO]: Read 4000 jobs
+2024-08-08 16:13:12,947 shub_workflow.utils.monitor [INFO]: Read 5000 jobs
+2024-08-08 16:13:16,638 shub_workflow.utils.monitor [INFO]: Read 6000 jobs
+2024-08-08 16:13:20,439 shub_workflow.utils.monitor [INFO]: Read 7000 jobs
+2024-08-08 16:13:24,368 shub_workflow.utils.monitor [INFO]: Read 8000 jobs
+2024-08-08 16:13:28,422 shub_workflow.utils.monitor [INFO]: Read 9000 jobs
+2024-08-08 16:13:31,799 shub_workflow.utils.monitor [INFO]: Read 10000 jobs
+2024-08-08 16:13:35,587 shub_workflow.utils.monitor [INFO]: Read 11000 jobs
+2024-08-08 16:13:39,580 shub_workflow.utils.monitor [INFO]: Read 12000 jobs
+2024-08-08 16:13:43,327 shub_workflow.utils.monitor [INFO]: Read 13000 jobs
+2024-08-08 16:13:47,874 shub_workflow.utils.monitor [INFO]: Read 14000 jobs
+2024-08-08 16:13:47,905 shub_workflow.script [INFO]: {'downloader/response_count/35photo': 169251,
+ 'downloader/response_count/500px': 26526,
+ 'downloader/response_count/behance': 567736,
+ 'downloader/response_count/deviantart': 1582627,
+ 'downloader/response_count/fandom': 534506,
+ 'downloader/response_count/imgur': 356781,
+ 'downloader/response_count/instagram': 233300,
+ 'downloader/response_count/pexels': 535933,
+ 'downloader/response_count/pinterest': 126707,
+ 'jobs/35photo': 636,
+ 'jobs/500px': 588,
+ 'jobs/behance': 80,
+ 'jobs/deviantart': 2447,
+ 'jobs/fandom': 6,
+ 'jobs/imgur': 8393,
+ 'jobs/instagram': 1695,
+ 'jobs/pexels': 105,
+ 'jobs/pinterest': 172,
+ 'scraped_items/35photo': 87439,
+ 'scraped_items/500px': 200,
+ 'scraped_items/behance': 496376,
+ 'scraped_items/deviantart': 611786,
+ 'scraped_items/fandom': 509872,
+ 'scraped_items/imgur': 513995,
+ 'scraped_items/instagram': 155828,
+ 'scraped_items/pexels': 252080,
+ 'scraped_items/pinterest': 115061,
+ 'scraped_items/total': 2744043,
+ 'scraped_items_ratio/35photo': 3.19,
+ 'scraped_items_ratio/500px': 0.01,
+ 'scraped_items_ratio/behance': 18.09,
+ 'scraped_items_ratio/deviantart': 22.3,
+ 'scraped_items_ratio/fandom': 18.58,
+ 'scraped_items_ratio/imgur': 18.73,
+ 'scraped_items_ratio/instagram': 5.68,
+ 'scraped_items_ratio/pexels': 9.19,
+ 'scraped_items_ratio/pinterest': 4.19}
+```
+
+You can see that the -s and -e options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
+is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone).
+
+As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
+the selected time window. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
+flow id.
+
+
+---

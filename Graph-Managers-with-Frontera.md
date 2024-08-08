@@ -297,3 +297,5 @@ And additionally, for the broad crawler example:
 ```
 
 ---
+
+Next Chapter: [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
