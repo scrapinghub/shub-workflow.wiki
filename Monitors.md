@@ -163,8 +163,9 @@ Couldn't find Dash project settings, probably not running in Dash
  'scraped_items_ratio/pinterest': 4.19}
 ```
 
-You can see that the -s and -e options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
+You can see that the `-s` and `-e` options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
 is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone).
+
 
 As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
 the selected time window. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
