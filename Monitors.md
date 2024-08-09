@@ -176,8 +176,8 @@ flow id.
 
 ## Spiders grouping
 
-The basic instantiation of a monitor from `BaseMonitor` class aggregates and show basic stats as responses, scraped items and jobs, as we saw above, for any spider job found within the selected conditions.
-But you may want to capture separately the stats from different spiders, and only for specific ones. For these purposes, the monitor has a specialized attribute, `target_spider_classes`:
+The basic instantiation of a monitor from `BaseMonitor` class aggregates stats, as we saw above, for any spider job found within the selected conditions (time window, workflow id if any).
+But you may want to capture separately the stats from different groups of spiders, and only for specific ones. For these purposes, the monitor has a specialized attribute, `target_spider_classes`:
 
 
 ```
