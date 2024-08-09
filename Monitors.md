@@ -323,7 +323,7 @@ And here a sample result:
  'vdownload/scraped_items_ratio/downloader': 100.0}
 ```
 
-We have again aggregated stats grouped by discovery and vdownload and, whenever any of the spiders in a group have any stats with the prefixes declared on target spider stats, they are collected
-and aggregated.
+We have again aggregated stats grouped by discovery and vdownload and the same default stats already collected in previous examples. And, whenever any of the spiders in the target groups have any
+stats with the prefixes declared on target spider stats, they are collected and aggregated as well.
 
 ---
