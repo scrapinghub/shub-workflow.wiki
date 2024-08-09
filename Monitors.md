@@ -45,13 +45,11 @@ options:
   --children-tag CHILDREN_TAG, -t CHILDREN_TAG
                         Additional tag added to the scheduled jobs. Can be given multiple times.
   --period PERIOD, -p PERIOD
-                        Target period in seconds. Default: 86400
+                        Time window period in seconds. Default: 86400
   --end-time END_TIME, -e END_TIME
-                        End side of the target period. By default it is just now. Format: any string that can be recognized by dateparser.
+                        End side of the time window. By default it is just now. Format: any string that can be recognized by dateparser.
   --start-time START_TIME, -s START_TIME
-                        Starting side of the target period. By default it is the end side minus the period. Format: any string that can be recognized by dateparser.
-
-
+                        Starting side of the time window. By default it is the end side minus the period. Format: any string that can be recognized by dateparser.
 ```
 
 As you can see from the help, the default time window that the monitor will explore are the last 24 hours, ending right now. But let's say you want to print all stats for all the spiders that ran
@@ -164,7 +162,9 @@ Couldn't find Dash project settings, probably not running in Dash
 ```
 
 You can see that the `-s` and `-e` options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
-is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone).
+is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone). In addition, there is an option, `-p` in order
+to set the size of the time window (in secs) in case the `-s` option, which has no default value, is missing. By default, with the time window parameters not specified, the end of the time window is just
+now, and the start is just now minus the period provided by `-p`, which defaults to 1 day (86400 secs).
 
 
 As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
