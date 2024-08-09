@@ -3,7 +3,9 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 
 ---
 
-Spidermon is an excellent package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider jobs and scripts,
+## Introduction
+
+Spidermon is the standard and complete package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider jobs and scripts,
 a big view of what is going on in the entire workflow is usually required. And spidermon has no this big view. In addition, events that are usually a bad sign within a single job, like zero
 items extracted, is not necessarily an error in the context of a big amount of jobs. Lets think for example in a job that makes searches all the time. Some jobs may not yield results. Others does.
 
@@ -171,5 +173,74 @@ As you can see, the default stats aggregated are total scraped items, discrimina
 the selected time window. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
 flow id.
 
+
+## Spiders discrimination
+
+The basic instantiation of a monitor from `BaseMonitor` class aggregates and show basic stats as responses, scraped items and jobs, as we saw above, for any spider job found within the selected conditions.
+But you may want to capture separately the stats from different spiders, and only for specific ones. For these purposes, the monitor has a specialized attribute, `target_spider_classes`:
+
+
+```
+
+(...)
+
+from scrapy import Spider
+
+(...)
+
+class BaseMonitor(BaseScript):
+
+    # a map from spiders classes to check, to a stats prefix to identify the aggregated stats.
+    target_spider_classes: Dict[Type[Spider], str] = {Spider: ""}
+
+    (...)
+
+```
+
+This attribute is a dictionary from a spider class to a string which adds a prefix on the stats captured from the jobs of the spiders that are a subclass of the indicated class. By default, as
+you can see above, the default value of this attribute is `{"Spider": ""}` which means that the stats from all spiders are captured, and the resulting aggregated stats are prefixed with an empty
+string, that is, no prefix added.
+
+Lets suppose we have a project where we discover url videos from different sources, and another separated spider actually downloads the images from the discovered urls. And we want separated stats
+for the discovery and for the download. We can define our monitor in this way:
+
+
+```python
+import logging
+
+from shub_workflow.utils.monitor import BaseMonitor
+
+from myproject.spiders import BaseDiscoverySpider
+from myproject.spiders.downloader import DownloaderSpider
+
+class Monitor(BaseMonitor):
+    
+    target_spider_classes = {BaseDiscoverySpider: "discovery", DownloaderSpider: "vdownload"}
+    
+
+(...)
+
+```
+
+The resulting stats:
+
+```
+{'discovery/downloader/response_count/tiktok': 183168,
+ 'discovery/downloader/response_count/youtube': 9257802,
+ 'discovery/jobs/tiktok': 6508,
+ 'discovery/jobs/youtube': 10552,
+ 'discovery/scraped_items/tiktok': 156325,
+ 'discovery/scraped_items/total': 8753838,
+ 'discovery/scraped_items/youtube': 8597513,
+ 'discovery/scraped_items_ratio/tiktok': 1.79,
+ 'discovery/scraped_items_ratio/youtube': 98.21,
+ 'vdownload/downloader/response_count/downloader': 322440,
+ 'vdownload/jobs/downloader': 9,
+ 'vdownload/scraped_items/downloader': 319999,
+ 'vdownload/scraped_items/total': 319999,
+ 'vdownload/scraped_items_ratio/downloader': 100.0}
+```
+
+So, discovery spiders stats are prefixed with "discovery/", while downloader stats are prefixed with "vdownload/", so you can see separated the stats from different spider groups of the workflow.
 
 ---
