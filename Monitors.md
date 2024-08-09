@@ -166,7 +166,7 @@ Couldn't find Dash project settings, probably not running in Dash
 You can see that the `-s` and `-e` options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
 is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone). In addition, there is an option, `-p` in order
 to set the size of the time window (in secs) in case the `-s` option, which has no default value, is missing. By default, with the time window parameters not specified, the end of the time window is just
-now, and the start is just now minus the period provided by `-p`, which defaults to 1 day (86400 secs).
+now, and the start is just now minus the period provided by `-p`, which defaults to 1 day (86400 secs). But whenever `-s` is provided, it overrides the value of `-p`.
 
 
 As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
@@ -174,7 +174,7 @@ the selected time window. But if you provide the command line option `--flow-id`
 flow id.
 
 
-## Spiders discrimination
+## Spiders grouping
 
 The basic instantiation of a monitor from `BaseMonitor` class aggregates and show basic stats as responses, scraped items and jobs, as we saw above, for any spider job found within the selected conditions.
 But you may want to capture separately the stats from different spiders, and only for specific ones. For these purposes, the monitor has a specialized attribute, `target_spider_classes`:
