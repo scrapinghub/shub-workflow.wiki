@@ -243,4 +243,87 @@ The resulting stats:
 
 So, discovery spiders stats are prefixed with "discovery/", while downloader stats are prefixed with "vdownload/", so you can see separated the stats from different spider groups of the workflow.
 
+## Additional stats
+
+As mentioned before, by default the collected stats from spiders are the jobs, the scraped items and the response counts. But you may also want to collect other stats, and not only standard scrapy ones but
+also any custom one added by the spiders. A tuple attribute,  `target_spider_stats`, is stablished for this purpose:
+
+
+```
+(...)
+
+class BaseMonitor(BaseScript):
+
+    (...)
+
+
+    # stats aggregated from spiders. A tuple of stats prefixes.
+    target_spider_stats: Tuple[str, ...] = ()
+
+    (...)
+```
+
+Lets continue with the previous example, by setting additional collected stats prefixes, in this case, `dropped_videos/length_exceeded`,`delivered_count/` and `delivered_mb/`:
+
+
+```python
+import logging
+
+from shub_workflow.utils.monitor import BaseMonitor
+
+from myproject.spiders import BaseDiscoverySpider
+from myproject.spiders.downloader import DownloaderSpider
+
+class Monitor(BaseMonitor):
+
+    target_spider_classes = {BaseDiscoverySpider: "discovery", DownloaderSpider: "vdownload"}
+    target_spider_stats = ("dropped_videos/length_exceeded", "delivered_count/", "delivered_mb/")
+
+
+(...)
+
+```
+
+And here a sample result:
+
+```
+{'discovery/downloader/response_count/tiktok': 179653,
+ 'discovery/downloader/response_count/youtube': 8951749,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/tiktok': 102,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/total': 8707,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/youtube': 8605,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/tiktok': 24,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/total': 3094,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/youtube': 3070,
+ 'discovery/dropped_videos/length_exceeded/30_more/tiktok': 7,
+ 'discovery/dropped_videos/length_exceeded/30_more/total': 8109,
+ 'discovery/dropped_videos/length_exceeded/30_more/youtube': 8102,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/tiktok': 1904,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/total': 8666,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/youtube': 6762,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/tiktok': 1081,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/total': 8427,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/youtube': 7346,
+ 'discovery/dropped_videos/length_exceeded/tiktok': 3118,
+ 'discovery/dropped_videos/length_exceeded/total': 37003,
+ 'discovery/dropped_videos/length_exceeded/youtube': 33885,
+ 'discovery/jobs/tiktok': 6382,
+ 'discovery/jobs/youtube': 11424,
+ 'discovery/scraped_items/tiktok': 164604,
+ 'discovery/scraped_items/total': 8461749,
+ 'discovery/scraped_items/youtube': 8297145,
+ 'discovery/scraped_items_ratio/tiktok': 1.95,
+ 'discovery/scraped_items_ratio/youtube': 98.05,
+ 'vdownload/delivered_count/youtube': 272024,
+ 'vdownload/delivered_mb/youtube': 5934998.122000018,
+ 'vdownload/downloader/response_count/downloader': 322440,
+ 'vdownload/jobs/downloader': 9,
+ 'vdownload/scraped_items/downloader': 319999,
+ 'vdownload/scraped_items/total': 319999,
+ 'vdownload/scraped_items_ratio/downloader': 100.0}
+```
+
+We have again aggregated stats grouped by discovery and vdownloader and, whenever any of the spiders in a group have any stats with the prefixes declared on target spider stats, they are collected
+and aggregated.
+
 ---
