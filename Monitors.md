@@ -180,7 +180,7 @@ The basic instantiation of a monitor from `BaseMonitor` class aggregates stats, 
 But you may want to capture separately the stats from different groups of spiders, and only for specific ones. For these purposes, the monitor has a specialized attribute, `target_spider_classes`:
 
 
-```
+```python
 
 (...)
 
@@ -249,7 +249,7 @@ As mentioned before, by default the collected stats from spiders are the jobs, t
 also any custom one added by the spiders. A tuple attribute,  `target_spider_stats`, is stablished for this purpose:
 
 
-```
+```python
 (...)
 
 class BaseMonitor(BaseScript):
@@ -334,7 +334,7 @@ defined for spiders, and got from the `STATS_CLASS` scrapy setting.
 
 So, assuming your scripts generate stats, the `shub_workflow` monitor can collect and aggregate them. The configuration attribute for this purpose is `target_script_stats`, defined as:
 
-```
+```python
 (...)
 
 class BaseMonitor(BaseScript):
@@ -354,7 +354,7 @@ class BaseMonitor(BaseScript):
 
 Continuing with our example:
 
-```
+```python
 import logging
 
 from shub_workflow.utils.monitor import BaseMonitor
