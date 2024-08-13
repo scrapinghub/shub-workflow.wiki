@@ -508,7 +508,8 @@ Wrote 17000 records to CHNFilter_youtube_20240803T174413.jl.gz
 ```
 
 The two groups matches 17000 and `youtube`. So in this case, 17000 is added to a stat called `new_filters_urls/youtube`. Notice that the first regex also matches the lines matched
-by the second regex, but not at the inverse. So the first stat prefix is more general and will aggregate this example line too.
+by the second regex, but not at the inverse. So the first stat prefix is more general and will aggregate this example line too. This of course is not a requirement. It is only the
+case for this tutorial example.
 
 The groups are optional. If no number group is extracted, it will just sum up a unity. If no suffix group is present, then the resulting stat name will be only the prefix. In addition, the number and
 the suffix groups, in case both are present, can be in any order.
@@ -561,5 +562,16 @@ And here the sample result for the example above:
  'new_urls/twitch': 139342,
  'new_urls/youtube': 600000}
 ```
+
+## Extending capabilities
+
+The configuration attributes described in the previous sections may not contemplate other use cases. For example, we may want to count the files in some filesystem (s3, gcs), or
+we may want to count the number of jobs with some specific argument, or whatever.
+
+The monitor admits two kinds of extensions: job hooks and check methods. Job hooks come in two flavours: spider job hooks and script job hooks.
+
+## Spider job hooks
+
+(WIP)
 
 ---
