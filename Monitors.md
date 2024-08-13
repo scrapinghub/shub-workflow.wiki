@@ -163,15 +163,16 @@ Couldn't find Dash project settings, probably not running in Dash
  'scraped_items_ratio/pinterest': 4.19}
 ```
 
-You can see that the `-s` and `-e` options are very flexible for defining specific windows of time thanks to its support of any string that dateparser can understand. Notice that the applied time window
-is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone). In addition, there is an option, `-p` in order
-to set the size of the time window (in secs) in case the `-s` option, which has no default value, is missing. By default, with the time window parameters not specified, the end of the time window is just
-now, and the start is just now minus the period provided by `-p`, which defaults to 1 day (86400 secs). But whenever `-s` is provided, it overrides the value of `-p`.
-
-
 As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
 the selected time window. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
 flow id.
+
+You can also see that the `-s` and `-e` options are very flexible for defining specific time windows thanks to its support of any string that dateparser can understand. Notice that the applied time window
+is printed in the log (here, the printed hour limit is different in number because the asked end hour is 0 GMT and the test was run in a -3 time zone). In addition, there is an option, `-p` in order
+to set the size of the time window (in secs) in case the `-s` option, which has no default value, is missing. By default, with the time window parameters not specified, the end of the time window is just
+now, and the start is just now minus the period provided by `-p`, which defaults to 1 day (86400 secs). But whenever `-s` is provided, it overrides the value of `-p`. An important notion is that,
+the time window filters spider and script jobs to collect stats from, based on their finish time. In case of long living scripts, you can generate monitor aggregated stats from the script log. In this case
+the time window is used to select log lines based on its time stamp. How to configure the different capturing modes will be explained in the following sections.
 
 
 ## Spiders grouping
@@ -422,19 +423,144 @@ The result:
  'discovery/scraped_items/youtube': 9393819,
  'discovery/scraped_items_ratio/tiktok': 2.0,
  'discovery/scraped_items_ratio/youtube': 98.0,
- 'downloader/delivered_count/twitch': 80348,
- 'downloader/delivered_count/youtube': 1053336,
- 'downloader/delivered_mb/twitch': 1360238.9330000002,
- 'downloader/delivered_mb/youtube': 22628197.08300002,
- 'downloader/downloader/response_count/downloader': 1400806,
- 'downloader/jobs/downloader': 69,
- 'downloader/scraped_items/downloader': 1385000,
- 'downloader/scraped_items/total': 1385000,
- 'downloader/scraped_items_ratio/downloader': 100.0}
+ 'vdownload/delivered_count/twitch': 80348,
+ 'vdownload/delivered_count/youtube': 1053336,
+ 'vdownload/delivered_mb/twitch': 1360238.9330000002,
+ 'vdownload/delivered_mb/youtube': 22628197.08300002,
+ 'vdownload/downloader/response_count/downloader': 1400806,
+ 'vdownload/jobs/downloader': 69,
+ 'vdownload/scraped_items/downloader': 1385000,
+ 'vdownload/scraped_items/total': 1385000,
+ 'vdownload/scraped_items_ratio/downloader': 100.0}
 ```
 
 Notice the new `delivered_time_secs` stats. The total here is not a capture of the `videos/total_time_sec`, but the sum of the collected stats for youtube and tiktok.
 
 In your project, you can add stats capture for every script you need, and you can add any amount of pair (regex, stat prefix).
+
+## Stats from script logs
+
+In all the collecting modes we explained above, the monitor collects final stats of spider and script jobs that finished within the selected time window. But in some projects there are long lived
+scripts that run for days, weeks or even months, for which stats collecting is not adequate. You can still collect stats, but they will reflect only the current status of the job. The history,
+required for building aggregated stats for specific time windows, is lost. In general, if the time window is much smaller than the life time of the jobs you want to monitor, this problem with stats
+may always be present. Even for short lived scripts and spiders. However, in the majority of these cases, collecting final stats is what we want and we don't care about its history.
+
+But when we do require to collect historic data, and this is specially the case when there are long running scripts that process data and other jobs in a continuous fashion, the monitor allows
+to generate stats from the script logs. For configuring stats collecting from logs, the monitor has the attribute `target_script_logs`:
+
+```python
+(...)
+
+class BaseMonitor(BaseScript):
+
+    (...)
+
+    # - a map from script name into a tuple of 2-elem tuples (aggregating log regex, aggregated stat name)
+    # - the aggregating log regex must match log lines in the target script job, with a group to extract a number
+    #   from it. If not a group number is extracted, the match alone aggregates 1.
+    # - the final aggregated stat name is the specified aggregated stat name, plus a second non numeric group in the
+    #   match, if exists.
+    target_script_logs: Dict[str, Tuple[Tuple[str, str], ...]] = {}
+
+    (...)
+```
+
+Lets see how this works with an example, continuation of the previos one:
+
+```python
+import logging
+
+from shub_workflow.utils.monitor import BaseMonitor
+
+from myproject.spiders import BaseDiscoverySpider
+from myproject.spiders.downloader import DownloaderSpider
+
+class Monitor(BaseMonitor):
+
+    target_spider_classes = {BaseDiscoverySpider: "discovery", DownloaderSpider: "vdownload"}
+    target_spider_stats = ("dropped_videos/length_exceeded", "delivered_count/", "delivered_mb/")
+    target_script_stats = {
+        "py:deliver.py": ((r"^videos/(?!total)(.+)_time_secs", "delivered_time_secs"),),
+    }
+    target_script_logs = {
+        "py:balancer.py": (
+            (r"Wrote (\d+).+?([a-z]+)_\d+T\d+.jl.gz", "new_urls"),
+            (r"Wrote (\d+).+?Filter_([a-z]+)_\d+T\d+.jl.gz", "new_filters_urls"),
+        ),
+    }
+
+(...)
+```
+
+Here the `target_script_logs` instructs the monitor to capture log from the a script named "py:balancer.py". There are two regular expressiones defined. One will aggregate to the `new_urls` stat prefix,
+while the other to the `new_filters_urls` stat prefix. For context, the first regex is intended to match log lines like this one:
+
+```
+Wrote 40000 records to youtube_20240803T160512.jl.gz
+```
+
+and regex groups are defined to match the number (in this case, 40000) and the stat suffix (in this case, `youtube`). So, 40000 will be added to a stat called `new_urls/youtube`.
+
+The second regex tries to match lines like this one:
+
+```
+Wrote 17000 records to CHNFilter_youtube_20240803T174413.jl.gz
+```
+
+The two groups matches 17000 and `youtube`. So in this case, 17000 is added to a stat called `new_filters_urls/youtube`. Notice that the first regex also matches the lines matched
+by the second regex, but not at the inverse. So the first stat prefix is more general and will aggregate this example line too.
+
+The groups are optional. If no number group is extracted, it will just sum up a unity. If no suffix group is present, then the resulting stat name will be only the prefix. In addition, the number and
+the suffix groups, in case both are present, can be in any order.
+
+And here the sample result for the example above:
+
+```
+{'delivered_time_secs/total': 94604203,
+ 'delivered_time_secs/twitch': 2315144,
+ 'delivered_time_secs/youtube': 92289059,
+ 'discovery/downloader/response_count/tiktok': 175811,
+ 'discovery/downloader/response_count/youtube': 10141688,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/tiktok': 148,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/total': 7738,
+ 'discovery/dropped_videos/length_exceeded/10_to_20/youtube': 7590,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/tiktok': 18,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/total': 9736,
+ 'discovery/dropped_videos/length_exceeded/20_to_30/youtube': 9718,
+ 'discovery/dropped_videos/length_exceeded/30_more/tiktok': 9,
+ 'discovery/dropped_videos/length_exceeded/30_more/total': 4575,
+ 'discovery/dropped_videos/length_exceeded/30_more/youtube': 4566,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/tiktok': 2461,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/total': 10287,
+ 'discovery/dropped_videos/length_exceeded/4_to_6/youtube': 7826,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/tiktok': 1471,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/total': 9486,
+ 'discovery/dropped_videos/length_exceeded/6_to_10/youtube': 8015,
+ 'discovery/dropped_videos/length_exceeded/tiktok': 4107,
+ 'discovery/dropped_videos/length_exceeded/total': 41822,
+ 'discovery/dropped_videos/length_exceeded/youtube': 37715,
+ 'discovery/jobs/tiktok': 6203,
+ 'discovery/jobs/youtube': 10163,
+ 'discovery/scraped_items/tiktok': 188387,
+ 'discovery/scraped_items/total': 9594702,
+ 'discovery/scraped_items/youtube': 9406315,
+ 'discovery/scraped_items_ratio/tiktok': 1.96,
+ 'discovery/scraped_items_ratio/youtube': 98.04,
+ 'downloader/delivered_count/twitch': 82660,
+ 'downloader/delivered_count/youtube': 1086359,
+ 'downloader/delivered_mb/twitch': 1388436.563,
+ 'downloader/delivered_mb/youtube': 23503451.690000016,
+ 'downloader/downloader/response_count/downloader': 1443307,
+ 'downloader/jobs/downloader': 71,
+ 'downloader/scraped_items/downloader': 1427500,
+ 'downloader/scraped_items/total': 1427500,
+ 'downloader/scraped_items_ratio/downloader': 100.0,
+ 'new_filters_urls': 600000,
+ 'new_filters_urls/youtube': 600000,
+ 'new_urls': 967362,
+ 'new_urls/twitch': 139342,
+ 'new_urls/vimeo': 228020,
+ 'new_urls/youtube': 600000}
+```
 
 ---
