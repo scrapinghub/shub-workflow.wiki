@@ -698,7 +698,7 @@ like printing reports, computing additional stats from the collected ones, savin
 
 Finally, you may want to react on specific conditions for all the stats generated in the previous steps (checks and post processing). For example, send alerts via email or via some specialized alert
 system. Or you may want to store specific stats somewhere. All these could be achieved by adding manually some code at the end of your `stats_postprocessing()` method. But the monitor provides a shortcut
-approach that is configured via the attribute `stats_hook`:
+approach that is configured via the attribute `stats_hook` and allows a better modularization of your code:
 
 ```python
 class BaseMonitor(BaseScript):
