@@ -622,7 +622,7 @@ Similarly, we have the same hook, but for scripts, in this case for the ones dec
 
 (...)
 
-class BaseMonitor:
+class BaseMonitor(BaseScript):
 
     (...)
 
@@ -656,5 +656,65 @@ class Monitor(BaseMonitor):
 
 If you have a single script declared on `target_script_stats`, it may seem redundant to check in the script hook if the job script name is the one you want to target. But if you later add
 more scripts to `target_script_stats`, you may forgot that you have the script job hook. So for safety it is not bad to check the script name anyway.
+
+## Additional check methods
+
+Up to now we have only reviewed alternatives for aggregating stats from scripts and spiders. But you may want to monitor content in a filesystem, available requests in a zyte api account,
+or anything else. You can extend the capabilities of the monitor by adding a method that starts with the prefix `check_` and receives two numbers: the start limit and the end limit of the
+time window (in epoch seconds):
+
+```
+from shub_workflow.utils.monitor import BaseMonitor
+
+
+class Monitor(BaseMonitor):
+
+    (...)
+
+    def check_<whatever>(self, start_limit, end_limit):
+        (...)
+
+    (...)
+```
+
+Any method that starts with `check_` will automatically be ran by the monitor. In fact, the base monitor already contains two of such methods: `check_spiders()` and
+`check_scripts()`, that performs everything we have explained until last section in this document.
+
+## Stats post processing.
+
+There is a callback that will be called after all the check methods have been executed:
+
+```python
+(...)
+
+class BaseMonitor(BaseScript):
+
+    (...)
+
+    def stats_postprocessing(self):
+        """
+        Apply here any additional code for post processing stats, generate derivated stats, etc.
+        """
+
+    (...)
+```
+
+By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
+like printing reports, computing additional stats from the collected ones, etc.
+
+## Stats hooks
+
+Finally, you may want to react on specific conditions for all the stats generated in the previous steps (checks and post processing). For example, send alerts via email or via some specialized alert
+system. This could be achieved by adding manually some code at the end of the `stats_postprocessing()` method. But the monitor provides a shortcut approach that is configured via the attribute
+`stats_hook`:
+
+```python
+class BaseMonitor(BaseScript):
+
+    # A dict from a stat name to a callable that receives only the value of that stat.
+    # Useful for adding monitor alerts or any kind of reaction according to stat value.
+    stats_hooks: Dict[str, Callable[[Any], None]] = {}
+
+```
 
 ---
