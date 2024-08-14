@@ -720,6 +720,7 @@ such a script may have the following general structure, using what we learned fr
 
 ```python
 from typing import Dict, List
+from collections import defaultdict
 
 from shub_workflow.script import JobDict
 from shub_workflow.utils.monitor import BaseMonitor
