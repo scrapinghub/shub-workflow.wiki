@@ -565,13 +565,39 @@ And here the sample result for the example above:
 
 ## Extending capabilities
 
-The configuration attributes described in the previous sections may not contemplate other use cases. For example, we may want to count the files in some filesystem (s3, gcs), or
-we may want to count the number of jobs with some specific argument, or whatever.
+The configuration attributes described in the previous sections covers a broad set of most common use cases, but still may not contemplate other ones. For example, we may want to count the files in
+some filesystem (i.e. s3, gcs), or we may want to count the number of jobs with some specific argument, or whatever.
 
 The monitor admits two kinds of extensions: job hooks and check methods. Job hooks come in two flavours: spider job hooks and script job hooks.
 
 ## Spider job hooks
 
-(WIP)
+The base monitor has the following method:
+
+```
+    def spider_job_hook(self, jobdict: JobDict):
+        """
+        This is called for every spider job retrieved, from the spiders declared on target_spider_classes,
+        so additional per job customization can be added.
+        """
+
+```
+
+which is called on every spider job selected by the `target_spider_classes` attribute and matches the other selectors like workflow id or time window. The parameter passed to this method is a
+`JobDict` object containing the `spider` name, `spider_args`, `scrapystats`, `tags` and `close_reason`. The default method does nothing. But you can override it.
+
+Example override in our project monitor:
+
+```
+    def spider_job_hook(self, jobdict: JobDict):
+        if jobdict["spider"] == "downloader" and "Filter_youtube_" in jobdict["spider_args"]["source"]:
+            self.stats.inc_value(
+                "vdownload/delivered_count/youtube/filters", jobdict["scrapystats"].get("delivered_count/youtube", 0)
+            )
+```
+
+This example code aggregates the spider job stat `delivered_count/youtube` for a specific spider with a specific pattern in spider argument, into the monitor stat 
+`vdownload/delivered_count/youtube/filters`.
+
 
 ---
