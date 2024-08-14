@@ -14,8 +14,6 @@ any custom period of time. The base class monitor already gathers and aggregates
 basic monitor you can build:
 
 ```python
-import logging
-
 from shub_workflow.utils.monitor import BaseMonitor
 
 class Monitor(BaseMonitor):
@@ -207,8 +205,6 @@ for the discovery and for the download. We can define our monitor in this way:
 
 
 ```python
-import logging
-
 from shub_workflow.utils.monitor import BaseMonitor
 
 from myproject.spiders import BaseDiscoverySpider
@@ -268,8 +264,6 @@ Lets continue with the previous example, by setting additional collected stats p
 
 
 ```python
-import logging
-
 from shub_workflow.utils.monitor import BaseMonitor
 
 from myproject.spiders import BaseDiscoverySpider
@@ -356,8 +350,6 @@ class BaseMonitor(BaseScript):
 Continuing with our example:
 
 ```python
-import logging
-
 from shub_workflow.utils.monitor import BaseMonitor
 
 from myproject.spiders import BaseDiscoverySpider
@@ -700,13 +692,13 @@ class BaseMonitor(BaseScript):
 ```
 
 By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
-like printing reports, computing additional stats from the collected ones, saving stats on a collection for having historical records, etc.
+like printing reports, computing additional stats from the collected ones, saving all stats on a collection for having historical records, etc.
 
 ## Stats hooks
 
 Finally, you may want to react on specific conditions for all the stats generated in the previous steps (checks and post processing). For example, send alerts via email or via some specialized alert
-system. This could be achieved by adding manually some code at the end of the `stats_postprocessing()` method. But the monitor provides a shortcut approach that is configured via the attribute
-`stats_hook`:
+system. Or you may want to store specific stats somewhere. All these could be achieved by adding manually some code at the end of your `stats_postprocessing()` method. But the monitor provides a shortcut
+approach that is configured via the attribute `stats_hook`:
 
 ```python
 class BaseMonitor(BaseScript):
@@ -717,6 +709,49 @@ class BaseMonitor(BaseScript):
 
 ```
 
-The stats hooks you may add will be executed after `stats_postprocessing()` is executed.
+The stats hooks defined there will be executed after `stats_postprocessing()` is executed.
+
+## Historic view of monitor stats
+
+You may eventually need to monitor the monitors, that is, to see how the different aggregated stats from the monitors evolve in time. You can do this manually, by filling spreadsheets with the successive
+data from periodic runs of your monitor. Or may be you want a more automated approach, for example, by using the stats hooks described above for filling a google spreadsheet, or for storing certain stats
+in a collection. Alternatively, you may build a 'super' monitor that runs periodically, scans all monitor jobs with a specific script name, and react on some changes in some of them. The base form of
+such script may have the following general structure, using what we learned from previous sections:
+
+```python
+from typing import Dict, List
+
+from shub_workflow.script import JobDict
+from shub_workflow.utils.monitor import BaseMonitor
+
+class HistoricalMonitor(BaseMonitor):
+
+    target_script_stats = {
+        "py:monitor.py": ()
+    }
+
+    def __init__(self):
+        super().__init__()
+        self.historics: Dict[str, List[int]] = defaultdict(list)
+
+    def script_job_hook(self, jobdict: JobDict):
+        if jobdict["spider"] == "py:monitor.py" and "DAILY" in jobdict["tags"]:
+            for stat, val in jobdict["scrapystats"].items():
+                self.historics[stat].append(val)
+
+    def stats_postprocessing(self):
+        for stat, historic_values in self.historics.items():
+            (...)
+
+
+if __name__ == "__main__":
+    import logging
+    from shub_workflow.utils import get_kumo_loglevel
+
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+    script = Monitor()
+    script.run()
+
+```
 
 ---
