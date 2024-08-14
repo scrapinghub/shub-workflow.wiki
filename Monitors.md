@@ -700,7 +700,7 @@ class BaseMonitor(BaseScript):
 ```
 
 By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
-like printing reports, computing additional stats from the collected ones, etc.
+like printing reports, computing additional stats from the collected ones, saving stats on a collection for having historical records, etc.
 
 ## Stats hooks
 
