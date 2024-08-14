@@ -717,4 +717,6 @@ class BaseMonitor(BaseScript):
 
 ```
 
+The stats hooks you may add will be executed after `stats_postprocessing()` is executed.
+
 ---
