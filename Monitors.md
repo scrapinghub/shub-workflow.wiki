@@ -468,8 +468,6 @@ class BaseMonitor(BaseScript):
 Lets see how this works with an example, continuation of the previos one:
 
 ```python
-import logging
-
 from shub_workflow.utils.monitor import BaseMonitor
 
 from myproject.spiders import BaseDiscoverySpider
@@ -570,17 +568,25 @@ some filesystem (i.e. s3, gcs), or we may want to count the number of jobs with 
 
 The monitor admits two kinds of extensions: job hooks and check methods. Job hooks come in two flavours: spider job hooks and script job hooks.
 
-## Spider job hooks
+## Spider job hook
 
 The base monitor has the following method:
 
-```
+```python
+
+(...)
+
+class BaseMonitor(BaseScript):
+
+    (...)
+
     def spider_job_hook(self, jobdict: JobDict):
         """
         This is called for every spider job retrieved, from the spiders declared on target_spider_classes,
         so additional per job customization can be added.
         """
 
+    (...)
 ```
 
 which is called on every spider job selected by the `target_spider_classes` attribute and matches the other selectors like workflow id or time window. The parameter passed to this method is a
@@ -588,7 +594,14 @@ which is called on every spider job selected by the `target_spider_classes` attr
 
 Example override in our project monitor:
 
-```
+```python
+from shub_workflow.script import JobDict
+from shub_workflow.utils.monitor import BaseMonitor
+
+class Monitor(BaseMonitor):
+
+    (...)
+
     def spider_job_hook(self, jobdict: JobDict):
         if jobdict["spider"] == "downloader" and "Filter_youtube_" in jobdict["spider_args"]["source"]:
             self.stats.inc_value(
@@ -597,7 +610,51 @@ Example override in our project monitor:
 ```
 
 This example code aggregates the spider job stat `delivered_count/youtube` for a specific spider with a specific pattern in spider argument, into the monitor stat 
-`vdownload/delivered_count/youtube/filters`.
+`vdownload/delivered_count/youtube/filters`. Notice that basically this is what the combination of `target_spider_classes` and `target_spider_stats` instructs to do:
+get some stat from spiders and aggregate into a target monitor stat. However, with these attributes you cannot select jobs based on spider arguments, so most complex
+use cases can be handled via this hook.
 
+## Script job hoook
+
+Similarly, we have the same hook, but for scripts, in this case for the ones declared on `target_script_stats`:
+
+```python
+
+(...)
+
+class BaseMonitor:
+
+    (...)
+
+    def script_job_hook(self, jobdict: JobDict):
+        """
+        This is called for every script job retrieved, from the scripts declared on target_script_stats,
+        so additional per job customization can be added
+        """
+
+    (...)
+```
+
+If you don't need to aggregate any specific stat using the `target_script_stats`, and only need to declare a script only to be handled by this hook, you can just set the
+value of the corresponding entry to an empty tuple:
+
+```python
+from shub_workflow.script import JobDict
+from shub_workflow.utils.monitor import BaseMonitor
+
+
+class Monitor(BaseMonitor):
+
+    target_script_stats = {
+        "py:myscript.py": ()
+    }
+
+    def script_job_hook(self, jobdict: JobDict):
+        if jobdict["spider"] == "py:myscript.py":
+            (...)
+```
+
+If you have a single script declared on `target_script_stats`, it may seem redundant to check in the script hook if the job script name is the one you want to target. But if you later add
+more scripts to `target_script_stats`, you may forgot that you have the script job hook. So for safety it is not bad to check the script name anyway.
 
 ---
