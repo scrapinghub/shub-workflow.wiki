@@ -611,7 +611,7 @@ class Monitor(BaseMonitor):
 
 This example code aggregates the spider job stat `delivered_count/youtube` for a specific spider with a specific pattern in spider argument, into the monitor stat 
 `vdownload/delivered_count/youtube/filters`. Notice that basically this is what the combination of `target_spider_classes` and `target_spider_stats` instructs to do:
-get some stat from spiders and aggregate into a target monitor stat. However, with these attributes you cannot select jobs based on spider arguments, so most complex
+get some stat from spiders and aggregate into a target monitor stat. However, with these attributes you cannot select jobs based on spider arguments, so more complex
 use cases can be handled via this hook.
 
 ## Script job hoook
