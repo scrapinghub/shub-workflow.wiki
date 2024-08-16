@@ -683,7 +683,7 @@ class BaseMonitor(BaseScript):
 
     (...)
 
-    def stats_postprocessing(self):
+    def stats_postprocessing(self, start_limit, end_limit):
         """
         Apply here any additional code for post processing stats, generate derivated stats, etc.
         """
@@ -692,7 +692,8 @@ class BaseMonitor(BaseScript):
 ```
 
 By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
-like printing reports, computing additional stats from the collected ones, saving all stats on a collection for having historical records, etc.
+like printing reports, computing additional stats from the collected ones, saving all stats on a collection for having historical records, etc. The parameters received are the two ends of the
+time windows, as in the check methods explained above.
 
 ## Stats hooks
 
