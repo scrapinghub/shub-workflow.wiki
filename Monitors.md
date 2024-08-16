@@ -704,13 +704,47 @@ approach that is configured via the attribute `stats_hook` and allows a better m
 ```python
 class BaseMonitor(BaseScript):
 
-    # A dict from a stat name to a callable that receives only the value of that stat.
+    (...)
+
+    # A tuple of 2-elem tuples each one with a stat regex and the name of the monitor instance method that will receive:
+    # - start and end limit of the window (epoch seconds)
+    # - the value of the stat
+    # - one extra argument per regex group, if any.
     # Useful for adding monitor alerts or any kind of reaction according to stat value.
-    stats_hooks: Dict[str, Callable[[Any], None]] = {}
+    stats_hooks: Tuple[Tuple[str, str], ...] = ()
+
+    (...)
 
 ```
 
-The stats hooks defined there will be executed after `stats_postprocessing()` is executed.
+The stats hooks defined there will be executed after `stats_postprocessing()` is called. An example for our tutorial might be:
+
+
+```python
+from shub_workflow.utils.monitor import BaseMonitor
+
+
+class Monitor(BaseMonitor):
+
+    (...)
+
+    stats_hooks = (
+        (r"new_urls/(.+)", "new_urls_hook"),
+    )
+
+    (...)
+
+    def new_urls_hook(self, start_limit, end_limit, value, source):
+        if value == 0:
+            print("Alert! for {source}: no new items extracted")
+
+    (...)
+```
+
+In our example project we are generating stats like `"new_urls/tiktok"` and `"new_urls/youtube"`. The regular expression defined in the example above will match any of this, and call the
+`new_urls_hook` with three fixed parameters (`start_limit`, `end_limit` and `value` of the collected stat) and an extra parameter comming from the regex group, in this case either `"youtube"`,
+`"tiktok"`, etc. And the `new_urls_hook()` method defined in the example will check if the value is zero, and in that case, raise an alert.
+
 
 ## History tracking of monitor stats
 
