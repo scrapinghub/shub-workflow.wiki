@@ -789,7 +789,10 @@ class Monitor(MonitorSentryMixin, BaseMonitor):
     (...)
 ```
 
-And that's all.
+And that's all. Notice the two changes with respect to the previous version: now the monitor is also a subclass of the MonitorSentryMixin class, and instead of `print(message)` we use
+`self.append_message(message)`. Whether the message will be printed to console, or really sent to the sentry server, it will depend on the value of the setting `SPIDERMON_SENTRY_FAKE`,
+as described in the linked documentation.
+
 
 ## History tracking of monitor stats
 
