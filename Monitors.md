@@ -14,6 +14,7 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 * [Additional check methods](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#additional-check-methods)
 * [Stats post processing](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-post-processing)
 * [Stats hooks](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-hooks)
+* [Sentry alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#sentry-alerts)
 * [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
 
 
@@ -757,8 +758,38 @@ class Monitor(BaseMonitor):
 
 In our example project we are generating stats like `"new_urls/tiktok"` and `"new_urls/youtube"`. The regular expression defined in the example above will match any of this, and call the
 `new_urls_hook` with three fixed parameters (`start_limit`, `end_limit` and `value` of the collected stat) and an extra parameter comming from the regex group, in this case either `"youtube"`,
-`"tiktok"`, etc. And the `new_urls_hook()` method defined in the example will check if the value is zero, and in that case, raise an alert.
+`"tiktok"`, etc. And the `new_urls_hook()` method defined in the example will check if the value is zero, and in that case, print an alert message.
 
+## Sentry alerts
+
+Printer alert messages are not good enough for most cases. You really want to be notified when an alert condition occurs. `shub-workflow` provides a mixin that uses the `spidermon` sentry
+class helper `SendSentryMessage`, in order to raise notification on sentry system. Once spidermon is configured appropiately (see external doc
+[Spidermon Sentry action](https://spidermon.readthedocs.io/en/latest/actions/sentry-action.html)), you can modify the last example with alerts, in the following way:
+
+
+```python
+from shub_workflow.utils.monitor import BaseMonitor
+from shub_workflow.contrib.sentry import MonitorSentryMixin
+
+
+class Monitor(MonitorSentryMixin, BaseMonitor):
+
+    (...)
+
+    stats_hooks = (
+        (r"new_urls/(.+)", "new_urls_hook"),
+    )
+
+    (...)
+
+    def new_urls_hook(self, start_limit, end_limit, value, source):
+        if value == 0:
+            self.append_message("Alert! for {source}: no new items extracted")
+
+    (...)
+```
+
+And that's all.
 
 ## History tracking of monitor stats
 
