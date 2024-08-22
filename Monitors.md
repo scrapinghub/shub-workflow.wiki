@@ -3,6 +3,20 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 
 ---
 
+* [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#introduction)
+* [Spiders grouping](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#spiders-grouping)
+* [Additional spider stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#additional-spider-stats)
+* [Scripts stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#scripts-stats)
+* [Stats from script logs](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-from-script-logs)
+* [Extending capabilities](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#extending-capabilities)
+* [Spider job hook](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#spider-job-hook)
+* [Script job hook](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#script-job-hook)
+* [Additional check methods](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#additional-check-methods)
+* [Stats post processing](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-post-processing)
+* [Stats hooks](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-hooks)
+* [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
+
+
 ## Introduction
 
 Spidermon is the standard and complete package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider jobs and scripts,
@@ -606,7 +620,7 @@ This example code aggregates the spider job stat `delivered_count/youtube` for a
 get some stat from spiders and aggregate into a target monitor stat. However, with these attributes you cannot select jobs based on spider arguments, so more complex
 use cases can be handled via this hook.
 
-## Script job hoook
+## Script job hook
 
 Similarly, we have the same hook, but for scripts, in this case for the ones declared on `target_script_stats`:
 
@@ -672,7 +686,7 @@ class Monitor(BaseMonitor):
 Any method that starts with `check_` will automatically be ran by the monitor. In fact, the base monitor already contains two of such methods: `check_spiders()` and
 `check_scripts()`, that performs everything we have explained until last section in this document.
 
-## Stats post processing.
+## Stats post processing
 
 There is a callback that will be called after all the check methods have been executed:
 
