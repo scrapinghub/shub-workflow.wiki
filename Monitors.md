@@ -13,6 +13,7 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 * [Script job hook](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#script-job-hook)
 * [Additional check methods](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#additional-check-methods)
 * [Stats post processing](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-post-processing)
+* [Stats ratios](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-ratios)
 * [Stats hooks](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-hooks)
 * [Sentry alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#sentry-alerts)
 * [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
@@ -709,6 +710,103 @@ class BaseMonitor(BaseScript):
 By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
 like printing reports, computing additional stats from the collected ones, saving all stats on a collection for having historical records, etc. The parameters received are the two ends of the
 time windows, as in the check methods explained above.
+
+## Stats ratios
+
+Within the `stats_postprocessing()` method you can derive many other stats from the collected ones. But computing ratios between stats is a very frequent operation and the code to compute them very
+similar. So our `BaseMonitor` class provides a shortcut for avoiding to repeat post processing code:
+
+```python
+class BaseMonitor(BaseScript):
+
+    (...)
+
+    # Define here ratios computations. Each 3-tuple contains:
+    # - a string or regex that matches the numerator stat. You can use a regex group here for computing multiple ratios
+    # - a string or regex that matches the denominator stat. You can use a regex group for matching numerator group and
+    #   have a different denominator for each one. If no regex group in denominator, there will be a single
+    #   denominator.
+    # - the target stat. If there are numerator groups, this will be the target stat prefix.
+    # Ratios computing are performed after the stats_postprocessing() method is called. It is a stat postprocessing
+    #   itself.
+    stats_ratios: Tuple[Tuple[str, str, str], ...] = ()
+
+    (...)
+
+```
+
+An example of usage of this feature:
+
+```
+from shub_workflow.utils.monitor import BaseMonitor
+
+
+class Monitor(BaseMonitor):
+
+    (...)
+
+    stats_ratios = (
+        (
+            "scrapy-zyte-api/429/total",
+            "scrapy-zyte-api/processed/total",
+            "scrapy-zyte-api/429/total/ratio",
+        ),
+        (
+            "spidermon/validation/.+?/errors/.+/(.+)",
+            "scraped_items/(.+)",
+            "spidermon/validation/errors/rate",
+        ),
+    )
+
+    (...)
+```
+
+The first tuple instructs to compute the ratio between the stats `scraped_images/scrapy-zyte-api/429/total` (numerator) and `scraped_images/scrapy-zyte-api/processed/total` (denominator) and
+save the result into the new stat `scraped_images/scrapy-zyte-api/429/total/ratio`. This is an example result:
+
+```
+ (...)
+ 'scrapy-zyte-api/429/total': 36915,
+ 'scrapy-zyte-api/429/total/ratio': 0.0114,
+ (...)
+ 'scrapy-zyte-api/processed/total': 3231330,
+ (...)
+```
+
+Of course, the operator stats were generated previously in the monitor, probably using the attribute `target_spider_stats` described before.
+
+The second tuple instructs to compute the ratio between validation errors and scraped items for different suffixes (denoted by the group `(.+)` in the stats regexes), and save the result into
+various stats prefixed by `scraped_images/spidermon/validation/errors/rate`, with the corresponding suffix. Example result:
+
+```
+ (...)
+ 'scraped_items/35photo': 3496,
+ 'scraped_items/500px': 19610,
+ 'scraped_items/artstation': 78913,
+ 'scraped_items/behance': 89749,
+ 'scraped_items/deviantart': 144816,
+ 'scraped_items/fandom': 2200534,
+ 'scraped_items/imgur': 279681,
+ 'scraped_items/instagram': 30300,
+ 'scraped_items/pexels': 43440,
+ 'scraped_items/pinterest': 8017,
+ 'scraped_items/total': 2880133,
+ (...)
+ 'spidermon/validation/errors/rate/35photo': 0.0003,
+ 'spidermon/validation/errors/rate/artstation': 0.0011,
+ 'spidermon/validation/errors/rate/fandom': 0.0,
+ 'scraped_images/spidermon/validation/errors/rate/total': 0.0,
+ (...)
+ 'spidermon/validation/fields/errors/missing_required_field/fandom': 2,
+ 'spidermon/validation/fields/errors/missing_required_field/images.0.url/fandom': 1,
+ 'spidermon/validation/fields/errors/missing_required_field/images.0.url/total': 1,
+ 'spidermon/validation/fields/errors/missing_required_field/source_url/fandom': 1,
+ 'spidermon/validation/fields/errors/missing_required_field/source_url/total': 1,
+ 'spidermon/validation/fields/errors/missing_required_field/total': 2,
+ 'spidermon/validation/seeds_fields/errors/usernames/35photo': 1,
+ 'spidermon/validation/seeds_fields/errors/usernames/artstation': 87,
+ 'scraped_images/spidermon/validation/seeds_fields/errors/usernames/total': 88,
+```
 
 ## Stats hooks
 
