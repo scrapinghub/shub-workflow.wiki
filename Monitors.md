@@ -775,8 +775,8 @@ save the result into the new stat `scraped_images/scrapy-zyte-api/429/total/rati
 
 Of course, the operator stats were generated previously in the monitor, probably using the attribute `target_spider_stats` described before.
 
-The second tuple instructs to compute the ratio between validation errors and scraped items for different suffixes (denoted by the group `(.+)` in the stats regexes), and save the result into
-various stats prefixed by `scraped_images/spidermon/validation/errors/rate`, with the corresponding suffix. Example result:
+The second tuple in `stats_ratios` structure instructs to compute the ratio between validation errors and scraped items for different suffixes (denoted by the group `(.+)` in the stats regexes),
+and save the result into various stats prefixed by `scraped_images/spidermon/validation/errors/rate`, with the corresponding suffix. Example result:
 
 ```
  (...)
