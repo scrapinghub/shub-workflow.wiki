@@ -246,7 +246,7 @@ positional arguments:
 optional arguments:
   -h, --help            show this help message and exit
   --project-id PROJECT_ID
-                        Overrides target project id.
+                        Either numeric id, or entry keyword in scrapinghub.yml. Overrides target project id.
   --name NAME           Script name.
   --flow-id FLOW_ID     If given, use the given flow id.
   --children-tag TAG             Additional tag added to the scheduled jobs. Can be given multiple times.

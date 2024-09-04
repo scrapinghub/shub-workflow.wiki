@@ -56,7 +56,7 @@ usage: You didn't set description for this script. Please set description proper
 options:
   -h, --help            show this help message and exit
   --project-id PROJECT_ID
-                        Overrides target project id.
+                        Either numeric id, or entry keyword in scrapinghub.yml. Overrides target project id.
   --flow-id FLOW_ID     If given, use the given flow id.
   --children-tag CHILDREN_TAG, -t CHILDREN_TAG
                         Additional tag added to the scheduled jobs. Can be given multiple times.
@@ -73,7 +73,7 @@ in your project in the last hour:
 
 ```
 > python monitor.py --project-id=<project id> -s "one hour ago"
-python monitor.py --project-id=645812 -s "one hour ago"
+python monitor.py --project-id=production -s "one hour ago"
 Couldn't find Dash project settings, probably not running in Dash
 2024-08-08 15:46:51,809 shub_workflow.script [WARNING]: SHUB_JOBKEY not set: not running on ScrapyCloud.
 2024-08-08 15:46:51,841 shub_workflow.utils.monitor [INFO]: Start time: 2024-08-08 14:46:51.839459
@@ -115,7 +115,7 @@ Couldn't find Dash project settings, probably not running in Dash
 The same for the entire previous day:
 
 ```
-> python monitor.py --project-id=645812 -e "today at 0:00 GMT"
+> python monitor.py --project-id=production -e "today at 0:00 GMT"
 Couldn't find Dash project settings, probably not running in Dash
 2024-08-08 16:12:46,632 shub_workflow.script [WARNING]: SHUB_JOBKEY not set: not running on ScrapyCloud.
 2024-08-08 16:12:46,668 shub_workflow.utils.monitor [INFO]: Period set: 1 day, 0:00:00
