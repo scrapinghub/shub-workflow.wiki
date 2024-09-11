@@ -16,6 +16,7 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 * [Stats ratios](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-ratios)
 * [Stats hooks](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-hooks)
 * [Sentry alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#sentry-alerts)
+* [Slack alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#slack-alerts)
 * [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
 
 
@@ -892,6 +893,11 @@ And that's all. Notice the two changes with respect to the previous version: now
 as described in the linked documentation.
 
 Note: ensure you have installed in your project the packages `spidermon` and `sentry-sdk`.
+
+## Slack alerts
+
+Similarly, `shub_workflow` provides a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using  a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using
+`shub_workflow.contrib.sentry.MonitorSentryMixin`, you will use `shub_workflow.contrib.slack.MonitorSlackMixin`.
 
 ## History tracking of monitor stats
 
