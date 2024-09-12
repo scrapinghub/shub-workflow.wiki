@@ -103,14 +103,7 @@ Couldn't find Dash project settings, probably not running in Dash
  'scraped_items/imgur': 16415,
  'scraped_items/instagram': 8232,
  'scraped_items/pinterest': 3188,
- 'scraped_items/total': 48472,
- 'scraped_items_ratio/35photo': 1.75,
- 'scraped_items_ratio/500px': 0.02,
- 'scraped_items_ratio/behance': 17.75,
- 'scraped_items_ratio/deviantart': 22.63,
- 'scraped_items_ratio/imgur': 33.86,
- 'scraped_items_ratio/instagram': 16.98,
- 'scraped_items_ratio/pinterest': 6.58}
+ 'scraped_items/total': 48472}
 ```
 
 The same for the entire previous day:
@@ -166,16 +159,7 @@ Couldn't find Dash project settings, probably not running in Dash
  'scraped_items/instagram': 155828,
  'scraped_items/pexels': 252080,
  'scraped_items/pinterest': 115061,
- 'scraped_items/total': 2744043,
- 'scraped_items_ratio/35photo': 3.19,
- 'scraped_items_ratio/500px': 0.01,
- 'scraped_items_ratio/behance': 18.09,
- 'scraped_items_ratio/deviantart': 22.3,
- 'scraped_items_ratio/fandom': 18.58,
- 'scraped_items_ratio/imgur': 18.73,
- 'scraped_items_ratio/instagram': 5.68,
- 'scraped_items_ratio/pexels': 9.19,
- 'scraped_items_ratio/pinterest': 4.19}
+ 'scraped_items/total': 2744043}
 ```
 
 As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
@@ -246,13 +230,10 @@ The resulting stats:
  'discovery/scraped_items/tiktok': 156325,
  'discovery/scraped_items/total': 8753838,
  'discovery/scraped_items/youtube': 8597513,
- 'discovery/scraped_items_ratio/tiktok': 1.79,
- 'discovery/scraped_items_ratio/youtube': 98.21,
  'vdownload/downloader/response_count/downloader': 322440,
  'vdownload/jobs/downloader': 9,
  'vdownload/scraped_items/downloader': 319999,
- 'vdownload/scraped_items/total': 319999,
- 'vdownload/scraped_items_ratio/downloader': 100.0}
+ 'vdownload/scraped_items/total': 319999}
 ```
 
 So, discovery spiders stats are prefixed with "discovery/", while downloader stats are prefixed with "vdownload/", so you can see separated the stats from different spider groups of the workflow.
@@ -324,15 +305,12 @@ And here a sample result:
  'discovery/scraped_items/tiktok': 164604,
  'discovery/scraped_items/total': 8461749,
  'discovery/scraped_items/youtube': 8297145,
- 'discovery/scraped_items_ratio/tiktok': 1.95,
- 'discovery/scraped_items_ratio/youtube': 98.05,
  'vdownload/delivered_count/youtube': 272024,
  'vdownload/delivered_mb/youtube': 5934998.122000018,
  'vdownload/downloader/response_count/downloader': 322440,
  'vdownload/jobs/downloader': 9,
  'vdownload/scraped_items/downloader': 319999,
- 'vdownload/scraped_items/total': 319999,
- 'vdownload/scraped_items_ratio/downloader': 100.0}
+ 'vdownload/scraped_items/total': 319999}
 ```
 
 We have again aggregated stats grouped by discovery and vdownload and the same default stats already collected in previous examples. And, whenever any of the spiders in the target groups have any
@@ -430,8 +408,6 @@ The result:
  'discovery/scraped_items/tiktok': 191510,
  'discovery/scraped_items/total': 9585329,
  'discovery/scraped_items/youtube': 9393819,
- 'discovery/scraped_items_ratio/tiktok': 2.0,
- 'discovery/scraped_items_ratio/youtube': 98.0,
  'vdownload/delivered_count/twitch': 80348,
  'vdownload/delivered_count/youtube': 1053336,
  'vdownload/delivered_mb/twitch': 1360238.9330000002,
@@ -439,8 +415,7 @@ The result:
  'vdownload/downloader/response_count/downloader': 1400806,
  'vdownload/jobs/downloader': 69,
  'vdownload/scraped_items/downloader': 1385000,
- 'vdownload/scraped_items/total': 1385000,
- 'vdownload/scraped_items_ratio/downloader': 100.0}
+ 'vdownload/scraped_items/total': 1385000}
 ```
 
 Notice the new `delivered_time_secs` stats. The total here is not a capture of the `videos/total_time_sec`, but the sum of the collected stats for youtube and tiktok.
@@ -552,8 +527,6 @@ And here the sample result for the example above:
  'discovery/scraped_items/tiktok': 188387,
  'discovery/scraped_items/total': 9594702,
  'discovery/scraped_items/youtube': 9406315,
- 'discovery/scraped_items_ratio/tiktok': 1.96,
- 'discovery/scraped_items_ratio/youtube': 98.04,
  'vdownload/delivered_count/twitch': 82660,
  'vdownload/delivered_count/youtube': 1086359,
  'vdownload/delivered_mb/twitch': 1388436.563,
@@ -562,7 +535,6 @@ And here the sample result for the example above:
  'vdownload/jobs/downloader': 71,
  'vdownload/scraped_items/downloader': 1427500,
  'vdownload/scraped_items/total': 1427500,
- 'vdownload/scraped_items_ratio/downloader': 100.0,
  'new_filters_urls': 600000,
  'new_filters_urls/youtube': 600000,
  'new_urls': 739342,
