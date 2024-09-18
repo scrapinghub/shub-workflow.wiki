@@ -18,6 +18,7 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 * [Sentry alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#sentry-alerts)
 * [Slack alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#slack-alerts)
 * [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
+* [Aggregated stats in Crawlmanager](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#aggregated-stats-in-crawlmanager)
 
 
 ## Introduction
@@ -914,5 +915,16 @@ if __name__ == "__main__":
     script.run()
 
 ```
+
+## Aggregated stats in Crawlmanager
+
+For simple workflows, like the ones that only consists in a single crawlmanager, you don't need to set up a monitor. Crawlmanagers also generate aggregated stats for the scheduled spiders. By
+default they aggregate the same spider stats aggregated by the monitor, and also supports the `target_spider_stats` attribute, which works in the same way (in fact, this functionality comes from
+a common base class). See [Additional spider stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#additional-spider-stats) for details. 
+
+As typically the crawlmanagers only schedules jobs for a single spider, in order to avoid redundancy it only generates the total stats. If you want the crawlmanager to show aggregated stats
+also for separated spiders, in case your crawlmanager schedules more than one, you can set the attribute `stats_only_total = False`. By default, this attribute is `True` for the crawlmanager,
+and it is already `False` for the monitor. So, on the contrary, in case you want a monitor to print only totals, you can set its attribute `stats_only_total = True`.
+
 
 ---
