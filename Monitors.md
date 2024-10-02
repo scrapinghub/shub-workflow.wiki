@@ -841,10 +841,10 @@ class helper `SendSentryMessage`, in order to raise notification on sentry syste
 
 ```python
 from shub_workflow.utils.monitor import BaseMonitor
-from shub_workflow.contrib.sentry import MonitorSentryMixin
+from shub_workflow.contrib.sentry import SentryMixin
 
 
-class Monitor(MonitorSentryMixin, BaseMonitor):
+class Monitor(SentryMixin, BaseMonitor):
 
     (...)
 
@@ -861,7 +861,7 @@ class Monitor(MonitorSentryMixin, BaseMonitor):
     (...)
 ```
 
-And that's all. Notice the two changes with respect to the previous version: now the monitor is also a subclass of the `MonitorSentryMixin` class, and instead of `print(message)` we use
+And that's all. Notice the two changes with respect to the previous version: now the monitor is also a subclass of the `SentryMixin` class, and instead of `print(message)` we use
 `self.append_message(message)`. Whether the message will be printed to console, or really sent to the sentry server, it will depend on the value of the setting `SPIDERMON_SENTRY_FAKE`,
 as described in the linked documentation.
 
@@ -870,7 +870,7 @@ Note: ensure you have installed in your project the packages `spidermon` and `se
 ## Slack alerts
 
 Similarly, `shub_workflow` provides a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using  a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using
-`shub_workflow.contrib.sentry.MonitorSentryMixin`, you will use `shub_workflow.contrib.slack.MonitorSlackMixin`.
+`shub_workflow.contrib.sentry.MonitorSentryMixin`, you will use `shub_workflow.contrib.slack.SlackMixin`.
 
 ## History tracking of monitor stats
 
