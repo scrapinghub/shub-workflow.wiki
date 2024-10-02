@@ -62,6 +62,8 @@ options:
   --flow-id FLOW_ID     If given, use the given flow id.
   --children-tag CHILDREN_TAG, -t CHILDREN_TAG
                         Additional tag added to the scheduled jobs. Can be given multiple times.
+  --load-sc-settings    If provided, and running on a local environment, load scrapy cloud settings.
+  --subject SUBJECT     Set alert message subject.
   --period PERIOD, -p PERIOD
                         Time window period in seconds. Default: 86400
   --end-time END_TIME, -e END_TIME
@@ -846,6 +848,8 @@ from shub_workflow.contrib.sentry import SentryMixin
 
 class Monitor(SentryMixin, BaseMonitor):
 
+    default_subject = "My Project Monitor Notification"
+
     (...)
 
     stats_hooks = (
@@ -866,6 +870,8 @@ And that's all. Notice the two changes with respect to the previous version: now
 as described in the linked documentation.
 
 Note: ensure you have installed in your project the packages `spidermon` and `sentry-sdk`.
+
+In addition, you can set the alert notification subject via the attribute `default_subject` or the command line option `--subject` (which will override the default subject)
 
 ## Slack alerts
 
