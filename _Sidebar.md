@@ -6,9 +6,14 @@ Tutorial TOC
 * [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
 * [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
 * [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
+* [Managing Hubstorage Crawl Frontiers ‐ The Modern way](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-%E2%80%90-The-Modern-way)
+* [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
+
+Using Frontera (deprecated)
+---------------------------
+
 * [Managing Hubstorage Crawl Frontiers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera)
 * [Graph Managers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera)
-* [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
 
 Appendices
 ----------
