@@ -255,7 +255,7 @@ class BaseMonitor(BaseScript):
     (...)
 
 
-    # stats aggregated from spiders. A tuple of stats prefixes.
+    # stats aggregated from spiders. A tuple of stats regex prefixes.
     target_spider_stats: Tuple[str, ...] = ()
 
     (...)
