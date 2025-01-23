@@ -28,8 +28,8 @@ a big view of what is going on in the entire workflow is usually required. And s
 items extracted, is not necessarily an error in the context of a big amount of jobs. Lets think for example in a job that makes searches all the time. Some jobs may not yield results. Others does.
 
 `shub-workflow` provides a base monitor class, easily configurable, that allows to quickly set up a monitor script that aggregates and generate stats from spiders and scripts stats and logs, over
-any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and jobs. For example, this is the most
-basic monitor you can build:
+any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and number of jobs from all the spider jobs
+it finds. For example, this is the most basic monitor you can build:
 
 ```python
 from shub_workflow.utils.monitor import BaseMonitor
