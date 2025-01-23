@@ -29,7 +29,7 @@ items extracted, is not necessarily an error in the context of a big amount of j
 
 `shub-workflow` provides a base monitor class, easily configurable, that allows to quickly set up a monitor script that aggregates and generate stats from spiders and scripts stats and logs, over
 any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and number of jobs from all the spider jobs
-it finds. For example, this is the most basic monitor you can build:
+it finds within the target period. For example, this is the most basic monitor you can build:
 
 ```python
 from shub_workflow.utils.monitor import BaseMonitor
