@@ -17,6 +17,7 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 * [Stats hooks](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#stats-hooks)
 * [Sentry alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#sentry-alerts)
 * [Slack alerts](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#slack-alerts)
+* [Monitor workflow summary](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#monitor-workflow-summary)
 * [History tracking of monitor stats](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#history-tracking-of-monitor-stats)
 * [Aggregated stats in Crawlmanager](https://github.com/scrapinghub/shub-workflow/wiki/Monitors#aggregated-stats-in-crawlmanager)
 
@@ -877,6 +878,16 @@ In addition, you can set the alert notification subject via the attribute `defau
 
 Similarly, `shub_workflow` provides a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using  a mixing for enabling slack alerts. The usage is exactly the same as with the Sentry case, but instead of using
 `shub_workflow.contrib.sentry.MonitorSentryMixin`, you will use `shub_workflow.contrib.slack.SlackMixin`.
+
+## Monitor workflow summary
+
+This is a summary of the order in which the different workflow steps are performed:
+
+- capture of `target_spider_stats`, `target_script_stats` and `target_script_logs`, in no defined order (include `spider_job_hook` and `script_job_hook`)
+- stats post processing
+- stat ratios generation
+- report generation
+- stats hooks
 
 ## History tracking of monitor stats
 
