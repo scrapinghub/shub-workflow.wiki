@@ -24,9 +24,11 @@ Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/
 
 ## Introduction
 
-Spidermon is the standard and complete package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider jobs and scripts,
-a big view of what is going on in the entire workflow is usually required. And spidermon has no this big view. In addition, events that are usually a bad sign within a single job, like zero
-items extracted, is not necessarily an error in the context of a big amount of jobs. Lets think for example in a job that makes searches all the time. Some jobs may not yield results. Others does.
+Spidermon is the standard and complete package for monitoring spiders jobs, raise alerts and generating stats in the context of a single spider job. But when you have multiple spider
+jobs and scripts, a broad view of what is going on in the entire workflow is usually required. May be you want to generate aggregated stats and reports, for example. And spidermon has
+no this broad view. In addition, events that are usually a bad sign within a single job, like zero items extracted, is not necessarily an error in the context of a workflow with
+multiple jobs. Consider for example many jobs doing different searches on a site. Some jobs may not yield results. Others do. Or, may be some kind of errors in a job are legit errors,
+but you may want to setup an overall tolerance and not react to every job with ocurrences of such an error.
 
 `shub-workflow` provides a base monitor class, easily configurable, that allows to quickly set up a monitor script that aggregates and generate stats from spiders and scripts stats and logs, over
 any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and number of jobs from all the spider jobs
@@ -686,7 +688,7 @@ class BaseMonitor(BaseScript):
 
 By default, it doesn't perform anything. But you can override it for post processing the stats generated during checks (you can access the collected stats via the `self.stats` attribute, as usual),
 like printing reports, computing additional stats from the collected ones, saving all stats on a collection for having historical records, etc. The parameters received are the two ends of the
-time windows, as in the check methods explained above.
+time window, as in the check methods explained above.
 
 ## Stats ratios
 
@@ -714,7 +716,7 @@ class BaseMonitor(BaseScript):
 
 An example of usage of this feature:
 
-```
+```python
 from shub_workflow.utils.monitor import BaseMonitor
 
 
