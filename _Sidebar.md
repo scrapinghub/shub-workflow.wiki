@@ -8,6 +8,7 @@ Tutorial TOC
 * [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 * [Managing Hubstorage Crawl Frontiers ‐ The Modern way](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-%E2%80%90-The-Modern-way)
 * [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
+* [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
 
 Using Frontera (deprecated)
 ---------------------------

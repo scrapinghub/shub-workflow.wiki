@@ -947,3 +947,5 @@ and it is already `False` for the monitor. So, on the contrary, in case you want
 
 
 ---
+
+Next Chapter: [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
