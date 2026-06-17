@@ -2,32 +2,60 @@
 
 ## Script classes
 
-![](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/scripts.drawio.png)
+![shub-workflow script class hierarchy](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/class_hierarchy_uml.png)
+
+The diagram shows the script base classes and everything in shub-workflow that derives from them,
+grouped by category, with the methods each class adds. The four foundational base classes are
+documented in detail in
+[Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes)
+— their names below link to the matching section there.
 
 ### Base classes
 
-* **ArgumentParserScript** - Provides a standard interface for any script that needs to parse arguments
-* **BaseScript** - Provides methods for any script that schedules others scripts and spiders on ScrapyCloud
-* **WorkFlowManager** - Provides a standard interface for scripts that manage workflows running on ScrapyCloud
+* [**ArgumentParserScript**](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#argumentparserscript) - Argument parsing plus the reusable command-line "programs" shortcut (`-g`/`-v`); the base every script builds on.
+* [**BaseScript**](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#basescript) - The workhorse: schedules spiders and scripts on ScrapyCloud and queries jobs, tags and stats.
+* [**BaseLoopScript**](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#baseloopscript) - A `BaseScript` that runs a managed, optionally-looping work cycle (`workflow_loop()`).
+* [**BaseLoopScriptAsyncMixin**](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#baseloopscriptasyncmixin) - Mixin that turns a loop script's cycle into an asyncio coroutine (concurrent scheduling).
+* **WorkFlowManager** - Base for scripts that manage a whole workflow of jobs on ScrapyCloud (owned-jobs tracking, max running jobs, wait/resume).
 
-### Utility classes
+### Crawl managers
 
-* **DeliverScript** - Provides base code and interface for scripts that read and deliver items from jobs that belong to same workflow.
-* **BaseClonner** - Provides base code and interface for objects that clone jobs
-* **CloneJobScript** - Standalone script for clonning jobs with exactly the same or modified parameters.
+* **CrawlManager** - Base code and interface for scripts that schedule spiders; also a standalone script for basic scheduling. Tracks running jobs and reacts to their outcomes.
+* **PeriodicCrawlManager** - Schedules a spider with the same arguments periodically and continuously, waiting for a job to finish before scheduling the next.
+* **GeneratorCrawlManager** - Schedules spider jobs from a generator of parameters, with concurrency limits and de-duplication.
+* **AsyncSchedulerCrawlManagerMixin** - Async variant of the generator scheduler (mixes `BaseLoopScriptAsyncMixin` into a `GeneratorCrawlManager`) to schedule many jobs concurrently per cycle.
+* **HCFCrawlManager** - Schedules spiders that read from / write to a dynamic frontier. Implemented in the separate `hcf-backend` package (a Frontera backend for Hubstorage Crawl Frontier), so it is not part of shub-workflow itself and is not shown in the diagram.
 
-### Crawl Managers
+### Graph managers
 
-* **CrawlManager** - Provides base code and interface for scripts that manage scheduling of spiders. It is also a standalone script for basic spider scheduling.
-* **PeriodicCrawlManager** - Schedules a spider with same arguments periodically and continuously, waiting for a job to finish before scheduling the next.
-* **GeneratorCrawlManager** - Schedules spider jobs according to a generator of parameters.
-* **HCFCrawlManager** - Schedules spiders that read from/write to a dynamic frontier. This crawl manager is implemented on a separated package, hcf-backend,
-which is a frontera backend for Hubstorage Crawl Frontier.
+* **GraphManager** - Defines a complex workflow as a directed graph of tasks, scheduling and retrying them.
 
+### Utility scripts
 
-### Graph Manager
+* **BaseClonner** - Base code and interface for objects that clone jobs.
+* **CloneJobScript** - Standalone script for cloning a job with the same or modified parameters.
+* **WatchdogBaseScript** - Watches for failed or over-running jobs and raises alerts.
+* **ScanJobs** - Scans ScrapyCloud jobs to extract and plot data from stats, logs, items and spider arguments (see the [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs) chapter).
 
-* **GraphManager** - Allows to define a complex workflow by defining a directed graph of tasks.
+### Alert mixins
+
+* **AlertSenderMixin** - Collects alert messages and dispatches them through registered sender backends.
+* **SlackMixin** - Sends alerts to Slack.
+* **SentryMixin** - Sends alerts to Sentry.
+
+### Monitors
+
+* **BaseMonitor** - Aggregates cross-job stats over a time window, computes ratios, generates reports and raises threshold alerts (see the [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors) chapter).
+
+### Issuers / consumers
+
+* **IssuerScript** - Base for long-running scripts that consume items and issue them to output slots/files (de-duplication, batching).
+* **IssuerScriptWithFileSystemInput** - An `IssuerScript` that reads its input from the filesystem.
+* **IssuerScriptWithSCJobInput** - An `IssuerScript` that reads its input from ScrapyCloud jobs.
+
+### Deliver
+
+* **BaseDeliverScript** - Base code and interface for scripts that read and deliver items from jobs belonging to the same workflow (soon will be deprecated in favour of issuers).
 
 --
 

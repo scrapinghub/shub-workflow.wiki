@@ -1,0 +1,71 @@
+digraph G {
+  rankdir=TB; nodesep=0.45; ranksep=0.85; splines=polyline;
+  graph [fontname="Helvetica"]; node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  "legend" [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3"><TR><TD><B>Categories</B></TD></TR><TR><TD BGCOLOR="#dae8fc" ALIGN="LEFT">Base classes</TD></TR><TR><TD BGCOLOR="#d5e8d4" ALIGN="LEFT">Crawl managers</TD></TR><TR><TD BGCOLOR="#f8cecc" ALIGN="LEFT">Graph managers</TD></TR><TR><TD BGCOLOR="#ffe6cc" ALIGN="LEFT">Utility scripts</TD></TR><TR><TD BGCOLOR="#e1d5e7" ALIGN="LEFT">Alert mixins</TD></TR><TR><TD BGCOLOR="#b0e3e6" ALIGN="LEFT">Monitors</TD></TR><TR><TD BGCOLOR="#fff2cc" ALIGN="LEFT">Issuers / consumers</TD></TR><TR><TD BGCOLOR="#f5f5f5" ALIGN="LEFT">Deliver</TD></TR><TR><TD ALIGN="LEFT"><I>∗ = abstract method</I></TD></TR></TABLE>>];
+  "ArgumentParserScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dae8fc"><B>ArgumentParserScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ add_argparser_options()<BR ALIGN="LEFT"/>+ parse_args()<BR ALIGN="LEFT"/>+ run() ∗<BR ALIGN="LEFT"/>+ PROGRAMS (-g/-v)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dae8fc"><B>BaseScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ schedule_spider()<BR ALIGN="LEFT"/>+ schedule_script()<BR ALIGN="LEFT"/>+ get_jobs()<BR ALIGN="LEFT"/>+ is_running()/is_finished()<BR ALIGN="LEFT"/>+ finish()<BR ALIGN="LEFT"/>+ add_job_tags()<BR ALIGN="LEFT"/>+ get_sc_project_settings()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseLoopScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dae8fc"><B>BaseLoopScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ workflow_loop() ∗<BR ALIGN="LEFT"/>+ on_start()<BR ALIGN="LEFT"/>+ on_close()<BR ALIGN="LEFT"/>+ base_loop_tasks()<BR ALIGN="LEFT"/>+ loop_mode / max_running_time<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseLoopScriptAsyncMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dae8fc"><B>BaseLoopScriptAsyncMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ async run()<BR ALIGN="LEFT"/>+ async_schedule_spider()<BR ALIGN="LEFT"/>+ async workflow_loop() ∗<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "WorkFlowManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#dae8fc"><B>WorkFlowManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ wait_for()<BR ALIGN="LEFT"/>+ resume_workflow()<BR ALIGN="LEFT"/>+ get_owned_jobs()<BR ALIGN="LEFT"/>+ max_running_jobs<BR ALIGN="LEFT"/>+ generate_flow_id()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "CrawlManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>CrawlManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ schedule_spider_with_jobargs()<BR ALIGN="LEFT"/>+ check_running_jobs()<BR ALIGN="LEFT"/>+ get_job_settings()<BR ALIGN="LEFT"/>+ bad_outcome_hook()<BR ALIGN="LEFT"/>+ workflow_loop()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "PeriodicCrawlManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>PeriodicCrawlManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ workflow_loop()  (fixed set / cycle)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "GeneratorCrawlManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>GeneratorCrawlManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ set_parameters_gen()<BR ALIGN="LEFT"/>+ add_job()<BR ALIGN="LEFT"/>+ can_schedule_job_with_params()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "AsyncSchedulerCrawlManagerMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>AsyncSchedulerCrawlManagerMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ async workflow_loop()  (async scheduler)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "GraphManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#f8cecc"><B>GraphManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ configure_workflow()<BR ALIGN="LEFT"/>+ run_job()<BR ALIGN="LEFT"/>+ run_pending_jobs()<BR ALIGN="LEFT"/>+ handle_retry()<BR ALIGN="LEFT"/>+ bad_outcome_hook()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseClonner" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>BaseClonner</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ clone_job()<BR ALIGN="LEFT"/>+ is_cloned()<BR ALIGN="LEFT"/>+ schedule_generic()<BR ALIGN="LEFT"/>+ job_params_hook()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "CloneJobScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>CloneJobScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ run()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "WatchdogBaseScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>WatchdogBaseScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ check_failed_scripts()<BR ALIGN="LEFT"/>+ check_running_spider_jobs()<BR ALIGN="LEFT"/>+ send_alert()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "ScanJobs" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>ScanJobs</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ scan_jobs()<BR ALIGN="LEFT"/>+ filter_stats_pattern()<BR ALIGN="LEFT"/>+ filter_log_pattern()<BR ALIGN="LEFT"/>+ run()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "AlertSenderMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#e1d5e7"><B>AlertSenderMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ append_message()<BR ALIGN="LEFT"/>+ register_sender_method()<BR ALIGN="LEFT"/>+ send_messages()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "SlackMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#e1d5e7"><B>SlackMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ (Slack backend)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "SentryMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#e1d5e7"><B>SentryMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ (Sentry backend)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseMonitor" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#b0e3e6"><B>BaseMonitor</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ check_spiders()<BR ALIGN="LEFT"/>+ check_scripts_stats()<BR ALIGN="LEFT"/>+ check_script_logs()<BR ALIGN="LEFT"/>+ run_stats_ratios()<BR ALIGN="LEFT"/>+ generate_report()<BR ALIGN="LEFT"/>+ run()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "IssuerScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fff2cc"><B>IssuerScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ process_item()<BR ALIGN="LEFT"/>+ issue_item()<BR ALIGN="LEFT"/>+ get_output_slot_for_item()<BR ALIGN="LEFT"/>+ send_file()<BR ALIGN="LEFT"/>+ process_input()<BR ALIGN="LEFT"/>+ workflow_loop()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "IssuerScriptWithFileSystemInput" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fff2cc"><B>IssuerScriptWithFileSystemInput</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ get_new_inputs()  (filesystem)<BR ALIGN="LEFT"/>+ process_input()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "IssuerScriptWithSCJobInput" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#fff2cc"><B>IssuerScriptWithSCJobInput</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ get_new_inputs()  (SC jobs)<BR ALIGN="LEFT"/>+ process_input()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "BaseDeliverScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#f5f5f5"><B>BaseDeliverScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ get_delivery_spider_jobs()<BR ALIGN="LEFT"/>+ process_spider_jobs()<BR ALIGN="LEFT"/>+ on_item()<BR ALIGN="LEFT"/>+ is_seen_item()<BR ALIGN="LEFT"/>+ workflow_loop()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "ArgumentParserScript" -> "BaseScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseScript" -> "BaseLoopScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseScript" -> "BaseClonner" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseScript" -> "ScanJobs" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseScript" -> "AlertSenderMixin" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseLoopScript" -> "WorkFlowManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseLoopScript" -> "IssuerScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseLoopScript" -> "BaseDeliverScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseLoopScript" -> "BaseLoopScriptAsyncMixin" [dir=back, arrowtail=onormal, style=dashed, color="#888888"];
+  "WorkFlowManager" -> "CrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "WorkFlowManager" -> "GraphManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "CrawlManager" -> "PeriodicCrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "CrawlManager" -> "GeneratorCrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseLoopScriptAsyncMixin" -> "AsyncSchedulerCrawlManagerMixin" [dir=back, arrowtail=onormal, color="#333333"];
+  "GeneratorCrawlManager" -> "AsyncSchedulerCrawlManagerMixin" [dir=back, arrowtail=onormal, style=dashed, color="#888888"];
+  "BaseClonner" -> "CloneJobScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseClonner" -> "WatchdogBaseScript" [dir=back, arrowtail=onormal, color="#333333"];
+  "AlertSenderMixin" -> "SlackMixin" [dir=back, arrowtail=onormal, color="#333333"];
+  "AlertSenderMixin" -> "SentryMixin" [dir=back, arrowtail=onormal, color="#333333"];
+  "AlertSenderMixin" -> "BaseMonitor" [dir=back, arrowtail=onormal, color="#333333"];
+  "IssuerScript" -> "IssuerScriptWithFileSystemInput" [dir=back, arrowtail=onormal, color="#333333"];
+  "IssuerScript" -> "IssuerScriptWithSCJobInput" [dir=back, arrowtail=onormal, color="#333333"];
+}
