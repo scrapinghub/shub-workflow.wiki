@@ -279,4 +279,4 @@ deployment itself is out of scope here.
 
 ---
 
-Next Chapter: [Appendix C: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes)
+Next Chapter: [Appendix C: Workflow Manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Workflow-Manager)

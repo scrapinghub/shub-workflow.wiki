@@ -11,7 +11,7 @@ single spider job. Not much useful by itself, but it helps to illustrate basic c
 
 > **Full reference:** this chapter is an example-led introduction. For the complete reference of all
 > crawl manager classes — their attributes, methods and hooks — see
-> [Appendix C: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes).
+> [Appendix D: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes).
 
 The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example,
 `script/crawlmanager.py`:

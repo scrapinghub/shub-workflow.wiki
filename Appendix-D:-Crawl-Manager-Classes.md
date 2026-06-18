@@ -1,30 +1,29 @@
 
-Previous Chapter: [Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes)
+Previous Chapter: [Appendix C: Workflow Manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Workflow-Manager)
 
 ---
 
-* [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#introduction)
-* [Class hierarchy](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#class-hierarchy)
-* [WorkFlowManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#workflowmanager)
-* [CrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#crawlmanager)
-* [PeriodicCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#periodiccrawlmanager)
-* [GeneratorCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#generatorcrawlmanager)
-* [AsyncSchedulerCrawlManagerMixin](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#asyncschedulercrawlmanagermixin)
-* [Parameter types](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#parameter-types)
-* [Writing and running a crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes#writing-and-running-a-crawl-manager)
+* [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#introduction)
+* [Class hierarchy](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#class-hierarchy)
+* [CrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#crawlmanager)
+* [PeriodicCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#periodiccrawlmanager)
+* [GeneratorCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#generatorcrawlmanager)
+* [AsyncSchedulerCrawlManagerMixin](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#asyncschedulercrawlmanagermixin)
+* [Parameter types](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#parameter-types)
+* [Writing and running a crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#writing-and-running-a-crawl-manager)
 
 
 ## Introduction
 
-A **crawl manager** is a workflow manager script whose job is to schedule spider jobs on Scrapy
-Cloud and react to their outcomes. The classes live in
+A **crawl manager** schedules spider jobs on Scrapy Cloud and reacts to their outcomes. The classes
+live in
 [`shub_workflow/crawl.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py)
-and build on `WorkFlowManager`
-([`shub_workflow/base.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py)),
-which in turn is a `BaseLoopScript` (see
-[Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes)).
+and build on `WorkFlowManager` — documented in
+[Appendix C: Workflow Manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Workflow-Manager)
+— which provides the name / flow-id / owned-jobs / resume machinery they all rely on.
 
-This appendix is the **complete reference**. For a gentler, example-led introduction read the
+This appendix is the **complete reference** for the crawl manager classes. For a gentler, example-led
+introduction read the
 [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers) tutorial chapter
 first.
 
@@ -40,9 +39,7 @@ Pick the class by how jobs are produced:
 ## Class hierarchy
 
 ```
-BaseLoopScript                       (Appendix B)
-      ▲
-WorkFlowManager                      name + flow id, owned-jobs tracking, resume, failed outcomes
+WorkFlowManager                      (Appendix C — name + flow id, owned-jobs tracking, resume)
       ▲
 CrawlManager                         schedule one spider, check running jobs, outcome hooks
       ▲
@@ -54,50 +51,6 @@ CrawlManager                         schedule one spider, check running jobs, ou
 
 All of them are also `SpiderStatsAggregatorMixin` (via `CrawlManager`), so finished spider stats are
 aggregated into the manager's own stats automatically.
-
-## WorkFlowManager
-
-The workflow-manager layer every crawl manager inherits. Source:
-[`shub_workflow/base.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/base.py).
-
-A manager **must have a name** and runs **inside a flow id** (`flow_id_required = True`). The name +
-flow id are how it recognizes the jobs it owns (children are tagged `FLOW_ID=…` / `PARENT_NAME=…`),
-which is what makes resuming and `get_owned_jobs()` work.
-
-### Class attributes
-
-| Attribute | Default | Meaning |
-| --- | --- | --- |
-| `name` | `""` | **required** — set it here, or pass it as the first positional CLI arg. Distinct managers in one workflow must have distinct names. |
-| `default_max_jobs` | `1000` | default for `--max-running-jobs`; the cap on simultaneously-running children. |
-| `flow_id_required` | `True` | a flow id is mandatory (auto-generated if not supplied). |
-| `acquire_all_jobs` | `False` | if `True`, acquire owned jobs regardless of flow id (use with care; pair with `dont_acquire_finished_jobs`). |
-| `dont_acquire_finished_jobs` | `False` | if `True`, don't pull finished children when resuming. |
-| `base_failed_outcomes` | see below | outcomes treated as failures → routed to `bad_outcome_hook()`. |
-
-`base_failed_outcomes = ("failed", "killed by oom", "cancelled", "cancel_timeout",
-"memusage_exceeded", "diskusage_exceeded", "cancelled (stalled)")`. At runtime they're copied into
-the mutable list `self.failed_outcomes`, which you may extend (e.g. in `__init__`).
-
-### CLI arguments added
-
-Positional **`name`** (only when the `name` attribute is unset), and **`--max-running-jobs`**
-(default `default_max_jobs`). Plus everything from `BaseLoopScript` (`--loop-mode`,
-`--max-running-time`) and `BaseScript` (`--project-id`, `--flow-id`, `--children-tag`, `-g`/`-v`).
-
-### Key methods
-
-| Method | Purpose |
-| --- | --- |
-| `max_running_jobs` (property) | the active cap (`--max-running-jobs`); override for a dynamic cap. |
-| `get_owned_jobs(project_id=None, **kwargs)` | iterate this manager's children (by flow id + `PARENT_NAME`); `state=[...]` required. |
-| `get_finished_owned_jobs(...)` | owned jobs in `finished` state. |
-| `wait_for(job_keys, interval=60, timeout=inf, heartbeat=None)` | block until the given jobs stop running. |
-| `resume_workflow()` / `resume_running_job_hook(job)` / `resume_finished_job_hook(job)` | re-attach to children on restart; override the hooks to rebuild state. |
-| `generate_flow_id()` | how an auto flow id is produced (uuid4 by default). |
-
-On start the manager auto-resumes if it detects a previous run with the same name+flow id (or always,
-when `acquire_all_jobs`).
 
 ## CrawlManager
 
@@ -111,6 +64,9 @@ and shuts down when it finishes, adopting the job's close reason. Source:
 | --- | --- | --- |
 | `spider` | `None` | target spider. If unset, a positional `spider` CLI arg is required; if set, that arg disappears. |
 | `running_jobs_reverse_check` | `False` | check running jobs newest-first when `True` (matters for throttling logic that wants the most recent job). |
+
+(Plus all the [WorkFlowManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Workflow-Manager)
+attributes — `name`, `default_max_jobs`, `flow_id_required`, …)
 
 ### CLI arguments added
 
