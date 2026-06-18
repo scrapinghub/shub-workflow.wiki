@@ -276,3 +276,7 @@ async (`BaseLoopScriptAsyncMixin`) script the last line is `asyncio.run(script.r
 `project_required = False`). To deploy and schedule it on Scrapy Cloud, the script must be packaged
 with the project (registered in the project's `setup.py`) and is then invoked as `py:my_script.py`;
 deployment itself is out of scope here.
+
+---
+
+Next Chapter: [Appendix C: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes)

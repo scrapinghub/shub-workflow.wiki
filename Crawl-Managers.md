@@ -8,6 +8,11 @@ Previous Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workfl
 
 The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a
 single spider job. Not much useful by itself, but it helps to illustrate basic concepts.
+
+> **Full reference:** this chapter is an example-led introduction. For the complete reference of all
+> crawl manager classes — their attributes, methods and hooks — see
+> [Appendix C: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Crawl-Manager-Classes).
+
 The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example,
 `script/crawlmanager.py`:
 
@@ -41,20 +46,20 @@ Let's analyze the help printed when the script is called without parameters from
 ```
 > python crawlmanager.py -h
 usage: You didn't set description for this script. Please set description property accordingly.
-       [-h] [--project-id PROJECT_ID] [--name NAME] [--flow-id FLOW_ID] [--children-tag TAG]
-       [--loop-mode SECONDS] [--max-running-jobs MAX_RUNNING_JOBS]
+       [-h] [--project-id PROJECT_ID] [--flow-id FLOW_ID] [--children-tag TAG]
+       [--loop-mode SECONDS] [--max-running-time SECONDS] [--max-running-jobs MAX_RUNNING_JOBS]
        [--spider-args SPIDER_ARGS] [--job-settings JOB_SETTINGS]
        [--units UNITS]
-       spider
+       name spider
 
 positional arguments:
-  spider                Spider name
+  name                  Script name (omit if set via the `name` class attribute)
+  spider                Spider name (omit if set via the `spider` class attribute)
 
 optional arguments:
   -h, --help            show this help message and exit
   --project-id PROJECT_ID
                         Either numeric id, or entry keyword in scrapinghub.yml. Overrides target project id.
-  --name NAME           Script name.
   --flow-id FLOW_ID     If given, use the given flow id.
   --children-tag TAG             Add given tag to the scheduled jobs. Can be given
                         multiple times.
@@ -62,7 +67,7 @@ optional arguments:
                         cycle each given number of seconds. Default: 0
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running
-                        at once. Default: inf
+                        at once. Default: 1000
   --spider-args SPIDER_ARGS
                         Spider arguments dict in json format
   --job-settings JOB_SETTINGS
@@ -80,6 +85,8 @@ from shub_workflow.crawl import CrawlManager as SHCrawlManager
 
 
 class CrawlManager(SHCrawlManager):
+
+    name = "crawl"
 
     @property
     def description(self):
@@ -107,11 +114,10 @@ option for those cases. Also, it is possible to run the manager outside scrapy c
 When a shub-workflow script is invoked on command line, it tries to guess the project id from `default` entry in project `scrapinghub.yml`. For overriding or providing when such entry is not available,
 use either the `PROJECT_ID` environment variable, or the `--project-id` command line option)
 
-* `--name`
+* `name` (positional)
 
-The `--name` option overrides the manager attribute `name`. This attribute allows to assign a workflow name to the script. The same script can run in the context of many different workflows
-(not only instances of the same workflow), and a name identification is useful in many situations, like recognizing owned jobs on workflow resuming. In particular, any object derived from
-`WorkFlowManager` requires a name. Either as class attribute, or passed via command line. In addition, different scripts that may run on the same workflow, must have different names.
+A name is **required** by any object derived from `WorkFlowManager` (and therefore by any crawl manager). Set it via the `name` class attribute, or pass it as the first positional argument on the command line. This name assigns a workflow name to the script. The same script can run in the context of many different workflows
+(not only instances of the same workflow), and a name identification is useful in many situations, like recognizing owned jobs on workflow resuming. In addition, different scripts that may run on the same workflow, must have different names.
 
 * `--flow-id`
 
@@ -139,7 +145,7 @@ execution (except if you set `loop_mode = 0`, which is the default and disables 
 * `--max-running-jobs`
 
 Another configuration inherited from the base workflow manager allows to set the maximal number of children jobs that can be running at a given moment. By default
-there is no maximal. You can put a limit to this number either by class attribute `default_max_jobs`, or by command line option `--max-running-jobs`.
+this limit is 1000. You can change it either by the class attribute `default_max_jobs`, or by the command line option `--max-running-jobs`.
 
 The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 
