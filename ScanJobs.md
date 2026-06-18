@@ -54,12 +54,12 @@ The full implementation lives in
 whose module docstring and the `post_process` doctests are the authoritative reference for the
 behavior described below.
 
-> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code) skill,
-> [`scanjobs-programs`](https://github.com/scrapinghub/shub-workflow/tree/master/skills/scanjobs-programs),
-> that teaches Claude how to author, edit and run scanjobs and its programs (including the postscript
-> and plotting languages described here). Install it into your personal Claude scope as described in
-> [`skills/README.md`](https://github.com/scrapinghub/shub-workflow/blob/master/skills/README.md) and
-> Claude will be able to assist you with everything in this document.
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `scanjobs-programs` skill teaches Claude how to author, edit and run scanjobs and its programs
+> (including the postscript and plotting languages described here). Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and Claude
+> will be able to assist you with everything in this document.
 
 
 ## Basic usage
