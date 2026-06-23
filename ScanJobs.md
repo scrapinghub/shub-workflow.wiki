@@ -106,10 +106,16 @@ the flag several times to match several things — and all of them take a regula
   matched against its value. If the regex part is empty, the tool simply matches the *existence* of
   the field.
 
-* **Spider arguments** — `-a` / `--spider-argument-pattern`, in the form `<arg>:<regex>`. This one is
-  special: it does **not** produce data. Instead it *restricts* the scan to those jobs whose given
-  spider argument matches the pattern. This lets you focus, say, on the jobs of a generic spider that
-  were launched for a particular source: `-a source:mysource`.
+* **Arguments** — `-a` / `--argument-pattern`. This one is special: it does **not** produce data.
+  Instead it *restricts* the scan to those jobs whose argument matches the pattern. The exact meaning
+  depends on whether the target is a spider or a script:
+  * For **spiders**, the pattern has the form `<arg>:<regex>` — the regex is matched against the
+    spider argument named `<arg>`. This lets you focus, say, on the jobs of a generic spider that
+    were launched for a particular source: `-a source:mysource`.
+  * For **scripts** (those whose name starts with `py:`), there is no `<arg>:` separator: the whole
+    pattern is a plain regex matched against the job command line. For example,
+    `-a 'py:deliver.py.+--source=mysource'` restricts the scan to `py:deliver.py` jobs launched with
+    `--source=mysource`.
 
 You can additionally restrict which jobs are scanned with `--tag-pattern` / `--has-tag` (only jobs
 carrying a tag), `--include-running-jobs` (by default only finished jobs are scanned), and
@@ -313,7 +319,7 @@ To discover the programs defined in a project, read its `PROGRAMS` dict, or run 
 | `-s`, `--stat-pattern` | regex on stat keys; emits groups + the stat value (repeatable) |
 | `-l`, `--log-pattern` | regex on log lines; emits groups (repeatable) |
 | `-i`, `--item-field-pattern` | `jmespath:regex` on items; empty regex matches existence (repeatable) |
-| `-a`, `--spider-argument-pattern` | `arg:regex`; filters the scan to matching jobs (repeatable) |
+| `-a`, `--argument-pattern` | spiders: `arg:regex` (matched against spider arg `arg`); scripts (`py:`): bare `regex` matched against the job command line. Filters the scan to matching jobs (repeatable) |
 | `--tag-pattern` | only scan jobs whose tag matches (repeatable) |
 | `--has-tag` | only scan jobs carrying the given tag (repeatable) |
 | `--include-running-jobs` | also scan running jobs (default: finished only) |
