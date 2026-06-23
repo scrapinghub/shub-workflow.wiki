@@ -23,8 +23,8 @@ You don't usually subclass `WorkFlowManager` directly; you subclass one of its s
 
 - the **crawl managers** —
   [Appendix D: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes);
-- the **graph manager** — see the
-  [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers) chapter.
+- the **graph manager** —
+  [Appendix E: Graph Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-E:-Graph-Manager-Classes).
 
 This appendix documents the shared layer those classes inherit.
 
@@ -36,7 +36,7 @@ BaseLoopScript                       (Appendix B)
 WorkFlowManager                      name + flow id, owned-jobs tracking, resume, failed outcomes
       ▲
       ├── CrawlManager  → …          (Appendix D)
-      └── GraphManager               (Graph Managers chapter)
+      └── GraphManager               (Appendix E)
 ```
 
 ## WorkFlowManager

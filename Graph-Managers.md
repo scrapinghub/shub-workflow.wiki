@@ -30,6 +30,10 @@ from an external source like s3, HS collections, HCF (Hubstorage Crawl frontier,
 In many use cases the crawl manager and the spider would be enough for fulfilling the project requirements. But lets suppose we want to deliver a final single file with all the items
 from all the scheduled spider jobs.
 
+> **Full reference:** this chapter is an example-led introduction. For the complete reference of the
+> graph manager and task classes, see
+> [Appendix E: Graph Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-E:-Graph-Manager-Classes).
+
 Here comes the `GraphManager` to the rescue. Graph managers allow to define arbitrary workflows of spiders and scripts running in ScrapyCloud, and create dependencies between them.
 For our case, we need to define a workflow where the crawl manager runs first, and a deliver script runs next, once the crawl manager finishes execution:
 

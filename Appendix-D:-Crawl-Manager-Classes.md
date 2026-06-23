@@ -206,3 +206,7 @@ For an `AsyncSchedulerCrawlManagerMixin` manager the last line is `asyncio.run(C
 instead. As with any shub-workflow script, register the file in your project's `setup.py` so it can
 be deployed and invoked on Scrapy Cloud as `py:crawlmanager.py`; deployment itself is out of scope
 here.
+
+---
+
+Next Chapter: [Appendix E: Graph Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-E:-Graph-Manager-Classes)

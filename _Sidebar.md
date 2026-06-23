@@ -10,8 +10,8 @@ Tutorial TOC
 * [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
 * [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
 
-Using Frontera (deprecated)
----------------------------
+Using Frontera (old approach, less recommended)
+-----------------------------------------------
 
 * [Managing Hubstorage Crawl Frontiers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera)
 * [Graph Managers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera)
@@ -23,3 +23,4 @@ Appendices
 * [Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes)
 * [Appendix C: Workflow Manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-C:-Workflow-Manager)
 * [Appendix D: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes)
+* [Appendix E: Graph Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-E:-Graph-Manager-Classes)
