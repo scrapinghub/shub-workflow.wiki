@@ -31,7 +31,7 @@ multiple jobs. Consider for example many jobs doing different searches on a site
 but you may want to setup an overall tolerance and not react to every job with ocurrences of such an error.
 
 `shub-workflow` provides a base monitor class, easily configurable, that allows to quickly set up a monitor script that aggregates and generate stats from spiders and scripts stats and logs, over
-any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses, scraped items and number of jobs from all the spider jobs
+any custom period of time. The base class monitor already gathers and aggregates some default stats, like scrapy downloader responses (counts and status codes), scraped items, spider exceptions and Zyte API 429 errors, from all the spider jobs
 it finds within the target period. For example, this is the most basic monitor you can build:
 
 ```python
@@ -95,21 +95,14 @@ Couldn't find Dash project settings, probably not running in Dash
  'downloader/response_count/imgur': 13417,
  'downloader/response_count/instagram': 11959,
  'downloader/response_count/pinterest': 3543,
- 'jobs/35photo': 8,
- 'jobs/500px': 7,
- 'jobs/behance': 1,
- 'jobs/deviantart': 60,
- 'jobs/imgur': 301,
- 'jobs/instagram': 90,
- 'jobs/pinterest': 4,
- 'scraped_items/35photo': 849,
- 'scraped_items/500px': 12,
- 'scraped_items/behance': 8606,
- 'scraped_items/deviantart': 10971,
- 'scraped_items/imgur': 16415,
- 'scraped_items/instagram': 8232,
- 'scraped_items/pinterest': 3188,
- 'scraped_items/total': 48472}
+ 'item_scraped_count/35photo': 849,
+ 'item_scraped_count/500px': 12,
+ 'item_scraped_count/behance': 8606,
+ 'item_scraped_count/deviantart': 10971,
+ 'item_scraped_count/imgur': 16415,
+ 'item_scraped_count/instagram': 8232,
+ 'item_scraped_count/pinterest': 3188,
+ 'item_scraped_count/total': 48472}
 ```
 
 The same for the entire previous day:
@@ -147,29 +140,20 @@ Couldn't find Dash project settings, probably not running in Dash
  'downloader/response_count/instagram': 233300,
  'downloader/response_count/pexels': 535933,
  'downloader/response_count/pinterest': 126707,
- 'jobs/35photo': 636,
- 'jobs/500px': 588,
- 'jobs/behance': 80,
- 'jobs/deviantart': 2447,
- 'jobs/fandom': 6,
- 'jobs/imgur': 8393,
- 'jobs/instagram': 1695,
- 'jobs/pexels': 105,
- 'jobs/pinterest': 172,
- 'scraped_items/35photo': 87439,
- 'scraped_items/500px': 200,
- 'scraped_items/behance': 496376,
- 'scraped_items/deviantart': 611786,
- 'scraped_items/fandom': 509872,
- 'scraped_items/imgur': 513995,
- 'scraped_items/instagram': 155828,
- 'scraped_items/pexels': 252080,
- 'scraped_items/pinterest': 115061,
- 'scraped_items/total': 2744043}
+ 'item_scraped_count/35photo': 87439,
+ 'item_scraped_count/500px': 200,
+ 'item_scraped_count/behance': 496376,
+ 'item_scraped_count/deviantart': 611786,
+ 'item_scraped_count/fandom': 509872,
+ 'item_scraped_count/imgur': 513995,
+ 'item_scraped_count/instagram': 155828,
+ 'item_scraped_count/pexels': 252080,
+ 'item_scraped_count/pinterest': 115061,
+ 'item_scraped_count/total': 2744043}
 ```
 
-As you can see, the default stats aggregated are total scraped items, discriminated by spider, responses discriminated by spider, and number of jobs per spider. For all spider jobs that finished in
-the selected time window. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
+As you can see, the default stats aggregated (per spider and as a total) include scraped items and downloader responses, for all spider jobs that finished in
+the selected time window. The base monitor also aggregates, by default, downloader response status codes, spider exceptions and Zyte API 429 errors. But if you provide the command line option `--flow-id`, or the monitor script is scheduled from a graph manager, the monitor will select only those jobs belonging to the same
 flow id.
 
 You can also see that the `-s` and `-e` options are very flexible for defining specific time windows thanks to its support of any string that dateparser can understand. Notice that the applied time window
@@ -231,15 +215,12 @@ The resulting stats:
 ```
 {'discovery/downloader/response_count/tiktok': 183168,
  'discovery/downloader/response_count/youtube': 9257802,
- 'discovery/jobs/tiktok': 6508,
- 'discovery/jobs/youtube': 10552,
- 'discovery/scraped_items/tiktok': 156325,
- 'discovery/scraped_items/total': 8753838,
- 'discovery/scraped_items/youtube': 8597513,
+ 'discovery/item_scraped_count/tiktok': 156325,
+ 'discovery/item_scraped_count/total': 8753838,
+ 'discovery/item_scraped_count/youtube': 8597513,
  'vdownload/downloader/response_count/downloader': 322440,
- 'vdownload/jobs/downloader': 9,
- 'vdownload/scraped_items/downloader': 319999,
- 'vdownload/scraped_items/total': 319999}
+ 'vdownload/item_scraped_count/downloader': 319999,
+ 'vdownload/item_scraped_count/total': 319999}
 ```
 
 So, discovery spiders stats are prefixed with "discovery/", while downloader stats are prefixed with "vdownload/", so you can see separated the stats from different spider groups of the workflow.
@@ -306,17 +287,14 @@ And here a sample result:
  'discovery/dropped_videos/length_exceeded/tiktok': 3118,
  'discovery/dropped_videos/length_exceeded/total': 37003,
  'discovery/dropped_videos/length_exceeded/youtube': 33885,
- 'discovery/jobs/tiktok': 6382,
- 'discovery/jobs/youtube': 11424,
- 'discovery/scraped_items/tiktok': 164604,
- 'discovery/scraped_items/total': 8461749,
- 'discovery/scraped_items/youtube': 8297145,
+ 'discovery/item_scraped_count/tiktok': 164604,
+ 'discovery/item_scraped_count/total': 8461749,
+ 'discovery/item_scraped_count/youtube': 8297145,
  'vdownload/delivered_count/youtube': 272024,
  'vdownload/delivered_mb/youtube': 5934998.122000018,
  'vdownload/downloader/response_count/downloader': 322440,
- 'vdownload/jobs/downloader': 9,
- 'vdownload/scraped_items/downloader': 319999,
- 'vdownload/scraped_items/total': 319999}
+ 'vdownload/item_scraped_count/downloader': 319999,
+ 'vdownload/item_scraped_count/total': 319999}
 ```
 
 We have again aggregated stats grouped by discovery and vdownload and the same default stats already collected in previous examples. And, whenever any of the spiders in the target groups have any
@@ -409,19 +387,16 @@ The result:
  'discovery/dropped_videos/length_exceeded/tiktok': 4200,
  'discovery/dropped_videos/length_exceeded/total': 45261,
  'discovery/dropped_videos/length_exceeded/youtube': 41061,
- 'discovery/jobs/tiktok': 6201,
- 'discovery/jobs/youtube': 10119,
- 'discovery/scraped_items/tiktok': 191510,
- 'discovery/scraped_items/total': 9585329,
- 'discovery/scraped_items/youtube': 9393819,
+ 'discovery/item_scraped_count/tiktok': 191510,
+ 'discovery/item_scraped_count/total': 9585329,
+ 'discovery/item_scraped_count/youtube': 9393819,
  'vdownload/delivered_count/twitch': 80348,
  'vdownload/delivered_count/youtube': 1053336,
  'vdownload/delivered_mb/twitch': 1360238.9330000002,
  'vdownload/delivered_mb/youtube': 22628197.08300002,
  'vdownload/downloader/response_count/downloader': 1400806,
- 'vdownload/jobs/downloader': 69,
- 'vdownload/scraped_items/downloader': 1385000,
- 'vdownload/scraped_items/total': 1385000}
+ 'vdownload/item_scraped_count/downloader': 1385000,
+ 'vdownload/item_scraped_count/total': 1385000}
 ```
 
 Notice the new `delivered_time_secs` stats. The total here is not a capture of the `videos/total_time_sec`, but the sum of the collected stats for youtube and tiktok.
@@ -528,19 +503,16 @@ And here the sample result for the example above:
  'discovery/dropped_videos/length_exceeded/tiktok': 4107,
  'discovery/dropped_videos/length_exceeded/total': 41822,
  'discovery/dropped_videos/length_exceeded/youtube': 37715,
- 'discovery/jobs/tiktok': 6203,
- 'discovery/jobs/youtube': 10163,
- 'discovery/scraped_items/tiktok': 188387,
- 'discovery/scraped_items/total': 9594702,
- 'discovery/scraped_items/youtube': 9406315,
+ 'discovery/item_scraped_count/tiktok': 188387,
+ 'discovery/item_scraped_count/total': 9594702,
+ 'discovery/item_scraped_count/youtube': 9406315,
  'vdownload/delivered_count/twitch': 82660,
  'vdownload/delivered_count/youtube': 1086359,
  'vdownload/delivered_mb/twitch': 1388436.563,
  'vdownload/delivered_mb/youtube': 23503451.690000016,
  'vdownload/downloader/response_count/downloader': 1443307,
- 'vdownload/jobs/downloader': 71,
- 'vdownload/scraped_items/downloader': 1427500,
- 'vdownload/scraped_items/total': 1427500,
+ 'vdownload/item_scraped_count/downloader': 1427500,
+ 'vdownload/item_scraped_count/total': 1427500,
  'new_filters_urls': 600000,
  'new_filters_urls/youtube': 600000,
  'new_urls': 739342,
@@ -732,7 +704,7 @@ class Monitor(BaseMonitor):
         ),
         (
             "spidermon/validation/.+?/errors/.+/(.+)",
-            "scraped_items/(.+)",
+            "item_scraped_count/(.+)",
             "spidermon/validation/errors/rate",
         ),
     )
@@ -759,17 +731,17 @@ and save the result into various stats prefixed by `scraped_images/spidermon/val
 
 ```
  (...)
- 'scraped_items/35photo': 3496,
- 'scraped_items/500px': 19610,
- 'scraped_items/artstation': 78913,
- 'scraped_items/behance': 89749,
- 'scraped_items/deviantart': 144816,
- 'scraped_items/fandom': 2200534,
- 'scraped_items/imgur': 279681,
- 'scraped_items/instagram': 30300,
- 'scraped_items/pexels': 43440,
- 'scraped_items/pinterest': 8017,
- 'scraped_items/total': 2880133,
+ 'item_scraped_count/35photo': 3496,
+ 'item_scraped_count/500px': 19610,
+ 'item_scraped_count/artstation': 78913,
+ 'item_scraped_count/behance': 89749,
+ 'item_scraped_count/deviantart': 144816,
+ 'item_scraped_count/fandom': 2200534,
+ 'item_scraped_count/imgur': 279681,
+ 'item_scraped_count/instagram': 30300,
+ 'item_scraped_count/pexels': 43440,
+ 'item_scraped_count/pinterest': 8017,
+ 'item_scraped_count/total': 2880133,
  (...)
  'spidermon/validation/errors/rate/35photo': 0.0003,
  'spidermon/validation/errors/rate/artstation': 0.0011,
@@ -920,7 +892,7 @@ class HistoricalMonitor(BaseMonitor):
             for stat, val in jobdict["scrapystats"].items():
                 self.historics[stat].append(val)
 
-    def stats_postprocessing(self):
+    def stats_postprocessing(self, start_limit, end_limit):
         for stat, historic_values in self.historics.items():
             (...)
 

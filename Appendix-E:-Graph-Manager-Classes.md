@@ -216,3 +216,7 @@ The helper `get_scheduled_jobs_specs(manager, job_ids)`
 ([`graph/utils.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/utils.py))
 reads a task job's logs to recover the (kind, name, job id) of the jobs *it* scheduled — useful when
 a task is itself a manager.
+
+---
+
+Next Chapter: [Appendix F: Monitor Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes)
