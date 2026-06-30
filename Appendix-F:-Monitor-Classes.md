@@ -176,3 +176,7 @@ if __name__ == "__main__":
 A monitor runs once and exits, so schedule it periodically (e.g. a daily and a monthly periodic job,
 each with its own tag, or as a task in a graph manager). As with any shub-workflow script, register
 it in your project's `setup.py` to deploy and run it on Scrapy Cloud as `py:monitor.py`.
+
+---
+
+Next Chapter: [Appendix G: Issuer Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes)
