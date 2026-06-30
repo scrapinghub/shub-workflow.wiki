@@ -10,6 +10,7 @@ Previous Chapter: [Appendix E: Graph Manager Classes](https://github.com/scrapin
 * [Built-in checks and hooks](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#built-in-checks-and-hooks)
 * [Stat ratios](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#stat-ratios)
 * [Reports](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#reports)
+* [Persisting stats to a collection](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#persisting-stats-to-a-collection)
 * [Alerts](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#alerts)
 * [CLI arguments](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#cli-arguments)
 * [Writing and running a monitor](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#writing-and-running-a-monitor)
@@ -56,7 +57,9 @@ BaseScript                           (Appendix B)
 4. `run_stats_ratios()` — compute the `stats_ratios`;
 5. `generate_report()` if `--generate-report`;
 6. `run_stats_hooks(start_limit, end_limit)` — fire `stats_hooks`;
-7. `upload_stats()`, `print_stats()`, then `close()` (which sends queued alerts).
+7. `save_stats_to_collection(...)` — persist the stats to a Scrapy Cloud collection if
+   `--collection-name` was given (see [Persisting stats to a collection](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#persisting-stats-to-a-collection));
+8. `upload_stats()`, `print_stats()`, then `close()` (which sends queued alerts).
 
 All aggregated values live in `self.stats` (the Scrapy stats collector). When `--flow-id` is set (or
 the monitor is scheduled by a graph manager, inheriting its flow id), the checks only consider jobs
@@ -116,6 +119,18 @@ Set `report_table` (a tuple of string tuples: header row, then data rows — usu
 chooses `pretty` (default), `pretty_with_borders`, `pretty_with_tabs` (paste into a spreadsheet) or
 `csv`; `--slack-report` sends it to Slack instead of printing.
 
+## Persisting stats to a collection
+
+With `--collection-name <name>`, after the stat hooks run the monitor stores the **entire stats
+dict** as a single record in that Scrapy Cloud collection (in the target project) — the built-in way
+to keep a **history** of monitor stats across runs (e.g. one record per day), instead of a separate
+"super-monitor". The record's `_key` is the window's date `YYYY-MM-DD` for a one-day window, or
+`<start> to <end>` otherwise.
+
+**The window must be midnight-aligned:** both the start and end of the window must be at `00:00`,
+otherwise saving is skipped with an error logged. So schedule it with day-aligned windows — e.g. a
+daily run with `-e "today at 0:00"`, or a monthly run spanning whole days.
+
 ## Alerts
 
 `BaseMonitor` is an `AlertSenderMixin`: queue alert text with `self.append_message(msg)` (typically
@@ -138,7 +153,9 @@ sending — handy for local runs.
 
 `--period/-p` (window length in seconds, default `86400`), `--start-time/-s` and `--end-time/-e`
 (any `dateparser` string; `-s` overrides `-p`), `--generate-report`, `--report-format`,
-`--slack-report`, `--subject`; plus `BaseScript` options (`--project-id`, `--flow-id`,
+`--slack-report`, `--collection-name` (save stats to a Scrapy Cloud collection — see
+[Persisting stats to a collection](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#persisting-stats-to-a-collection)),
+`--subject`; plus `BaseScript` options (`--project-id`, `--flow-id`,
 `--children-tag`, `-g`/`-v`). The time window filters jobs by **finish time** (and, for script-log
 aggregation, log-line timestamps).
 
