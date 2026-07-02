@@ -152,9 +152,11 @@ Beyond the generic issuer attributes, `IssuerScriptWithSCJobInput` adds two flag
 > land in the **same** output file, pair `flush_on_each_input=True` with a large `default_filesize`
 > (or a `get_filesize_from_item()` returning a big number for the relevant items).
 
-`process_input()` also calls a **`post_process_input_items(jkey, args)`** hook (default a no-op) once
-per scanned job, **after** all of that job's items have been read (and processed via `process_item()`)
-and **before** the optional per-job flush. Override it to run any per-job finalization logic.
+`process_input()` also calls a **`post_process_input_items(spider_job, args)`** hook (default a no-op)
+once per scanned job, **after** all of that job's items have been read (and processed via
+`process_item()`) and **before** the optional per-job flush. `spider_job` is the just-read Scrapy Cloud
+job — use its metadata / key / items (the key is also `args[0]["key"]`). Override it to run any per-job
+finalization logic.
 
 Its most common use is the **accumulate-then-merge** pattern, which is generic to any
 `IssuerScriptWithSCJobInput` (delivery or not): when an input's records must be **combined** into fewer
@@ -260,7 +262,7 @@ configuration above to fit your pipeline. The old hooks map over as follows:
 
 - `on_item(item, scrapername)` → `process_item(item, input_source)` (issue inline, or accumulate);
 - `process_job_items(scrapername, job)` → the base `process_input()` reads the job, and per-job
-  finalization goes in `post_process_input_items(jkey, args)`;
+  finalization goes in `post_process_input_items(spider_job, args)`;
 - uploading a per-job file via the filesystem helper → `issue_item()` + a per-job flush
   (`flush_on_each_input = True`), with the path from `compute_destination_filename()`;
 - `DEDUPE_KEY_BY_FIELDS` / `is_seen_item()` → `dedupe` + `build_item_id()` (bloom filter);
