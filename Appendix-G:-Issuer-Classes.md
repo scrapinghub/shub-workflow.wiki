@@ -10,6 +10,8 @@ Previous Chapter: [Appendix F: Monitor Classes](https://github.com/scrapinghub/s
 * [Output: slots, batches, filenames](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#output-slots-batches-filenames)
 * [Deduplication](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#deduplication)
 * [The two ready-made input subclasses](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#the-two-ready-made-input-subclasses)
+* [IssuerScriptWithSCJobInput options](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#issuerscriptwithscjobinput-options)
+* [Consumers and deduplicators](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#consumers-and-deduplicators)
 * [Configuration attributes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#configuration-attributes)
 * [Delivery as an issuer](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#delivery-as-an-issuer)
 * [Writing and running an issuer](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#writing-and-running-an-issuer)
@@ -133,7 +135,40 @@ Pick one; it implements `get_new_inputs` / `process_input` / `remove_inputs` so 
 - **`IssuerScriptWithSCJobInput`** — input is **finished Scrapy Cloud spider jobs**. A required
   positional CLI arg `target` (`spider:<name>` | `canonical:<name>` | `class:<ClassName>`) selects
   which spiders' jobs to read; their items are processed and the consumed jobs are tagged
-  `CONSUMED=True` (so they aren't re-read). The typical first stage (reading raw crawl output).
+  `CONSUMED=True` (so they aren't re-read). The typical first stage (reading raw crawl output). It
+  exposes a couple of extra flags — see [the next section](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#issuerscriptwithscjobinput-options).
+
+## IssuerScriptWithSCJobInput options
+
+Beyond the generic issuer attributes, `IssuerScriptWithSCJobInput` adds two flags:
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `set_item_source` | `True` | Stamp each read item's `source` with the **scanned spider's** canonical name. Set to `False` when the scanned spider is a **secondary / post-processing** stage — one that processes data already produced by a primary spider. Such items already carry their originating `source`, which must be **conserved** rather than overwritten. (This is exactly why a delivery issuer, which reads a secondary spider, keeps the upstream source.) |
+| `flush_on_each_input` | `False` | When `True`, `flush_files()` runs at the end of processing **each** scanned job (instead of only when a source's spider stops or on close). Some pipelines instead deliver several jobs into one output batch and leave this `False`. |
+
+> **One output file per scanned job.** `flush_on_each_input` guarantees a flush per job, but a batch
+> can still be split earlier if it reaches `default_filesize`. To ensure **all** items of a single job
+> land in the **same** output file, pair `flush_on_each_input=True` with a large `default_filesize`
+> (or a `get_filesize_from_item()` returning a big number for the relevant items).
+
+`process_input()` also calls a **`post_process_input_items(jkey, args)`** hook (default a no-op) once
+per scanned job, **after** all of that job's items have been read (and processed via `process_item()`)
+and **before** the optional per-job flush. Override it to run any per-job finalization logic.
+
+Its most common use is the **accumulate-then-merge** pattern, which is generic to any
+`IssuerScriptWithSCJobInput` (delivery or not): when an input's records must be **combined** into fewer
+output records (a join, roll-up, or reconciliation), override `process_item()` to **accumulate** the
+records instead of issuing them inline; then in `post_process_input_items()` merge them, set each
+combined record's `id` / `input_source`, `issue_item()` the results, and reset the accumulator. Paired
+with `flush_on_each_input=True`, the merged records are written as a single output file per job. A
+delivery issuer *may* use this pattern, but so may a filter or a roll-up stage — it is not a property
+of delivery.
+
+The hook is also the place to **aggregate a scanned job's stats** if you need it: there is no built-in
+flag for that — mix in
+[`SpiderStatsAggregatorMixin`](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes)
+yourself and call `self.aggregate_spider_stats(...)` from your `post_process_input_items()` override.
 
 ## Consumers and deduplicators
 
@@ -184,10 +219,71 @@ deduplication.
 
 ## Delivery as an issuer
 
-The **final delivery** stage is now built as an `IssuerScript` (a last-stage issuer that writes the
-customer's delivery files). This **replaces** the older `shub_workflow.deliver.BaseDeliverScript`,
-which is **deprecated** — instantiating it now emits a `DeprecationWarning`. New delivery scripts,
-and migrations of old ones, should be issuers.
+The **final delivery** stage is now built as an issuer. This **replaces** the older
+`shub_workflow.deliver.BaseDeliverScript`, which is **deprecated** — instantiating it now emits a
+`DeprecationWarning`. New delivery scripts, and migrations of old ones, should be issuers.
+
+**There is no dedicated delivery class.** A delivery is simply an `IssuerScriptWithSCJobInput`
+configured for the terminal stage — the base class already provides everything a delivery needs. Which
+attributes you set is **use-case dependent**, not fixed by "delivery":
+
+- `close_on_no_inputs = True` — typical: deliver the finished jobs, then stop rather than loop forever.
+  Override for a continuously-running delivery.
+- `flush_on_each_input = True` + a large `default_filesize` — when you want **one delivery file per
+  scanned job** (the common case). Leave `flush_on_each_input` at `False` if a delivery batches several
+  jobs into one output file.
+- `dedupe = False` — set this **only** when the delivered data was **already deduplicated upstream** (a
+  post-processing pipeline: consumer → deduplicator → … → delivery). A delivery that reads a **primary**
+  spider's crawl directly may keep `dedupe = True` (or reproduce the old field-based dedup).
+- `set_item_source = False` — set this **only** when the delivered spider is a **secondary /
+  post-processing** stage whose items already carry their originating `source`. Delivering a **primary**
+  spider keeps the default (`True`), so `source` is stamped with that spider's canonical name.
+
+You always supply:
+
+- **`build_item_id()`** — required (abstract); `issue_item()` uses the id for output queueing/routing
+  even when `dedupe = False`.
+- the **delivery destination** — via `output_folder` and/or a `compute_destination_filename(output_slot,
+  source)` override. With `flush_on_each_input = True` there is a natural per-job → per-file mapping; the
+  destination is often derived from the scanned job's spider args (read them in
+  `post_process_input_items()`).
+
+Delivery issues each read item as-is by default. **Combining records before writing is not a property
+of delivery**: if a particular delivery needs it, it uses the generic
+[accumulate-then-merge](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#issuerscriptwithscjobinput-options)
+pattern via `post_process_input_items()`, exactly as any other issuer would.
+
+### Migrating from BaseDeliverScript
+
+Rebuild the delivery as an `IssuerScriptWithSCJobInput` (no dedicated class) and choose the
+configuration above to fit your pipeline. The old hooks map over as follows:
+
+- `on_item(item, scrapername)` → `process_item(item, input_source)` (issue inline, or accumulate);
+- `process_job_items(scrapername, job)` → the base `process_input()` reads the job, and per-job
+  finalization goes in `post_process_input_items(jkey, args)`;
+- uploading a per-job file via the filesystem helper → `issue_item()` + a per-job flush
+  (`flush_on_each_input = True`), with the path from `compute_destination_filename()`;
+- `DEDUPE_KEY_BY_FIELDS` / `is_seen_item()` → `dedupe` + `build_item_id()` (bloom filter);
+- the `scrapername` positional arg → the `target` arg (`spider:` / `canonical:` / `class:`);
+- `DELIVERED_TAG` + `FLOW_ID` job selection → jobs are selected by lacking the `CONSUMED=True` tag.
+
+Watch out for: the **invocation** changes (`deliver.py <scrapername…>` → `deliver.py <type>:<name>`, so
+update the scheduling job); **no FLOW_ID scoping** (the issuer reads all finished, un-consumed jobs of
+the target — reintroduce scoping by overriding `get_new_inputs()` if a graph manager used to scope it);
+**conserving the source** for a secondary spider (`set_item_source = False`, or the base overwrites
+`item["source"]`); reading the **per-job destination** from the job's spider args in
+`post_process_input_items()`; and converting `scrapy.Item`s to plain `dict`s before issuing. For per-job
+stats aggregation there is no built-in flag — mix in
+[`SpiderStatsAggregatorMixin`](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes)
+and call `aggregate_spider_stats(...)` in the hook.
+
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-issuers` skill teaches Claude how to build issuers and carry out this
+> `BaseDeliverScript` → issuer migration (it bundles a dedicated migration reference covering the
+> configuration choices, method mapping and gotchas above). Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and Claude will
+> be able to assist you with the migration.
 
 ## Writing and running an issuer
 
