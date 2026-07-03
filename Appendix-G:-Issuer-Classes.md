@@ -267,15 +267,19 @@ configuration above to fit your pipeline. The old hooks map over as follows:
   (`flush_on_each_input = True`), with the path from `compute_destination_filename()`;
 - `DEDUPE_KEY_BY_FIELDS` / `is_seen_item()` → `dedupe` + `build_item_id()` (bloom filter);
 - the `scrapername` positional arg → the `target` arg (`spider:` / `canonical:` / `class:`);
-- `DELIVERED_TAG` + `FLOW_ID` job selection → jobs are selected by lacking the `CONSUMED=True` tag.
+- `DELIVERED_TAG = "delivered"` (which marked done jobs) → the issuer selects jobs `lacks_tag=CONSUMED_TAG`
+  and tags consumed ones with `CONSUMED_TAG` (default `"CONSUMED=True"`).
 
-Watch out for: the **invocation** changes (`deliver.py <scrapername…>` → `deliver.py <type>:<name>`, so
-update the scheduling job); **no FLOW_ID scoping** (the issuer reads all finished, un-consumed jobs of
-the target — reintroduce scoping by overriding `get_new_inputs()` if a graph manager used to scope it);
-**conserving the source** for a secondary spider (`set_item_source = False`, or the base overwrites
-`item["source"]`); reading the **per-job destination** from the job's spider args in
-`post_process_input_items()`; and converting `scrapy.Item`s to plain `dict`s before issuing. For per-job
-stats aggregation there is no built-in flag — mix in
+Watch out for: **preserving the "delivered" tag (production-critical)** — `BaseDeliverScript` tagged
+delivered jobs `"delivered"`, but the issuer defaults to `CONSUMED_TAG = "CONSUMED=True"`; deploying the
+migration with the default would **re-deliver every already-delivered job** (none carry `CONSUMED=True`),
+so set `CONSUMED_TAG = "delivered"` on the migrated issuer; the **invocation** changes (`deliver.py
+<scrapername…>` → `deliver.py <type>:<name>`, so update the scheduling job); **no FLOW_ID scoping** (the
+issuer reads all finished, un-consumed jobs of the target — reintroduce scoping by overriding
+`get_new_inputs()` if a graph manager used to scope it); **conserving the source** for a secondary spider
+(`set_item_source = False`, or the base overwrites `item["source"]`); reading the **per-job destination**
+from the job's spider args in `post_process_input_items()`; and converting `scrapy.Item`s to plain
+`dict`s before issuing. For per-job stats aggregation there is no built-in flag — mix in
 [`SpiderStatsAggregatorMixin`](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes)
 and call `aggregate_spider_stats(...)` in the hook.
 
