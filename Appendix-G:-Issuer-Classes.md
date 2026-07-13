@@ -69,7 +69,8 @@ records aren't already in your item shape (default just casts).
 ### The loop & data flow
 
 `workflow_loop()` (provided) calls `get_new_inputs()` → for each input, `process_input()`, which
-iterates the input's records and calls `process_item()` per record. `process_item()`:
+iterates the input's records and calls `process_item()` per record (or, when `explode_input_items` is
+set, once per object the jmespath selects inside each record). `process_item()`:
 
 1. stamps `input_source`, computes `id = build_item_id(item)`, counts totals;
 2. if dedup is on and the id was already `seen`, drops it (counts a dupe);
@@ -135,8 +136,12 @@ Pick one; it implements `get_new_inputs` / `process_input` / `remove_inputs` so 
 - **`IssuerScriptWithSCJobInput`** — input is **finished Scrapy Cloud spider jobs**. A required
   positional CLI arg `target` (`spider:<name>` | `canonical:<name>` | `class:<ClassName>`) selects
   which spiders' jobs to read; their items are processed and the consumed jobs are tagged
-  `CONSUMED=True` (so they aren't re-read). The typical first stage (reading raw crawl output). It
-  exposes a couple of extra flags — see [the next section](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#issuerscriptwithscjobinput-options).
+  `CONSUMED=True` (so they aren't re-read). The typical first stage (reading raw crawl output). The
+  matched spiders are visited **round-robin, rotating the starting spider across loops** (only
+  `max_inputs_per_loop` inputs run per loop, and each loop resumes where the previous one stopped), so
+  when the `target` matches **many** spiders — e.g. `class:<BaseSpider>` to consume every source in one
+  job — a source with a large backlog cannot starve the others; it is a no-op for a single-spider
+  target. It also exposes a couple of extra flags — see [the next section](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#issuerscriptwithscjobinput-options).
 
 ## IssuerScriptWithSCJobInput options
 
@@ -204,6 +209,7 @@ deduplication.
 | `output_folder` | *(required)* | where batch output files are written. |
 | `default_filesize` | `10_000` | items per output batch file. |
 | `parallel_outputs` | `1` | number of output slots (`>1` ⇒ hash-routed slots). |
+| `explode_input_items` | `None` | a jmespath expression selecting a list **inside** each raw input record; when set, `process_item()` is called once per selected object (one record → many items) instead of once per record. Lets a spider whose records bundle several issuable objects be consumed without overriding `process_input()`. |
 | `input_slot` / `output_slot` | `None` | pin this instance to one input / output slot. |
 | `dedupe` | `True` | enable bloom-filter de-duplication. |
 | `MAX_ITEMS` | `200_000_000` | bloom capacity; also the loop's processed-items ceiling. |
