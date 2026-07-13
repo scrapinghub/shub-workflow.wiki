@@ -96,7 +96,7 @@ class MyArticlesGraphManager(GraphManager):
         discover.add_next_task(scrapers)
 
         myfilename = str(int(time.time()))
-        deliverTask = Task("deliver", "py:deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
+        deliverTask = Task("deliver", "py:deliver.py", init_args=["spider:mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         scrapers.add_next_task(deliverTask)
 
         return (discover,)

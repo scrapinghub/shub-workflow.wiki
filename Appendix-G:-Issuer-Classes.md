@@ -151,6 +151,7 @@ Beyond the generic issuer attributes, `IssuerScriptWithSCJobInput` adds two flag
 | --- | --- | --- |
 | `set_item_source` | `True` | Stamp each read item's `source` with the **scanned spider's** canonical name. Set to `False` when the scanned spider is a **secondary / post-processing** stage — one that processes data already produced by a primary spider. Such items already carry their originating `source`, which must be **conserved** rather than overwritten. (This is exactly why a delivery issuer, which reads a secondary spider, keeps the upstream source.) |
 | `flush_on_each_input` | `False` | When `True`, `flush_files()` runs at the end of processing **each** scanned job (instead of only when a source's spider stops or on close). Some pipelines instead deliver several jobs into one output batch and leave this `False`. |
+| `scope_input_to_flow_id` | `False` | When `True`, read only input jobs tagged with this script's own `FLOW_ID` (from `--flow-id`, or the `FLOW_ID` tag when running inside a workflow), so a script scheduled by a graph manager reads all and only the jobs of its own workflow instance. Ports the workflow-scoping the deprecated `BaseDeliverScript` did automatically. No-op (reads everything, with a warning) if no `flow_id` is set. |
 
 > **One output file per scanned job.** `flush_on_each_input` guarantees a flush per job, but a batch
 > can still be split earlier if it reaches `default_filesize`. To ensure **all** items of a single job
@@ -280,9 +281,10 @@ Watch out for: **preserving the "delivered" tag (production-critical)** — `Bas
 delivered jobs `"delivered"`, but the issuer defaults to `CONSUMED_TAG = "CONSUMED=True"`; deploying the
 migration with the default would **re-deliver every already-delivered job** (none carry `CONSUMED=True`),
 so set `CONSUMED_TAG = "delivered"` on the migrated issuer; the **invocation** changes (`deliver.py
-<scrapername…>` → `deliver.py <type>:<name>`, so update the scheduling job); **no FLOW_ID scoping** (the
-issuer reads all finished, un-consumed jobs of the target — reintroduce scoping by overriding
-`get_new_inputs()` if a graph manager used to scope it); **conserving the source** for a secondary spider
+<scrapername…>` → `deliver.py <type>:<name>`, so update the scheduling job); **FLOW_ID scoping** — the
+issuer reads all finished, un-consumed jobs of the target, so if a graph manager used to scope delivery
+to its workflow instance, set `scope_input_to_flow_id = True` (which the deprecated class did
+automatically); **conserving the source** for a secondary spider
 (`set_item_source = False`, or the base overwrites `item["source"]`); reading the **per-job destination**
 from the job's spider args in `post_process_input_items()`; and converting `scrapy.Item`s to plain
 `dict`s before issuing. For per-job stats aggregation there is no built-in flag — mix in

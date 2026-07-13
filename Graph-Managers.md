@@ -53,7 +53,7 @@ class MyArticlesGraphManager(GraphManager):
         crawlTask = Task("crawl", "py:crawlmanager.py", init_args=["mysite.com"])
 
         myfilename = str(int(time.time()))
-        deliverTask = Task("deliver", "py:deliver.py", init_args=["mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
+        deliverTask = Task("deliver", "py:deliver.py", init_args=["spider:mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         crawlTask.add_next_task(deliverTask)
 
         return (crawl,)
@@ -76,56 +76,63 @@ The flag `--root-jobs` instruct the graph manager to start execution with the ro
 
 ## Making deliveries
 
-We did't define the `deliver.py` script. It may be any script that reads all jobs from this specific workflow instance, merge them, and deliver. `shub-workflow` library also provides
-a convenient class for easy implementation of deliver scripts, that takes advantage from the fact that all jobs within the same workflow instance share the same `FLOW_ID` tag, and this
-value will be different from other workflow instances, even if initiated by the same graph manager script. This feature ensures that all and only the spider jobs belonging to same crawl
-will be read and delivered by the deliver script. We may be running multiple crawls and deliver scripts at same time
+We did't define the `deliver.py` script. It may be any script that reads all jobs from this specific workflow instance, merges them, and delivers. shub-workflow's **issuer** classes
+(see [Appendix G: Issuer Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes)) are the building block for such scripts: an `IssuerScriptWithSCJobInput`
+reads the finished jobs of a target spider, processes their items, and writes batch output. We take advantage of the fact that all jobs within the same workflow instance share the same
+`FLOW_ID` tag — a value different from other workflow instances, even ones initiated by the same graph manager script — so, by filtering the read jobs on that tag, the deliver reads all
+and only the spider jobs belonging to this crawl. This lets us run multiple crawls and deliver scripts at the same time.
 
-Let's suppose we want to deliver our job items into s3 (the script also supports GCS and local file storage), so we would add to our project the script `scripts/deliver.py`:
+Let's suppose we want to deliver our job items into a single s3 file (the fs helper also supports GCS and local file storage), so we would add to our project the script `scripts/deliver.py`:
 
 
 ```python
-import json
-from tempfile import mktemp
+import logging
 
-from shub_workflow.deliver import BaseDeliverScript
-from shub_workflow.utils.futils import mv_file
+from shub_workflow.issuer import IssuerScriptWithSCJobInput, IssuerItem, ItemId
 
-class MyDeliverScript(BaseDeliverScript):
+
+class MyItem(IssuerItem):
+    url: str
+
+
+class MyDeliverScript(IssuerScriptWithSCJobInput[MyItem]):
+
+    dedupe = False                  # we just gather this crawl's items; no dedup needed
+    close_on_no_inputs = True       # read the finished jobs once, then stop
+    scope_input_to_flow_id = True   # read only THIS workflow instance's jobs (its FLOW_ID tag)
+    default_filesize = 10_000_000   # keep every item of the workflow in a single output file
 
     def add_argparser_options(self):
         super().add_argparser_options()
         self.argparser.add_argument("--output-file")
 
-    def on_item(self, item: dict, scrapername: str):
-        print(json.dumps(item), file=self.tempfile)
+    def build_item_id(self, item: MyItem) -> ItemId:
+        return ItemId(item["url"])            # any field that identifies an item
 
-    def run(self):
-        if self.args.output_file is not None:
-            self.tempfile = open(mktemp(), "w", encoding="utf8")
-            super().run()
-
-    def on_close(self):
-        if self.args.output_file and self.total_items_count > 0:
-            self.tempfile.close()
-            mv_file(self.tempfile.name, self.args.output_file)
-        super().on_close()
+    def compute_destination_filename(self, output_slot, source) -> str:
+        return self.args.output_file          # everything goes to the single --output-file
 
 
 if __name__ == '__main__':
     from shub_workflow.utils import get_kumo_loglevel
     logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
 
-    deliver = MyDeliverScript()
-    deliver.run()
+    MyDeliverScript().run()
 
 ```
 
-The above subclass is very simple and it is easy to understand what it does. But this class is designed for easy overriding of multiple attributes and methods
-in order to provide very flexible customization for the specific needs of a project. (see [DeliverScript](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/deliver/base.py) code).
+The deliver targets the crawl's spider through the issuer's `target` argument (`spider:mysite.com`); `scope_input_to_flow_id = True` restricts the read jobs to those tagged with this run's
+`FLOW_ID`, so it delivers all and only this workflow instance's jobs (the graph manager tags every child job with its `FLOW_ID`). It writes every item to the single `--output-file` (a
+project-specific option): each item is issued (with `dedupe=False`, nothing is dropped) and, thanks to the large `default_filesize` and `close_on_no_inputs=True`, they are all flushed to one file
+when the run completes. See [Appendix G: Issuer Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes) for the full issuer reference — the delivery
+configuration, `scope_input_to_flow_id`, the `post_process_input_items` hook, and migrating an old `BaseDeliverScript` (now deprecated).
 
-Notice that in the graph manager we passed to the deliver script the spider name and the output file. The first one is a standard argument from the base deliver class, that allows the script to select
-the target spiders to deliver from. The output file option is specific to our case and it is easily implemented with the help of `shub-workflow` futils tools.
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-issuers` skill teaches Claude how to build issuer-based deliver scripts and
+> migrate deprecated `BaseDeliverScript` ones. Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and Claude
+> will be able to assist you.
 
 Lets explore more complex approaches in following chapters.
 

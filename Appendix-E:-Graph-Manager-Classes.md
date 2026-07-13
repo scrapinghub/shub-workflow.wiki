@@ -62,7 +62,7 @@ class MyGraphManager(GraphManager):
 
     def configure_workflow(self):
         crawl = Task("crawl", "py:crawlmanager.py", init_args=["example.com"])
-        deliver = Task("deliver", "py:deliver.py", init_args=["example.com", "--output-file=s3://b/out.jl"])
+        deliver = Task("deliver", "py:deliver.py", init_args=["spider:example.com", "--output-file=s3://b/out.jl"])
         crawl.add_next_task(deliver)        # deliver runs after crawl completes
         return (crawl,)                     # root task(s)
 ```
@@ -186,7 +186,7 @@ class MyGraphManager(GraphManager):
         discover = SpiderTask("discover", "example_spider", category="news")
         crawl = Task("crawl", "py:crawlmanager.py", init_args=["example.com"], retries=2)
         deliver = Task("deliver", "py:deliver.py",
-                       init_args=["example.com", f"--output-file=s3://b/{int(time.time())}.jl"])
+                       init_args=["spider:example.com", f"--output-file=s3://b/{int(time.time())}.jl"])
 
         discover.add_next_task(crawl)
         crawl.add_next_task(deliver)
@@ -208,9 +208,12 @@ python flowmanager.py mygraph --root-jobs
 
 A graph manager is a normal shub-workflow script: register the file in your project's `setup.py` so
 it deploys and runs on Scrapy Cloud as `py:flowmanager.py`. The scripts/spiders it schedules are
-separate deployables. A common companion is a `BaseDeliverScript` (see the
-[Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers) tutorial) that
-merges and delivers the items of one workflow instance (they share the manager's `FLOW_ID`).
+separate deployables. A common companion is a delivery **issuer**
+([`IssuerScriptWithSCJobInput`](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes),
+targeted at the crawl's spider as `spider:<name>`) that merges and delivers the items of one workflow
+instance — filtering the read jobs on the manager's `FLOW_ID` tag so it picks up all and only this
+workflow's jobs (see the [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
+tutorial for a worked example). It replaces the deprecated `BaseDeliverScript`.
 
 The helper `get_scheduled_jobs_specs(manager, job_ids)`
 ([`graph/utils.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/graph/utils.py))

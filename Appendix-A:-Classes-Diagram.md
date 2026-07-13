@@ -55,7 +55,7 @@ documented in detail in
 
 ### Deliver
 
-* **BaseDeliverScript** - Base code and interface for scripts that read and deliver items from jobs belonging to the same workflow (soon will be deprecated in favour of issuers).
+* **BaseDeliverScript** - Base code and interface for scripts that read and deliver items from jobs belonging to the same workflow. **Deprecated** in favour of issuers (it warns on instantiation) and will be removed in a future release — build deliveries as an `IssuerScriptWithSCJobInput` instead (see [Migrating from BaseDeliverScript](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#migrating-from-basedeliverscript)).
 
 --
 
