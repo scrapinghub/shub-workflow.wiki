@@ -210,6 +210,8 @@ deduplication.
 | `output_folder` | *(required)* | where batch output files are written. |
 | `default_filesize` | `10_000` | items per output batch file. |
 | `parallel_outputs` | `1` | number of output slots (`>1` ⇒ hash-routed slots). |
+| `separate_output_by_source` | `True` | one output file per `(slot, source)`. `False` ⇒ all sources of a slot share one queue and pack into `default_filesize`-sized files (one file per slot), the source is dropped from the default filename, and the per-source stopped-spider partial flush is disabled (a slot's batch flushes only at `default_filesize` or on close). |
+| `persist_items_queue_on_disk` | `False` | each output-queue bucket (`items_queue[slot][source]`) is an in-memory dict by default — fast, but a whole batch is held in RAM until flushed. `True` ⇒ back each bucket with an on-disk `SqliteDict`: items live on disk and are streamed to the output file at flush, so memory stays bounded (slower). Use it when items are large enough (e.g. a delivery of records carrying heavy metadata) that a batch would not fit in memory. |
 | `explode_input_items` | `None` | a jmespath expression selecting a list **inside** each raw input record; when set, `process_item()` is called once per selected object (one record → many items) instead of once per record. Lets a spider whose records bundle several issuable objects be consumed without overriding `process_input()`. |
 | `input_slot` / `output_slot` | `None` | pin this instance to one input / output slot. |
 | `dedupe` | `True` | enable bloom-filter de-duplication. |
