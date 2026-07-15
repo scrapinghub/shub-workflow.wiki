@@ -150,7 +150,7 @@ Beyond the generic issuer attributes, `IssuerScriptWithSCJobInput` adds two flag
 | Attribute | Default | Meaning |
 | --- | --- | --- |
 | `set_item_source` | `True` | Stamp each read item's `source` with the **scanned spider's** canonical name. Set to `False` when the scanned spider is a **secondary / post-processing** stage — one that processes data already produced by a primary spider. Such items already carry their originating `source`, which must be **conserved** rather than overwritten. (This is exactly why a delivery issuer, which reads a secondary spider, keeps the upstream source.) |
-| `flush_on_each_input` | `False` | When `True`, `flush_files()` runs at the end of processing **each** scanned job (instead of only when a source's spider stops or on close). Some pipelines instead deliver several jobs into one output batch and leave this `False`. |
+| `flush_on_each_input` | `False` | When `True`, `flush_files()` runs at the end of processing **each** scanned job (instead of only when a source's spider stops or on close), and the just-flushed job is **consumed (tagged `CONSUMED`) immediately** rather than at the end-of-loop sweep — so if the script is killed mid-loop, jobs already written out are not re-delivered on restart. Consuming an input also **uploads stats at that moment** (see the note below the table), so a monitor still sees the delivery stats of every delivered job even when the script is later killed. Some pipelines instead deliver several jobs into one output batch and leave this `False`. |
 | `scope_input_to_flow_id` | `False` | When `True`, read only input jobs tagged with this script's own `FLOW_ID` (from `--flow-id`, or the `FLOW_ID` tag when running inside a workflow), so a script scheduled by a graph manager reads all and only the jobs of its own workflow instance. Ports the workflow-scoping the deprecated `BaseDeliverScript` did automatically. No-op (reads everything, with a warning) if no `flow_id` is set. |
 
 > **One output file per scanned job.** `flush_on_each_input` guarantees a flush per job, but a batch
@@ -227,6 +227,13 @@ deduplication.
 > `get_project_running_spiders(crawlmanagers=("py:crawlmanager.py",))`; if that source's spider is no
 > longer running it flushes the partial batch after `min_wait_time_secs_to_flush_stopped_spiders`.
 > So the default expects the upstream discovery crawl manager to be named `py:crawlmanager.py`.
+
+> **Stats/consumption coupling:** whenever inputs are consumed (an input is retired once all its items
+> have been written), the issuer uploads stats at that same moment, in addition to the inherited periodic
+> and on-close uploads. This keeps a monitor's stats consistent with what was actually delivered: a
+> consumed input is never reprocessed, so if the script is killed before its next periodic/close upload,
+> the delivery stats of those inputs would otherwise be lost — leaving the monitor with no stats for jobs
+> that were in fact delivered.
 
 ## Delivery as an issuer
 
