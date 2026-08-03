@@ -74,8 +74,9 @@ set, once per object the jmespath selects inside each record). `process_item()`:
 
 1. stamps `input_source`, computes `id = build_item_id(item)`, counts totals;
 2. if dedup is on and the id was already `seen`, drops it (counts a dupe);
-3. otherwise `issue_item()` — enqueue into the in-memory `items_queue[slot][source]`, and when that
-   queue reaches the item's filesize, `send_file()` flushes it to a gzipped JSON-lines batch file.
+3. otherwise `issue_item()` — enqueue into `items_queue[slot][source]` (in memory by default, or on disk
+   with `persist_items_queue_on_disk`), and when that queue reaches the item's filesize, `send_file()`
+   flushes it to a gzipped JSON-lines batch file.
 
 On close it flushes remaining queues and removes/marks the fully-processed inputs. An input is only
 removed once **all** the items it contributed have been written out (tracked in
@@ -211,7 +212,9 @@ deduplication.
 | `default_filesize` | `10_000` | items per output batch file. |
 | `parallel_outputs` | `1` | number of output slots (`>1` ⇒ hash-routed slots). |
 | `separate_output_by_source` | `True` | one output file per `(slot, source)`. `False` ⇒ all sources of a slot share one queue and pack into `default_filesize`-sized files (one file per slot), the source is dropped from the default filename, and the per-source stopped-spider partial flush is disabled (a slot's batch flushes only at `default_filesize` or on close). |
-| `persist_items_queue_on_disk` | `False` | each output-queue bucket (`items_queue[slot][source]`) is an in-memory dict by default — fast, but a whole batch is held in RAM until flushed. `True` ⇒ back each bucket with an on-disk `SqliteDict`: items live on disk and are streamed to the output file at flush, so memory stays bounded (slower). Use it when items are large enough (e.g. a delivery of records carrying heavy metadata) that a batch would not fit in memory. |
+| `persist_items_queue_on_disk` | `False` | each output-queue bucket (`items_queue[slot][source]`) is an in-memory dict by default — fast, but a whole batch is held in RAM until flushed. `True` ⇒ back each bucket with an on-disk `SqliteDict`: items live on disk and are read back in bounded chunks when the output file is written, so memory stays bounded (slower). Use it when items are large enough that a whole batch would not fit in RAM — e.g. a metadata-heavy delivery. |
+| `persist_items_queue_dir` | `None` (cwd) | directory holding the `persist_items_queue_on_disk` sqlite files. Defaults to the current working directory rather than `tempfile`'s default `/tmp`, so a big batch does not depend on how much room `/tmp` happens to have; point it at another filesystem when you need more space. |
+| `items_queue_read_chunk_size` | `100` | how many items are read at a time from an on-disk bucket while writing the output file. Peak memory during a flush is roughly this many items, so lower it for very large items (`100` items of `100` KB ≈ 10 MB). No effect unless `persist_items_queue_on_disk` is set — see the memory note below the table. |
 | `explode_input_items` | `None` | a jmespath expression selecting a list **inside** each raw input record; when set, `process_item()` is called once per selected object (one record → many items) instead of once per record. Lets a spider whose records bundle several issuable objects be consumed without overriding `process_input()`. |
 | `input_slot` / `output_slot` | `None` | pin this instance to one input / output slot. |
 | `dedupe` | `True` | enable bloom-filter de-duplication. |
@@ -234,6 +237,29 @@ deduplication.
 > consumed input is never reprocessed, so if the script is killed before its next periodic/close upload,
 > the delivery stats of those inputs would otherwise be lost — leaving the monitor with no stats for jobs
 > that were in fact delivered.
+
+> **Memory / OOM:** the output queue buffers a whole `(slot, source)` batch until it reaches
+> `default_filesize` (or, with `flush_on_each_input`, the end of the input). With large items and large
+> batches — e.g. a metadata-heavy delivery using `flush_on_each_input` + a huge `default_filesize` — that
+> batch can exceed the container's memory and the job dies with `close_reason: "killed by oom"`. The
+> remedies are to make each item smaller, lower `default_filesize`, or set
+> `persist_items_queue_on_disk=True` so the batch is held on disk instead of in RAM. Note the batch then
+> needs roughly its own size in **disk** space, for the sqlite file plus the compressed output file staged
+> locally before it is moved to its destination.
+
+> **Never iterate an on-disk bucket with `sqlitedict`'s `values()` / `items()` / `keys()`.** They look
+> lazy but are not: each hands a single whole-table `SELECT` to `sqlitedict`'s writer thread, which pushes
+> every row into an **unbounded** in-memory queue as fast as sqlite yields them, with no back-pressure
+> from the consumer — its own
+> [`select()` docstring](https://github.com/piskvorky/sqlitedict/blob/master/sqlitedict.py) says "the
+> entire result will be in memory". Iterating a disk-backed batch that way holds all of it in RAM, which
+> defeats `persist_items_queue_on_disk` completely and OOM-kills the job even though the items really are
+> on disk. Read in bounded chunks instead: `_iter_bucket_values()` in
+> [`shub_workflow/issuer/__init__.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/issuer/__init__.py)
+> pages through a bucket keyset-paginated by `rowid`, holding at most `items_queue_read_chunk_size` items
+> at a time — use it for any new bucket iteration. Relatedly, count with `len(bucket)` (a `COUNT(*)`) and
+> **never** `len(bucket.keys())`: on an on-disk bucket `keys()` is a generator, so that raises a
+> `TypeError`, and it would read the whole table just to count it.
 
 ## Delivery as an issuer
 
