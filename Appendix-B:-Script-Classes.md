@@ -131,7 +131,11 @@ scheduled), `--flow-id`, `--children-tag/-t` (repeatable), `--load-sc-settings`,
 - **Job querying** — `get_jobs(project_id=None, **kwargs)` is a paginated, de-duplicated generator
   over `JobDict`s (handles SC's 1000-per-page limit and `count`); `get_jobs_with_tags(spider, tags,
   ...)` filters by a set of tags; `is_running(jobkey)`, `is_finished(jobkey)` (returns close reason),
-  `finish(jobkey=None, close_reason=)` (finishes own job if `jobkey` is None).
+  `finish(jobkey=None, close_reason=)` (finishes own job if `jobkey` is None). Note that `has_tag` is
+  **not** an AND filter: several values are ORed server side, so only one tag is really pushed down.
+  Pass the most selective one (a flow id rather than a name shared by every instance of the script)
+  and check the others in python — which is exactly what `get_jobs_with_tags()` does. A broad tag with
+  no `count` makes the generator page through the project's entire job history.
 - **Tags & flow** — `append_flow_tag()` (a tag transmitted to children), `add_job_tags()` /
   `remove_job_tags()`, `get_job_tags()`, `get_keyvalue_job_tag()`. Flow id and name are stored as
   `FLOW_ID=` / `NAME=` tags and propagated to scheduled children, so a whole workflow shares a flow
