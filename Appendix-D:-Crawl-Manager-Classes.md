@@ -80,6 +80,7 @@ Positional **`spider`** (only when the `spider` attribute is unset), **`--spider
 | `schedule_spider_with_jobargs(job_args_override=None, spider=None)` | schedule one spider job, merging `--spider-args`, the override, and job settings; records it as running. |
 | `get_job_settings(override=None)` | the `--job-settings` dict merged with an optional override. |
 | `check_running_jobs()` | poll tracked jobs; for each finished one call `finished_metadata_hook` then `bad_outcome_hook` **or** `finished_ok_hook`, and aggregate its stats. |
+| `get_running_jobs()` | a copy of the jobs the manager tracks as running, `{jobkey: (spider, job_args_override)}`: the ones it scheduled plus the ones acquired on resume. Unlike the spider-name based helpers, it tells apart jobs of the same spider by their arguments (`job_args_override["spider_args"]`). |
 | `workflow_loop()` | one cycle: check running jobs; if none running, schedule the spider. |
 | `running_job_hook(jobkey)` | *override* — react to a still-running job (only the key is passed, to stay cheap). |
 | `finished_metadata_hook(jobkey, metadata)` | *override* — react to any finished job from its metadata. |
@@ -130,6 +131,7 @@ make that optional, or to `""` to always require it explicitly.
 | **Out-of-band jobs** | `add_job(spider, job_args_override)` queues an extra job ahead of the generator (used by the retry logic). |
 | **Delayed jobs** | override `can_schedule_job_with_params(params) -> bool`; returning `False` defers a job to a delayed queue, retried in later cycles (e.g. per-domain concurrency limits). |
 | **Sequencing** | each scheduled job gets a `JOBSEQ=` tag; retries get `.rN` suffixes. |
+| **Limiting jobs by their arguments** | to cap how many jobs of one *kind* run at once (same spider, told apart by an argument), check `get_running_jobs()` in the generator, **before** taking the input that yields the next job. Two traps. First, each cycle generates all its parameters **before** scheduling any of them, so a job yielded earlier in the same cycle is not running yet: also keep a flag set at yield time and reset it in `workflow_loop()`. Second, `can_schedule_job_with_params()` only runs **after** the generator has yielded, so if yielding claims an input (for example, moves a file to a processing folder), deferring that job leaves the input claimed but not processed. |
 
 ### Retries
 
