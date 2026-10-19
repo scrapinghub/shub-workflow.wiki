@@ -1,10 +1,18 @@
-
-Previous Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
+Previous Chapter: [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals)
 
 ---
 
+* [Simplest workflow with one spider task](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#simplest-workflow-with-one-spider-task)
+* [Periodic Crawl Manager](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#periodic-crawl-manager)
+* [Generator Crawl Manager](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#generator-crawl-manager)
+* [Handling bad outcomes](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#handling-bad-outcomes)
+* [Finished ok hook](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#finished-ok-hook)
+* [Deferring jobs](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#deferring-jobs)
+* [Scheduling jobs concurrently](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#scheduling-jobs-concurrently)
+* [Crawl managers scheduled automatically](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#crawl-managers-scheduled-automatically)
 
-## Simplest workflow with one spider task.
+
+## Simplest workflow with one spider task
 
 The simplest workflow can be defined with the [CrawlManager](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/crawl.py) class. This class schedules a
 single spider job. Not much useful by itself, but it helps to illustrate basic concepts.
@@ -14,9 +22,11 @@ single spider job. Not much useful by itself, but it helps to illustrate basic c
 > [Appendix D: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes).
 
 The first step is to create a crawl manager script in your project repository for deploying in ScrapyCloud. Save the following lines in a file called, for example,
-`script/crawlmanager.py`:
+`scripts/crawlmanager.py`:
 
 ```python
+import logging
+
 from shub_workflow.crawl import CrawlManager
 
 if __name__ == '__main__':
@@ -81,6 +91,8 @@ description message: `You didn't set description for this script. Please set des
 class) was not created. For creating it you have to add the property `description`. In our example, it could be something like this:
 
 ```python
+import logging
+
 from shub_workflow.crawl import CrawlManager as SHCrawlManager
 
 
@@ -118,6 +130,7 @@ use either the `PROJECT_ID` environment variable, or the `--project-id` command 
 
 A name is **required** by any object derived from `WorkFlowManager` (and therefore by any crawl manager). Set it via the `name` class attribute, or pass it as the first positional argument on the command line. This name assigns a workflow name to the script. The same script can run in the context of many different workflows
 (not only instances of the same workflow), and a name identification is useful in many situations, like recognizing owned jobs on workflow resuming. In addition, different scripts that may run on the same workflow, must have different names.
+See [Workflow identity: name and flow id](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals#workflow-identity-name-and-flow-id).
 
 * `--flow-id`
 
@@ -149,12 +162,14 @@ this limit is 1000. You can change it either by the class attribute `default_max
 
 The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 
-So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `amazon.com` that accepts some parameters like `department` and `search_string`.
+So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `mysite.com` that accepts some parameters like `section` and `search_string`.
 From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:
 
 ```
-> python crawlmanager.py amazon.com --spider-args='{"department": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
+> python crawlmanager.py crawl mysite.com --spider-args='{"section": "books", "search_string": "winnie the witch"}' --job-settings='{"CONCURRENT_REQUESTS": 2}'
 ```
+
+(the first positional argument, `crawl`, is the name. It is not required if the class has the `name` attribute)
 
 All crawl managers support implicit target spider via the class attribute `spider`. If provided, the `spider` command line argument is unavailable:
 
@@ -162,9 +177,9 @@ All crawl managers support implicit target spider via the class attribute `spide
 
 class MyCrawlManager(...):
 
-    name = ´crawl'
+    name = 'crawl'
     loop_mode = 120
-    spider = "amazon.com"
+    spider = "mysite.com"
 
 ```
 
@@ -183,15 +198,17 @@ you need to set loop mode as explained above. Example:
 
 
 ```python
+import logging
+
 from shub_workflow.crawl import PeriodicCrawlManager
 
 
 class CrawlManager(PeriodicCrawlManager):
 
-    name = ´crawl'
+    name = 'crawl'
     # check every 180 seconds the status of the scheduled job
     loop_mode = 180
-    spider = "amazon.com"
+    spider = "mysite.com"
 
     @property
     def description(self):
@@ -220,7 +237,7 @@ On each loop, it will check whether the number of running spiders is below the m
 or by command line). If so, it will take multiple dictionaries of arguments from the generator (as much as to fill the free slots), and schedule a new job for each one.
 For other details see the code.
 
-This is useful, for example, when each spider job need to process files from an s3 folder. A very simple exaple:
+This is useful, for example, when each spider job need to process files from an s3 folder. A very simple example:
 
 
 ```python
@@ -233,7 +250,7 @@ INPUT_FOLDER = "s3://mybucket/myinputfolder"
 
 class CrawlManager(GeneratorCrawlManager):
 
-    name = ´crawl'
+    name = 'crawl'
     loop_mode = 120
     default_max_jobs = 4
     spider = "myspider"
@@ -320,7 +337,7 @@ class CrawlManager(GeneratorCrawlManager):
     (...)
 
     def bad_outcome_hook(self, spider, outcome, job_args_override, jobkey):
-        if outcome == "memusage_exceeded" and job_args_override.get("units") == 1:
+        if outcome == "memusage_exceeded" and job_args_override.get("units", 1) == 1:
             LOGGER.info(f"Job {jobkey} failed with {outcome}. Will retry with 6 units.")
             job_args_override["units"] = 6
             self.add_job(spider, job_args_override)
@@ -339,6 +356,112 @@ spider job finished succesfully, including to schedule some script or another sp
 presumably all the data you need in order to feed and implement the desired hook action.
 
 
+## Deferring jobs
+
+Sometimes a job yielded by the generator must not be scheduled yet: for example, because there is already a job
+running against the same site, and you want at most one at a time. Override `can_schedule_job_with_params()`: when
+it returns `False`, the job is put aside in a delayed queue and retried on the next loops.
+
+```python
+from urllib.parse import urlparse
+
+
+class CrawlManager(GeneratorCrawlManager):
+
+    (...)
+
+    def can_schedule_job_with_params(self, params) -> bool:
+        if not super().can_schedule_job_with_params(params):
+            return False
+        netloc = urlparse(params["spider_args"]["url"]).netloc
+        running_netlocs = {
+            urlparse(job_args["spider_args"]["url"]).netloc
+            for _, job_args in self.get_running_jobs().values()
+            if "url" in job_args.get("spider_args", {})
+        }
+        return netloc not in running_netlocs
+```
+
+`get_running_jobs()` returns the jobs the manager is tracking as running, `{jobkey: (spider, job_args_override)}`,
+including the ones acquired from a previous instance. So, unlike checks based only on spider names, it allows to
+tell apart jobs of the same spider by their arguments. Notice, however, that the jobs accepted earlier in the same
+loop are not running yet, so a strict limit also needs to remember them until the next loop.
+
+The delayed queue lives in memory. Take this into account when yielding a job also claims an input (for example,
+moves a file into a processing folder, or deletes a frontier batch): if the manager stops while the job is delayed,
+the claimed input is never processed. In that case prefer to check in the generator itself, before claiming the
+input. See [Appendix D: Crawl Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#behavior--helpers)
+for the details.
+
+
+## Scheduling jobs concurrently
+
+On each loop, a generator crawl manager schedules the new jobs one by one. When it must schedule many jobs per
+loop, the scheduling latency can become the bottleneck. Mixing in `AsyncSchedulerCrawlManagerMixin` makes the
+manager schedule all the jobs of a loop concurrently. The generator itself remains an ordinary one:
+
+```python
+import asyncio
+import logging
+
+from shub_workflow.crawl import AsyncSchedulerCrawlManagerMixin, GeneratorCrawlManager
+
+
+class CrawlManager(AsyncSchedulerCrawlManagerMixin, GeneratorCrawlManager):
+
+    name = 'crawl'
+    loop_mode = 60
+    default_max_jobs = 50
+    spider = "mysite.com"
+
+    def set_parameters_gen(self):
+        (...)
+
+
+if __name__ == '__main__':
+    from shub_workflow.utils import get_kumo_loglevel
+    logging.basicConfig(format="%(asctime)s %(name)s [%(levelname)s]: %(message)s", level=get_kumo_loglevel())
+
+    crawlmanager = CrawlManager()
+    asyncio.run(crawlmanager.run())
+```
+
+Notice the different last line: the `run()` method is now a coroutine.
+
+
+## Crawl managers scheduled automatically
+
+So far we have run the crawl manager by hand. In many projects, however, crawl managers are scheduled
+automatically: by a ScrapyCloud periodic job, or by another script that keeps them alive. A manager scheduled in
+this way starts a new workflow instance (a new flow id) each time, so it never resumes the previous instance, and
+it would not see the spider jobs that the previous one left running. Set `acquire_all_jobs = True`, so it adopts
+them and counts them against its maximal number of running jobs, and `dont_acquire_finished_jobs = True` if it
+doesn't need the finished ones:
+
+```python
+class CrawlManager(GeneratorCrawlManager):
+
+    name = 'crawl'
+    loop_mode = 120
+    default_max_jobs = 10
+    spider = "mysite.com"
+
+    acquire_all_jobs = True
+    dont_acquire_finished_jobs = True
+```
+
+Notice that the acquired jobs also fill the dedup filter of the generator crawl manager, so the parameters of a job
+that is still running are not scheduled a second time. See
+[Resuming and acquiring](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals#resuming-and-acquiring)
+for the difference between both mechanisms.
+
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-crawl-managers` skill teaches Claude how to build, update and debug crawl managers. Install
+> it as described in the [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and
+> Claude will be able to assist you.
+
+
 ---
 
-Next Chapter: [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
+Next Chapter: [Issuers](https://github.com/scrapinghub/shub-workflow/wiki/Issuers)

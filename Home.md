@@ -1,8 +1,14 @@
 # Introduction
 
+* [What is shub-workflow](https://github.com/scrapinghub/shub-workflow/wiki/Home#what-is-shub-workflow)
+* [Installation](https://github.com/scrapinghub/shub-workflow/wiki/Home#installation)
+* [How this tutorial is organized](https://github.com/scrapinghub/shub-workflow/wiki/Home#how-this-tutorial-is-organized)
+* [Shub-workflow vs Airflow](https://github.com/scrapinghub/shub-workflow/wiki/Home#shub-workflow-vs-airflow)
+* [Claude Code assistance](https://github.com/scrapinghub/shub-workflow/wiki/Home#claude-code-assistance)
+
 ## What is shub-workflow
 
-The initial purpose of this library is to provide classes to run worflows on ScrapyCloud and fully take advantage on it, without relying on external components required by
+The initial purpose of this library is to provide classes to run workflows on ScrapyCloud and fully take advantage on it, without relying on external components required by
 Airflow or similar tools, from where it took inspiration.
 
 With time it evolved to much more than that. Currently `shub-workflow` is a suite of classes for defining and controlling simple and complex workflow of spiders and scripts running over zyte ScrapyCloud
@@ -13,7 +19,7 @@ Many of these additional components come from the harvesting, fitting and genera
 good practices and ideas from many people, with the aim to promote their standardization.
 
 
-**Note: This tutorial assumes appropiate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
+**Note: This tutorial assumes appropriate knowledge of ScrapyCloud platform, how to use it, deploy code and scripts on it, etc.**
 
 ## Installation
 
@@ -21,47 +27,59 @@ good practices and ideas from many people, with the aim to promote their standar
 pip install shub-workflow
 ```
 
+Some tools require optional dependencies, installed via extras:
+
+| Extra | Enables |
+| --- | --- |
+| `with-s3-tools` | S3 support in the filesystem helper (`shub_workflow.utils.futils`). |
+| `with-gcs-tools` | Google Cloud Storage support in the filesystem helper. |
+| `with-hcf-backend` | the Hubstorage Crawl Frontier tools (`shub_workflow.utils.hcf`). |
+
+e.g. `pip install shub-workflow[with-gcs-tools,with-hcf-backend]`.
+
+## How this tutorial is organized
+
+The chapters are meant to be read in order, each one building on the previous ones:
+
+- **Foundations.** This introduction, [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
+  and [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals): scripts,
+  jobs, and how jobs are related to each other and resumed through tags.
+- **Building blocks.** The three main kinds of workflow components:
+  [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers), which schedule spiders;
+  [Issuers](https://github.com/scrapinghub/shub-workflow/wiki/Issuers), which process the data the spiders
+  extract, up to its delivery; and [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers),
+  which run a sequence of tasks in order.
+- **Designing workflows at scale.** How to feed big crawls from a crawl frontier, and how to build complex
+  workflows out of independent components with clearly separated roles, starting from
+  [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers).
+- **Operating workflows.** [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors), for aggregated
+  stats and alerts over a whole workflow, and [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs),
+  for extracting and plotting data from many jobs.
+
+The appendices are the complete reference of the library classes, starting from
+[Appendix A: Classes Diagram](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-A:-Classes-Diagram). The
+tutorial chapters link to them wherever more detail is available.
+
 ## Shub-workflow vs Airflow
 
 Airflow is a platform with a server and multiple workers, and a set of tools for defining workflows running on them. Shub-workflow, on the other hand, is a set of tools for defining workflows
-for running on ScrapyCloud, plus a suite of base clases ready to use for defining crawl workflows. So, shub-workflow is a complement of ScrapyCloud, which is already a platform for
-running jobs in parallel, specialized on crawling tasks. Shub-workflow is not a replacement of Airflow, neither Airflow is a replacement of shub-workflow. Shub-workflow only adds what ScrapyCloud
-needs in order to handle workflows.
+for running on ScrapyCloud, plus a suite of base classes ready to use for defining crawl workflows. ScrapyCloud is already a platform for running jobs in parallel, specialized on crawling
+tasks: shub-workflow only adds what ScrapyCloud needs in order to handle workflows. So shub-workflow is a complement of ScrapyCloud, not a replacement of Airflow, and the question
+"shub-workflow vs Airflow" is misplaced.
 
-So, the question shub-workflow vs Airflow is misspointed. The decision to use Airflow implies not only to skip usage of shub-workflow. But also to replace, partially or totally, the usage
-of ScrapyCloud, and to reimplement base components specific to crawling tasks, which ScrapyCloud already does very well. In addition, even the partially replacement of ScrapyCloud will imply
-to have a specialized technical team for maintenance and support of Airflow servers and workers.
+Choosing Airflow does not only mean not using shub-workflow. It means replacing, partially or totally, ScrapyCloud itself, reimplementing base components specific to crawling tasks that
+ScrapyCloud already does very well, and having a specialized technical team for the maintenance and support of the Airflow servers and workers. Using Airflow along with ScrapyCloud just to
+run workflows would duplicate to a great extent what ScrapyCloud already provides. The only scenario where you would prefer Airflow is when, for any reason, you decided not to use the
+specialized capabilities of ScrapyCloud.
 
-Shub-workflow, on the other hand, allow easy and fast deployment of crawl and post proceessing scripts workflows on ScrapyCloud. No need of external workflow platforms like Airflow. Using Airflow
-along with ScrapyCloud in a project in order to run workflows, will imply to duplicate in great extent what ScrapyCloud already does greatly. Airflow is rather a duplication or replacement of
-ScrapyCloud, not of shub-workflow.
+## Claude Code assistance
 
-In conclusion, shub-workflow implements some features that Airflow already performs. But the decision to use Airflow instead of shub-workflow is misguided as you would add lots of costs for
-replacing, reimplementing and duplicating ScrapyCloud features too. The only scenarios where you would prefer to use Airflow is when, for any reason, you decided not to use the specialized
-capabilities of ScrapyCloud.
-
-## Crawl Managers and Graph Managers
-
-shub-workflow provides two base classes of workflow managers: crawl managers and graph managers.
-
-Crawl managers manage multiple consecutive or parallel jobs of spiders, While graph manager manages a tree of conditional tasks, where each task can be any kind of script (delivery scripts,
-post processing scripts, crawl managers, etc.) or a spider job (not common usage, as in most use cases a crawl manager fits better for scheduling spiders). Every workflow, either managed
-by a crawl manager or a graph one, is identified by a flow id and a name, that you can see in the manager job tags (`FLOW_ID=...` and `NAME=...` respectivelly). These tags are required for
-tracking the progress of a worflow instance, and resuming when required.
-
-Both crawl managers and graph managers can be resumed. The first concept that need to be grasped is that there is not a generic way to resume every workflow. Resuming actions depend on the
-specific application. However, there are some generic basic resuming actions that are common to all cases and that are enough for most ones. So there are common approaches that can be taken
-on each one in order to minimize the custom resuming engineering and maximize the usefulness of the support provided by shub-workflow library, and in most cases the default resume hooks
-are enough. But more complicated cases may need to override them.
-
-When you schedule a new manager, the flow id is autogenerated. The name, on the contrary, must always be provided from the start, either as hardcoded attribute or as a command line option.
-But if you want to resume a crawl manager or a graph manager that stopped for any reason, you can just clone the stopped job. This operation will conserve the `FLOW_ID`. Setting flow id from
-the start sets the manager in resume mode, and the default resume hooks search for running and finished jobs belonging to the same workflow, in order to acquire them. If you are not running
-a manager in ScrapyCloud, you can also use the command line option `--flow-id` (and `--name` if required) in order to set the flow id from start and force resume mode.
-
-Once all the running/finished jobs are searched for, found and acquired by the manager, it will know everything it needs in order to avoid to schedule again jobs with
-parameters or tasks that were already sent, and in order to avoid to schedule more jobs that the max running jobs set for the manager. So, the result will be a clean
-resume.
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose skills teach Claude how to build, update and debug shub-workflow components — scripts, crawl and graph
+> managers, issuers, monitors, the filesystem and crawl frontier tools, scanjobs programs and architecture
+> diagrams. Install it as described in the [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin)
+> and Claude will be able to assist you.
 
 ---
 

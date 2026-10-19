@@ -224,12 +224,15 @@ deduplication.
 | `close_on_no_inputs` | `False` | stop when there are no more inputs (vs. keep looping). |
 | `max_inputs_per_loop` | `-1` | cap inputs processed per loop cycle (`-1` = unlimited). |
 | `min_wait_time_secs_to_flush_stopped_spiders` | `0` | grace before flushing pending items of a source whose spider has stopped. |
+| `source_crawlmanagers` | `("py:crawlmanager.py",)` | scripts that schedule the consumed spiders: while one of them runs with a source's spider among its arguments, the source counts as still running (see the coupling note below). |
 | `loop_mode` | `0` | (inherited) seconds between cycles; set it for a continuous issuer. |
 
 > **Coupling note:** each loop, if a source still has queued items, the issuer checks
-> `get_project_running_spiders(crawlmanagers=("py:crawlmanager.py",))`; if that source's spider is no
+> `get_project_running_spiders(crawlmanagers=self.source_crawlmanagers)`; if that source's spider is no
 > longer running it flushes the partial batch after `min_wait_time_secs_to_flush_stopped_spiders`.
-> So the default expects the upstream discovery crawl manager to be named `py:crawlmanager.py`.
+> `source_crawlmanagers` defaults to `("py:crawlmanager.py",)`: set it to the scripts that actually
+> schedule the consumed spiders, or a source whose crawl manager is between two jobs is considered
+> stopped and its partial batch is flushed early.
 
 > **Stats/consumption coupling:** whenever inputs are consumed (an input is retired once all its items
 > have been written), the issuer uploads stats at that same moment, in addition to the inherited periodic

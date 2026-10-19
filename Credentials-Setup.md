@@ -51,4 +51,4 @@ available the '-b' option to 'shub deploy' command. At the moment of writing the
 
 ---
 
-Next Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers) 
+Next Chapter: [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals)

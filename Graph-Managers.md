@@ -1,7 +1,13 @@
-
-Previous Chapter: [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers)
+Previous Chapter: [Issuers](https://github.com/scrapinghub/shub-workflow/wiki/Issuers)
 
 ---
+
+* [A crawl followed by a delivery](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers#a-crawl-followed-by-a-delivery)
+* [Making deliveries](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers#making-deliveries)
+* [When to use a graph manager](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers#when-to-use-a-graph-manager)
+
+
+## A crawl followed by a delivery
 
 Lets suppose we have the following spider:
 
@@ -14,9 +20,9 @@ class MySiteArticlesSpider(Spider):
 
     def start_requests(self):
         assert self.url is not None, "Missing required argument 'url'."
-        yield Request(url, dont_filter=True)
+        yield Request(self.url, dont_filter=True)
 
-    def parse(Self, response):
+    def parse(self, response):
         (... link discovery logic ...)
         yield Request(..., callback=self.parse_article)
 
@@ -39,6 +45,7 @@ For our case, we need to define a workflow where the crawl manager runs first, a
 
 
 ```python
+import time
 from typing import Tuple
 
 from shub_workflow.graph import GraphManager
@@ -46,6 +53,7 @@ from shub_workflow.graph.task import Task
 
 class MyArticlesGraphManager(GraphManager):
 
+    name = "articles_flow"
     loop_mode = 120
 
     def configure_workflow(self) -> Tuple[Task]:
@@ -56,7 +64,7 @@ class MyArticlesGraphManager(GraphManager):
         deliverTask = Task("deliver", "py:deliver.py", init_args=["spider:mysite.com", f"--output-file=s3://mybucket/myfolder/{myfilename}.jl"])
         crawlTask.add_next_task(deliverTask)
 
-        return (crawl,)
+        return (crawlTask,)
 ```
 
 Lets save this code into `scripts/flowmanager.py`. The workflow is defined via the `configure_workflow()` method. This method defines two tasks: `crawl`
@@ -76,8 +84,8 @@ The flag `--root-jobs` instruct the graph manager to start execution with the ro
 
 ## Making deliveries
 
-We did't define the `deliver.py` script. It may be any script that reads all jobs from this specific workflow instance, merges them, and delivers. shub-workflow's **issuer** classes
-(see [Appendix G: Issuer Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes)) are the building block for such scripts: an `IssuerScriptWithSCJobInput`
+We didn't define the `deliver.py` script. It may be any script that reads all jobs from this specific workflow instance, merges them, and delivers. As we saw in the
+[Issuers](https://github.com/scrapinghub/shub-workflow/wiki/Issuers#delivery-is-a-configuration) chapter, a delivery is an issuer: an `IssuerScriptWithSCJobInput`
 reads the finished jobs of a target spider, processes their items, and writes batch output. We take advantage of the fact that all jobs within the same workflow instance share the same
 `FLOW_ID` tag — a value different from other workflow instances, even ones initiated by the same graph manager script — so, by filtering the read jobs on that tag, the deliver reads all
 and only the spider jobs belonging to this crawl. This lets us run multiple crawls and deliver scripts at the same time.
@@ -134,7 +142,47 @@ configuration, `scope_input_to_flow_id`, the `post_process_input_items` hook, an
 > [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and Claude
 > will be able to assist you.
 
-Lets explore more complex approaches in following chapters.
+## When to use a graph manager
+
+A graph manager is the right tool when a workflow is a **short sequence of steps in a strict order**, each step
+starting only once the previous one has completed, and when the whole sequence runs as one unit: started, monitored,
+resumed and reported as a whole. Typical cases:
+
+- a crawl followed by the delivery of its results, as in the example above;
+- a periodic process consisting of a few scripts that must run one after the other. For example, a weekly report
+  where a first script classifies the events of the week and a second one sends the results:
+
+  ```python
+  class ReportGraphManager(GraphManager):
+
+      name = "weekly_report"
+      loop_mode = 120
+
+      def configure_workflow(self) -> Tuple[Task]:
+          classify = Task("classify", "py:classify_events.py")
+          send = Task("send", "py:send_report.py")
+          classify.add_next_task(send)
+          return (classify,)
+  ```
+
+  scheduled weekly with `--root-jobs` by a ScrapyCloud periodic job;
+- a per request process: each time a new request arrives, a new workflow instance prepares the inputs and runs the
+  crawl for that request alone.
+
+In all of them the graph manager is short lived, and coordinates few tasks.
+
+When a project grows, however — many spiders running continuously, frontiers to feed, several processing stages,
+each one with its own pace —, coordinating everything from a single central graph becomes harder and harder: the
+manager must know the status of every component, every change in one of them affects the graph, and resuming a
+large stopped graph is complex. Later chapters describe a different architecture for these cases, where every
+component is scheduled independently and coordinates with the others only through the storage. Both approaches
+are not exclusive: a project built in that way can still use small graph managers for the sequences above.
+
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-graph-managers` skill teaches Claude how to build, update and debug graph managers. Install
+> it as described in the [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and
+> Claude will be able to assist you.
 
 ---
 
