@@ -150,8 +150,15 @@ for jobdict in self.get_jobs(spider="mysite.com", state=["finished"], has_tag=["
     section = self.get_keyvalue_job_tag("SECTION", jobdict["tags"])
 ```
 
-When several values are passed to `has_tag`, ScrapyCloud matches jobs that have **any** of them, not all. So
-filter server side by the most selective tag, and check the others in Python.
+When `has_tag` receives several values, ScrapyCloud returns the jobs that have **any** of them, not only the jobs
+that have all of them. So if you need the jobs that have all the tags, filter server side by the most selective
+one, and check the others in Python:
+
+```python
+for jobdict in self.get_jobs(spider="mysite.com", state=["finished"], has_tag=["SECTION=news"], meta=["tags"]):
+    if "LANG=en" in jobdict["tags"]:
+        ...
+```
 
 You can add your own tags to the jobs a script schedules, either with the `tags` parameter of the scheduling
 methods, the `children_tags` class attribute, or the `--children-tag` command line option.
