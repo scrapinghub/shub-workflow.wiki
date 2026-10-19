@@ -50,8 +50,10 @@ The chapters are meant to be read in order, each one building on the previous on
   extract, up to its delivery; and [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers),
   which run a sequence of tasks in order.
 - **Designing workflows at scale.** How to feed big crawls from a crawl frontier, and how to build complex
-  workflows out of independent components with clearly separated roles, starting from
-  [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers).
+  workflows out of independent components with clearly separated roles:
+  [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
+  and [Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation),
+  followed by the chapters that develop each part of this architecture.
 - **Operating workflows.** [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors), for aggregated
   stats and alerts over a whole workflow, and [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs),
   for extracting and plotting data from many jobs.
