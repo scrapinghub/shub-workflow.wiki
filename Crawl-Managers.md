@@ -358,9 +358,19 @@ presumably all the data you need in order to feed and implement the desired hook
 
 ## Deferring jobs
 
-Sometimes a job yielded by the generator must not be scheduled yet: for example, because there is already a job
-running against the same site, and you want at most one at a time. Override `can_schedule_job_with_params()`: when
-it returns `False`, the job is put aside in a delayed queue and retried on the next loops.
+Sometimes a job yielded by the generator must not be scheduled yet, even if the manager is below its maximal number
+of running jobs. The max running jobs limit counts all the manager children together, so it cannot express a
+limit on a subset of them. The typical case is a limit per site: you want many jobs running in parallel, but at
+most one at a time against the same site, in order not to overload it. For example:
+
+- the crawl manager schedules a broad crawl spider, which receives the target site url as an argument. All its
+  jobs run the same spider, against different sites. Setting max running jobs to 1 would serialize the whole
+  crawl, while what we need is to serialize only the jobs that target the same site;
+- several different spiders scrape the same site (different sections, different kinds of items, etc.), even
+  scheduled by different crawl managers, and you want only one of them running at a time against that site.
+
+For these cases, override `can_schedule_job_with_params()`: when it returns `False`, the job is put aside in a
+delayed queue and retried on the next loops. This is the first case:
 
 ```python
 from urllib.parse import urlparse
@@ -386,6 +396,11 @@ class CrawlManager(GeneratorCrawlManager):
 including the ones acquired from a previous instance. So, unlike checks based only on spider names, it allows to
 tell apart jobs of the same spider by their arguments. Notice, however, that the jobs accepted earlier in the same
 loop are not running yet, so a strict limit also needs to remember them until the next loop.
+
+In the second case the check cannot rely on `get_running_jobs()`, which only knows the manager's own children: it
+must look at all the running jobs of the project, for example with `self.get_jobs(state=["running"],
+meta=["spider", "spider_args"])`. As this is a query to ScrapyCloud, compute the set of busy sites once per loop
+(i.e. in `workflow_loop()` before calling `super()`), not on every call of `can_schedule_job_with_params()`.
 
 The delayed queue lives in memory. Take this into account when yielding a job also claims an input (for example,
 moves a file into a processing folder, or deletes a frontier batch): if the manager stops while the job is delayed,
