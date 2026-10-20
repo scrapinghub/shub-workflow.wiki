@@ -74,6 +74,12 @@ ScrapyCloud already does very well, and having a specialized technical team for 
 run workflows would duplicate to a great extent what ScrapyCloud already provides. The only scenario where you would prefer Airflow is when, for any reason, you decided not to use the
 specialized capabilities of ScrapyCloud.
 
+There is also a difference of model. Airflow is built around the DAG: a central scheduler runs tasks according to the dependencies of a graph. That is the same model as the shub-workflow
+graph managers, which fit well short, strictly ordered sequences of steps. But, as described in
+[Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation), complex crawl workflows scale much better without any
+central graph: as independent components, each one scheduled on its own and coordinated with the others only through storage. Airflow brings nothing for that architecture. You could define
+one single-task DAG per component, but then Airflow would only act as a periodic scheduler, something ScrapyCloud periodic jobs already do.
+
 ## Claude Code assistance
 
 > **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
