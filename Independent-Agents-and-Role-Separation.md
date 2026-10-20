@@ -218,4 +218,4 @@ finally, complete reference architectures.
 
 ---
 
-Next Chapter: [Managing Hubstorage Crawl Frontiers ‐ The Modern way](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-%E2%80%90-The-Modern-way)
+Next Chapter: [Feeding Spiders](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders)

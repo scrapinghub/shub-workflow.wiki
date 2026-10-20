@@ -1,5 +1,5 @@
 
-Previous Chapter: [Graph Managers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera)
+Previous Chapter: [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running)
 
 ---
 

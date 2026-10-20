@@ -9,7 +9,10 @@ Tutorial TOC
 * [Graph Managers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers)
 * [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
 * [Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation)
-* [Managing Hubstorage Crawl Frontiers ‐ The Modern way](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-%E2%80%90-The-Modern-way)
+* [Feeding Spiders](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders)
+* [Closing the Loop](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop)
+* [The Post-Crawl Data Chain](https://github.com/scrapinghub/shub-workflow/wiki/Post-Crawl-Data-Chain)
+* [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running)
 * [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
 * [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
 

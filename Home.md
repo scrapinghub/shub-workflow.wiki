@@ -53,7 +53,11 @@ The chapters are meant to be read in order, each one building on the previous on
   workflows out of independent components with clearly separated roles:
   [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
   and [Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation),
-  followed by the chapters that develop each part of this architecture.
+  followed by the chapters that develop each part of this architecture:
+  [Feeding Spiders](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders),
+  [Closing the Loop](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop),
+  [The Post-Crawl Data Chain](https://github.com/scrapinghub/shub-workflow/wiki/Post-Crawl-Data-Chain) and
+  [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running).
 - **Operating workflows.** [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors), for aggregated
   stats and alerts over a whole workflow, and [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs),
   for extracting and plotting data from many jobs.
