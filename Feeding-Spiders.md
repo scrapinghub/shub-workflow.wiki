@@ -150,7 +150,7 @@ class CrawlManager(GeneratorCrawlManager):
         self.hcf = HCFManager(self.project_settings["FRONTIER_NAME"], project_id=self.project_id)
 
     def get_owned_jobs(self, project_id=None, **kwargs):
-        # one manager instance per spider: own only the jobs of the target spider
+        # own every job of the target spider, whoever scheduled it (see below)
         yield from self.get_jobs(project_id, spider=self.spider, **kwargs)
 
     def set_parameters_gen(self):
@@ -178,8 +178,12 @@ A few details are worth noticing:
   closes. This is not a problem, but a feature: it will be started again later (see
   [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running)), and by then the
   consumer will have written new seeds.
-- `get_owned_jobs()` is overridden because there is one manager instance per spider: with
-  `acquire_all_jobs = True` and the default ownership by name, all the instances would adopt the jobs of each other.
+- `get_owned_jobs()` is overridden to change which jobs the manager considers its own. By default, a manager owns
+  the jobs it scheduled itself, matched by its flow id and its name (`PARENT_NAME`). The override widens that to
+  **all the jobs of the target spider**, whoever scheduled them: a previous instance of the manager, but also a seed
+  job started by hand, so they all count against the running jobs limit. At the same time it keeps the instances
+  apart: all of them share the name `crawlmanager`, so with `acquire_all_jobs = True` alone (ownership by name), each
+  instance would adopt the spider jobs of all the others.
 - The seeds are deleted from the frontier as soon as they are read. We come back to this decision below.
 - For many jobs per loop, the `AsyncSchedulerCrawlManagerMixin` (see
   [Scheduling jobs concurrently](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#scheduling-jobs-concurrently))
