@@ -192,16 +192,27 @@ with the result of the download: the uploaded path, or the error.
 The delivery is then an issuer that reads the finished downloader jobs. With `flush_on_each_input = True` it writes
 one delivery file per downloader job, next to the files that job uploaded (see
 [Delivery is a configuration](https://github.com/scrapinghub/shub-workflow/wiki/Issuers#delivery-is-a-configuration)).
-The delivery is also the natural place to handle the failed downloads, because it is the stage that sees the results:
+### Retrying the records of a spider stage
 
-- it classifies each download error as **recoverable** (a timeout, a temporary ban) or **unrecoverable** (the file
-  doesn't exist anymore);
-- the records with recoverable errors are written back into the download queue as a new batch (for example, with a
-  `_r<n>` suffix that counts the retries), where the downloader manager will claim them again;
-- the records with unrecoverable errors are delivered as failed, or dropped.
+When a stage fed with batch files fails on many of its records — downloads are the typical case, with timeouts,
+temporary bans and files that disappeared —, the issuer that consumes the jobs of that stage can retry them. It
+doesn't retry them because of its position in the chain, but because it is the consumer of the spider stage: it
+reads every output record, with its result, and it knows the queue the spider stage reads its batches from. So it
+can write the failed records back into that queue:
 
-The classification of errors is the part that needs attention over time: an unrecoverable error classified as
-recoverable makes the same records cycle forever through the queue, wasting downloads.
+- it classifies each error as **recoverable** (a timeout, a temporary ban) or **unrecoverable** (the file doesn't
+  exist anymore);
+- the records with recoverable errors are written back into the input queue of the spider stage as a new batch (for
+  example, with a `_r<n>` suffix that counts the retries), where its crawl manager will claim them again;
+- the records with unrecoverable errors continue their way as failed, or are dropped.
+
+In the example above that consumer is the delivery, because it is the issuer that reads the downloader jobs. But
+the pattern applies to any issuer that consumes a spider stage fed with batch files. It is also optional: it is worth
+its complexity only when that stage fails often. Many download stages fail rarely enough to just accept, or
+investigate, their failures.
+
+When it is used, the classification of errors is the part that needs attention over time: an unrecoverable error
+classified as recoverable makes the same records cycle forever through the queue, wasting resources.
 
 
 ## Where duplicates come from, and who absorbs them
