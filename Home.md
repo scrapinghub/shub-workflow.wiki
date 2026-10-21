@@ -57,7 +57,8 @@ The chapters are meant to be read in order, each one building on the previous on
   [Feeding Spiders](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders),
   [Closing the Loop](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop),
   [The Post-Crawl Data Chain](https://github.com/scrapinghub/shub-workflow/wiki/Post-Crawl-Data-Chain) and
-  [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running).
+  [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running), and complete
+  [Reference Architectures](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures) built with them.
 - **Operating workflows.** [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors), for aggregated
   stats and alerts over a whole workflow, and [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs),
   for extracting and plotting data from many jobs.

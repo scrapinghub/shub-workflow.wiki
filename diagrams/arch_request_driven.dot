@@ -1,0 +1,39 @@
+digraph G {
+  bgcolor="#F4F1DE"; splines=ortho; esep=6; forcelabels=true;
+  graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
+  node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
+  edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
+  _background="c 7 -#E07A5F p 4 24 349 279 349 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 333 -1 39 6 -INTAKE c 7 -#E07A5F p 4 359 349 614 349 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 333 -1 165 25 -PER-REQUEST GRAPH MANAGER c 7 -#E07A5F p 4 694 349 949 349 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 333 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 1029 349 1284 349 1284 24 1029 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1039 333 -1 33 5 -STATS c 7 -#E07A5F p 4 1364 349 1619 349 1619 24 1364 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1374 333 -1 85 13 -WEEKLY ALERTS F 13 14 -Helvetica-Bold c 7 -#393C56 T 821 459 0 249 32 -A. Request-driven batch crawling";
+
+  // canvas corners, so the background layer is never clipped
+  "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
+  "__br" [shape=point, style=invis, width=0.01, pos="1643,477"];
+
+  "requests" [label=<requests folder<BR/>(S3)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,421", penwidth=1.2];
+  "frontier" [label=<frontier<BR/>(hubstorage)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,421", penwidth=1.2];
+  "delivered" [label=<delivery bucket>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,421", penwidth=1.2];
+  "history" [label=<run history<BR/>(collection)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,421", penwidth=1.2];
+  "poller" [label=<request poller>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,265", penwidth=1.2];
+  "claimer" [label=<request scheduler>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,241", penwidth=1.2];
+  "role_intake" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Run periodically</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Claim each new request file</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Start one workflow per request</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,96"];
+  "feeder" [label=<frontier feeder>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,265", penwidth=1.2];
+  "cm" [label=<crawl manager>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,241", penwidth=1.2];
+  "role_request_flow" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Load the request rows into a<BR ALIGN="LEFT"/>   frontier slot</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Crawl manager: one job per<BR ALIGN="LEFT"/>   site, at most one per site at<BR ALIGN="LEFT"/>   a time</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• On close: complete the<BR ALIGN="LEFT"/>   request, notify</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,96"];
+  "sp" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,253", penwidth=1.2];
+  "role_spiders" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Crawl one site</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Deliver directly through item<BR ALIGN="LEFT"/>   pipelines</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,96"];
+  "stats" [label=<stats collector>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,253", penwidth=1.2];
+  "role_stats" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Run periodically</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Store the stats of each<BR ALIGN="LEFT"/>   finished job</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Detect item drops</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,96"];
+  "classify" [label=<classify alerts>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1491,265", penwidth=1.2];
+  "send" [label=<send reports>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1491,241", penwidth=1.2];
+  "role_alerts" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• A short graph manager</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Classify, then send</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1491,96"];
+
+  "requests" -> "poller" [color="#393C56"];
+  "claimer" -> "feeder" [color="#393C56", penwidth=2.2];
+  "feeder" -> "frontier" [color="#393C56", penwidth=2.2];
+  "frontier" -> "cm" [color="#393C56", penwidth=2.2];
+  "cm" -> "sp" [color="#393C56"];
+  "sp" -> "delivered" [color="#393C56", penwidth=13, arrowsize=1.1];
+  "sp" -> "stats" [color="#393C56"];
+  "stats" -> "history" [color="#393C56", penwidth=2.2];
+  "stats" -> "classify" [color="#393C56"];
+}

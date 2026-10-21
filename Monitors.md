@@ -1,5 +1,5 @@
 
-Previous Chapter: [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running)
+Previous Chapter: [Reference Architectures](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures)
 
 ---
 

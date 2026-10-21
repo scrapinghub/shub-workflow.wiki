@@ -1,0 +1,42 @@
+digraph G {
+  bgcolor="#F4F1DE"; splines=ortho; esep=6; forcelabels=true;
+  graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
+  node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
+  edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
+  _background="c 7 -#E07A5F p 4 24 305 279 305 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 289 -1 59 9 -DISCOVERY c 7 -#E07A5F p 4 359 305 614 305 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 289 -1 118 18 -DISCOVERY CONSUMER c 7 -#E07A5F p 4 694 305 949 305 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 289 -1 66 10 -EXTRACTION c 7 -#E07A5F p 4 1029 305 1284 305 1284 24 1029 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1039 289 -1 66 10 -DATA CHAIN c 7 -#E07A5F p 4 1634 305 1889 305 1889 24 1634 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1644 289 -1 72 11 -DOWNLOADERS c 7 -#E07A5F p 4 1969 305 2224 305 2224 24 1969 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1979 289 -1 52 8 -DELIVERY F 13 14 -Helvetica-Bold c 7 -#393C56 T 1124 415 0 280 36 -D. Two-tier discovery and extraction";
+
+  // canvas corners, so the background layer is never clipped
+  "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
+  "__br" [shape=point, style=invis, width=0.01, pos="2248,433"];
+
+  "branch" [label=<branch seeds<BR/>(hubstorage)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="319,377", penwidth=1.2];
+  "leaf" [label=<leaf seeds<BR/>(hubstorage)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="654,377", penwidth=1.2];
+  "delivered" [label=<delivery bucket>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,377", penwidth=1.2];
+  "ds" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">discovery job</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">discovery job</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">discovery job</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">discovery job</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,209", penwidth=1.2];
+  "role_discovery" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Fed with branch seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Throttled by the download<BR ALIGN="LEFT"/>   queue</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,74"];
+  "dco" [label=<discovery consumer>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,209", penwidth=1.2];
+  "role_dconsumer" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Only writes seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Branch seeds loop back</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Leaf seeds go to extraction</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,74"];
+  "ex" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">extraction job</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">extraction job</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">extraction job</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">extraction job</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,209", penwidth=1.2];
+  "role_extraction" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Fed with leaf seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Extract each item</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,74"];
+  "eco" [label=<extraction consumer>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,233", penwidth=1.2];
+  "edd" [label=<deduplicator>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,209", penwidth=1.2];
+  "red" [label=<reducer>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,185", penwidth=1.2];
+  "role_chain" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Filter and identify</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Persistent dedup</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Optional: best version only</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,74"];
+  "queue" [label=<download queue>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1459,209", penwidth=1.2];
+  "dcm" [label=<downloader manager>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,221", penwidth=1.2];
+  "dsp" [label=<downloader job>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,197", penwidth=1.2];
+  "role_downloaders" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Claim batches by move</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Download the images</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,74"];
+  "dl" [label=<delivery>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,209", penwidth=1.2];
+  "role_delivery" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Join each item with its images</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,74"];
+
+  "branch" -> "ds" [color="#393C56", penwidth=2.2];
+  "ds" -> "dco" [color="#393C56", penwidth=2.2];
+  "dco" -> "branch" [color="#393C56", penwidth=2.2];
+  "dco" -> "leaf" [color="#393C56", penwidth=2.2];
+  "leaf" -> "ex" [color="#393C56", penwidth=2.2];
+  "ex" -> "eco" [color="#393C56", penwidth=2.2];
+  "red" -> "queue" [color="#393C56", penwidth=2.2];
+  "queue" -> "dcm" [color="#393C56", penwidth=2.2];
+  "dsp" -> "dl" [color="#393C56", penwidth=2.2];
+  "dl" -> "delivered" [color="#393C56", penwidth=13, arrowsize=1.1];
+}

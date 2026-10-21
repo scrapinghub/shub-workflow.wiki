@@ -308,4 +308,4 @@ stats of all the jobs of a period into reports and alerts. Some practices help i
 
 ---
 
-Next Chapter: [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
+Next Chapter: [Reference Architectures](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures)

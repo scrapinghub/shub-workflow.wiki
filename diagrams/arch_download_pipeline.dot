@@ -1,0 +1,53 @@
+digraph G {
+  bgcolor="#F4F1DE"; splines=ortho; esep=6; forcelabels=true;
+  graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
+  node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
+  edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
+  _background="c 7 -#E07A5F p 4 24 381 279 381 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 365 -1 33 5 -CRAWL c 7 -#E07A5F p 4 359 381 614 381 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 365 -1 59 9 -CONSUMERS c 7 -#E07A5F p 4 694 381 949 381 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 365 -1 99 15 -PER-SLOT STAGES c 7 -#E07A5F p 4 1029 381 1284 381 1284 24 1029 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1039 365 -1 52 8 -BALANCER c 7 -#E07A5F p 4 1634 381 1889 381 1889 24 1634 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1644 365 -1 72 11 -DOWNLOADERS c 7 -#E07A5F p 4 1969 381 2224 381 2224 24 1969 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1979 365 -1 52 8 -DELIVERY F 11 9 -Helvetica c 7 -#393C56 T 1479 174 -1 85 13 -retry batches F 13 14 -Helvetica-Bold c 7 -#393C56 T 1124 491 0 358 46 -C. Discovery, filtering, download and delivery";
+
+  // canvas corners, so the background layer is never clipped
+  "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
+  "__br" [shape=point, style=invis, width=0.01, pos="2248,509"];
+
+  "frontier" [label=<seeds frontier<BR/>(hubstorage)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="319,453", penwidth=1.2];
+  "filters_def" [label=<customer filters>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,453", penwidth=1.2];
+  "delivered" [label=<delivery bucket>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,453", penwidth=1.2];
+  "wp_frontier" [shape=point, style=invis, width=0.01, pos="151,453"];
+  "border_crawl" [shape=point, style=invis, width=0.01, pos="151,381"];
+  "border_consumers" [shape=point, style=invis, width=0.01, pos="486,381"];
+  "wp_seeds_written" [shape=point, style=invis, width=0.01, pos="486,453"];
+  "cm" [label=<crawl managers>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,264", penwidth=1.2];
+  "sp" [label=<spider jobs>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,240", penwidth=1.2];
+  "role_crawl" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Crawl managers read seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Spiders discover items and<BR ALIGN="LEFT"/>   seeds</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,79"];
+  "co" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">consumer</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">consumer</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">consumer</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,252", penwidth=1.2];
+  "role_consumers" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One per source, big sources<BR ALIGN="LEFT"/>   split</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Write seeds back</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Partition by id hash</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,79"];
+  "fi" [label=<filter>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,264", penwidth=1.2];
+  "dd" [label=<deduplicator>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,240", penwidth=1.2];
+  "role_perslot" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One of each per slot</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Apply the customer filters</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Persistent dedup</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,79"];
+  "ba" [label=<balancer>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,252", penwidth=1.2];
+  "role_balancer" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Batches per source and filter</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1156,79"];
+  "queue" [label=<download queue>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1459,252", penwidth=1.2];
+  "wp_retry_q" [shape=point, style=invis, width=0.01, pos="1459,162"];
+  "dcm" [label=<downloader manager>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,264", penwidth=1.2];
+  "dsp" [label=<downloader jobs>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.306, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,240", penwidth=1.2];
+  "role_downloaders" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Claim one batch per source in<BR ALIGN="LEFT"/>   turn</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Slow down on bans</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1761,79"];
+  "dl" [label=<delivery>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,252", penwidth=1.2];
+  "wp_retry_dl" [shape=point, style=invis, width=0.01, pos="2096,162"];
+  "role_delivery" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Run periodically</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One file per downloader job</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Requeue recoverable failures</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="2096,79"];
+
+  "frontier" -> "wp_frontier" [color="#393C56", penwidth=6, arrowsize=0.8, arrowhead="none"];
+  "wp_frontier" -> "border_crawl" [color="#393C56", penwidth=6, arrowsize=0.8];
+  "border_consumers" -> "wp_seeds_written" [color="#393C56", penwidth=6, arrowsize=0.8, arrowhead="none"];
+  "wp_seeds_written" -> "frontier" [color="#393C56", penwidth=6, arrowsize=0.8];
+  "sp" -> "co" [color="#393C56", penwidth=2.2];
+  "co" -> "fi" [color="#393C56", penwidth=2.2, style=dashed];
+  "filters_def" -> "fi" [color="#393C56"];
+  "dd" -> "ba" [color="#393C56", penwidth=2.2];
+  "ba" -> "queue" [color="#393C56", penwidth=2.2];
+  "queue" -> "dcm" [color="#393C56", penwidth=2.2];
+  "dsp" -> "dl" [color="#393C56", penwidth=2.2];
+  "dl" -> "delivered" [color="#393C56", penwidth=13, arrowsize=1.1];
+  "dl" -> "wp_retry_dl" [color="#393C56", penwidth=2.2, style=dashed, arrowhead="none"];
+  "wp_retry_dl" -> "wp_retry_q" [color="#393C56", penwidth=2.2, style=dashed, arrowhead="none"];
+  "wp_retry_q" -> "queue" [color="#393C56", penwidth=2.2, style=dashed];
+}

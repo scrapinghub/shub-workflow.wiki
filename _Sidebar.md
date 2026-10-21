@@ -13,6 +13,7 @@ Tutorial TOC
 * [Closing the Loop](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop)
 * [The Post-Crawl Data Chain](https://github.com/scrapinghub/shub-workflow/wiki/Post-Crawl-Data-Chain)
 * [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running)
+* [Reference Architectures](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures)
 * [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)
 * [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
 

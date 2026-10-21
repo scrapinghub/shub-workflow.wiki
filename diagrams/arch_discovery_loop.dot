@@ -1,0 +1,37 @@
+digraph G {
+  bgcolor="#F4F1DE"; splines=ortho; esep=6; forcelabels=true;
+  graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
+  node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
+  edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
+  _background="c 7 -#E07A5F p 4 24 305 279 305 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 289 -1 92 14 -CRAWL MANAGERS c 7 -#E07A5F p 4 359 305 614 305 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 289 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 694 305 949 305 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 289 -1 52 8 -CONSUMER c 7 -#E07A5F p 4 1299 305 1554 305 1554 24 1299 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1309 289 -1 85 13 -DEDUPLICATORS F 13 14 -Helvetica-Bold c 7 -#393C56 T 789 415 0 273 35 -B. Self-replenishing discovery loop";
+
+  // canvas corners, so the background layer is never clipped
+  "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
+  "__br" [shape=point, style=invis, width=0.01, pos="1578,433"];
+
+  "frontier" [label=<seeds frontier<BR/>(hubstorage)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,377", penwidth=1.2];
+  "delivered" [label=<delivery bucket>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1426,377", penwidth=1.2];
+  "wp_frontier" [shape=point, style=invis, width=0.01, pos="151,377"];
+  "border_crawlmanagers" [shape=point, style=invis, width=0.01, pos="151,305"];
+  "border_consumer" [shape=point, style=invis, width=0.01, pos="821,305"];
+  "wp_seeds_written" [shape=point, style=invis, width=0.01, pos="821,377"];
+  "cm" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">crawl manager</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">crawl manager</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">crawl manager</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">crawl manager</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,209", penwidth=1.2];
+  "role_crawlmanagers" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One per spider</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Read seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Adapt speed to the site errors</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,74"];
+  "sp" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">spider job</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">spider job</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">spider job</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">spider job</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,209", penwidth=1.2];
+  "role_spiders" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Crawl listings from seeds</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Yield items carrying new seeds</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,74"];
+  "co" [label=<consumer>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,209", penwidth=1.2];
+  "role_consumer" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One for all the sources</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Write new seeds back</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Partition items by id hash</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,74"];
+  "slots" [label=<10 slots>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1124,209", penwidth=1.2];
+  "dd" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">deduplicator</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">deduplicator</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">deduplicator</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">deduplicator</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1426,209", penwidth=1.2];
+  "role_deduplicators" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One per slot</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• ~1B items bloom filter each</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Their output is the delivery</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="1426,74"];
+
+  "frontier" -> "wp_frontier" [color="#393C56", penwidth=6, arrowsize=0.8, arrowhead="none"];
+  "wp_frontier" -> "border_crawlmanagers" [color="#393C56", penwidth=6, arrowsize=0.8];
+  "border_consumer" -> "wp_seeds_written" [color="#393C56", penwidth=6, arrowsize=0.8, arrowhead="none"];
+  "wp_seeds_written" -> "frontier" [color="#393C56", penwidth=6, arrowsize=0.8];
+  "cm" -> "sp" [color="#393C56"];
+  "sp" -> "co" [color="#393C56", penwidth=2.2];
+  "co" -> "slots" [color="#393C56", penwidth=2.2, style=dashed];
+  "slots" -> "dd" [color="#393C56", penwidth=2.2];
+  "dd" -> "delivered" [color="#393C56", penwidth=13, arrowsize=1.1];
+}
