@@ -211,6 +211,10 @@ writes them back into the corresponding slots, and thanks to the fingerprint ded
 seed is crawled only once. The crawl feeds itself until no new seeds are discovered. The following chapters
 develop this design in detail.
 
+When the work can't be reduced to seeds, and the frontier must hold the urls themselves, the crawl manager can still
+keep the spiders away from the frontier: it reads the urls and passes them to each job in a batch file. See
+[Url frontiers: batch files built from the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#url-frontiers-batch-files-built-from-the-frontier).
+
 
 ## Other frontiers
 

@@ -11,6 +11,7 @@ Previous Chapter: [Independent Agents and Role Separation](https://github.com/sc
 * [The seeds of a failed job](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-seeds-of-a-failed-job)
 * [Bootstrapping a crawl](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#bootstrapping-a-crawl)
 * [Feeding spiders with batch files](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#feeding-spiders-with-batch-files)
+* [Url frontiers: batch files built from the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#url-frontiers-batch-files-built-from-the-frontier)
 
 
 ## Introduction
@@ -360,6 +361,158 @@ class DownloaderCrawlManager(GeneratorCrawlManager):
 The batch files start with the source name, as the issuers write them (see
 [Batches, slots and filenames](https://github.com/scrapinghub/shub-workflow/wiki/Issuers#batches-slots-and-filenames)),
 so the listing by prefix selects the batches of one source.
+
+
+## Url frontiers: batch files built from the frontier
+
+> **A proposed pattern.** It combines two mechanisms already described and proven separately — a crawl manager that
+> reads the frontier, and spiders fed with batch files — but it has not been used yet, in this combination, by the
+> projects this documentation is based on.
+
+Seeds don't always fit. Sometimes the units of work are urls that can't be reduced to a short key: urls found in
+pages, urls coming from an external list, urls of very heterogeneous sites. Even then, the frontier is worth having:
+it deduplicates every url, with memory, and it keeps the pending work safe between jobs. But a spider argument can't
+carry the thousands of urls a job needs, and letting the spiders read the frontier would bring back the problems the
+independent agents architecture avoids (see
+[Who reads and who writes the frontier]({W}Managing-Hubstorage-Crawl-Frontiers#who-reads-and-who-writes-the-frontier)).
+
+The solution is to let the crawl manager do what the spider can't: read the urls from the frontier, write them into
+a batch file, and pass the spider the path of the file. The rest of the workflow doesn't change: the spider puts the
+new urls it finds in its items, and the consumer writes them into the frontier.
+
+```
+ frontier ──read──► crawl manager ──writes──► pending/ ──claim──► processing/ ──► spider job
+ (urls slot)          │ deletes the batches                         (input_batch_file)  │
+     ▲                │ once the file is written                                        │ items with
+     │                └─ schedules the job with the file path                           │ new urls
+     └──────────────────────────── consumer ◄───────────────────────────────────────────┘
+```
+
+**The frontier.** The fingerprint of each request is the url itself (if you prefer shorter fingerprints, use a hash
+of the canonical url as fingerprint, and put the url in the qdata). The slot works exactly as with seeds: one slot per
+source and kind (for example, `mysite.com_urls`), a single writer (the consumer), and each url crawled once per slot.
+
+**The crawl manager.** It converts the frontier into batch files just in time, one at a time, and feeds the spiders
+with them as in [Feeding spiders with batch files]({W}Feeding-Spiders#feeding-spiders-with-batch-files). The files go
+first into a **pending** folder, and they are claimed into a **processing** folder when their job is scheduled. This
+two-step design is what makes the manager safe to stop at any moment:
+
+```python
+import gzip
+import json
+import os
+import tempfile
+from datetime import datetime
+
+from hcf_backend.manager import HCFManager
+from shub_workflow.crawl import GeneratorCrawlManager
+
+from myproject.utils import get_slotname
+
+
+class UrlsCrawlManager(GeneratorCrawlManager):
+
+    name = "urls_crawlmanager"
+    loop_mode = 60
+    default_max_jobs = 10
+    acquire_all_jobs = True
+    dont_acquire_finished_jobs = True
+
+    urls_per_job = 5000
+    batches_folder = "gs://mybucket/url_batches"
+
+    def __init__(self):
+        super().__init__()
+        self.hcf = HCFManager(self.project_settings["FRONTIER_NAME"], project_id=self.project_id)
+        self.pending_folder = os.path.join(self.batches_folder, "pending", self.spider)
+        self.processing_folder = os.path.join(self.batches_folder, "processing", self.spider)
+
+    def get_owned_jobs(self, project_id=None, **kwargs):
+        yield from self.get_jobs(project_id, spider=self.spider, **kwargs)
+
+    def set_parameters_gen(self):
+        while True:
+            pending = list(self.fshelper.list_path(os.path.join(self.pending_folder, "")))
+            if not pending and not self.frontier_to_batch_file():
+                break                                     # no pending files and an empty slot: done
+            for fname in pending:
+                dest = os.path.join(self.processing_folder, os.path.basename(fname))
+                self.fshelper.mv_file(fname, dest)        # the claim
+                yield {"input_batch_file": dest}
+
+    def frontier_to_batch_file(self) -> bool:
+        slot = get_slotname(self.get_canonical_spidername(self.spider), "urls")
+        urls, batch_ids = [], []
+        for batch in self.hcf.read(slot, self.urls_per_job):
+            urls.extend((qdata or {}).get("url", fp) for fp, qdata in batch["requests"])
+            batch_ids.append(batch["id"])
+        if not urls:
+            return False
+        name = f"{datetime.utcnow().strftime('%Y%m%dT%H%M%S.%f')}.jl.gz"
+        local = os.path.join(tempfile.mkdtemp(), name)
+        with gzip.open(local, "wt") as f:
+            for url in urls:
+                f.write(json.dumps({"url": url}) + "\n")
+        self.fshelper.mv_file(local, os.path.join(self.pending_folder, name))
+        self.hcf.delete(slot, batch_ids)                  # only once the file is safely written
+        return True
+```
+
+The order of the operations is what gives the guarantees:
+
+- The frontier batches are deleted **after** the batch file is written. If the manager stops in between, the same urls
+  are written again into another file by the next instance: they may be crawled twice, but never lost. The duplicated
+  items are absorbed by the deduplication downstream, as for any other at-least-once stage.
+- A file written but not yet scheduled stays in the pending folder, and the next instance schedules it before reading
+  the frontier again. Nothing is orphaned.
+- Only one file is built ahead of the jobs, so the frontier is not drained into files faster than the spiders consume
+  them.
+
+**The spider** reads its urls from the file:
+
+```python
+import gzip
+import json
+
+from scrapy import Request, Spider
+from shub_workflow.utils.futils import download_file
+
+
+class MySiteUrlsSpider(Spider):
+
+    name = "mysite.com_urls"
+    canonical_name = "mysite.com"
+
+    def __init__(self, input_batch_file=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.input_batch_file = input_batch_file
+
+    def start_requests(self):
+        download_file(self.input_batch_file, "batch.jl.gz")
+        with gzip.open("batch.jl.gz", "rt") as f:
+            for line in f:
+                yield Request(json.loads(line)["url"], callback=self.parse)
+
+    def parse(self, response):
+        ...  # yield the items; put the new urls to crawl in an item field (e.g. "urls"), for the consumer
+```
+
+The spider needs read access to the bucket (credentials in its environment), and it remains easy to test: a local
+file path works as well as a bucket path.
+
+**The files of finished jobs.** A file in the processing folder belongs to a scheduled job. When the job finishes
+well, the file can be removed, for example from `finished_ok_hook()`, which receives the job arguments
+(`job_args_override["spider_args"]["input_batch_file"]`). When the job fails, `bad_outcome_hook()` can move the file
+back into the pending folder, so its urls are crawled again by another job. This is an advantage over seeds passed in
+arguments: the work of a failed job is not lost, and there is no conflict with the fingerprint memory of the
+frontier, because the urls are not written into it again. Files left in the processing folder by jobs whose outcome no
+manager saw can be moved back to pending by hand, or by a sweep at start.
+
+**Costs.** Compared with seeds, this pattern adds a storage round trip per job and a folder of files to manage. It
+also moves much more data through the frontier: every url is written, and read, once, which can make the consumer
+writes the bottleneck (see [Writing without blocking the consumer]({W}Closing-the-Loop#writing-without-blocking-the-consumer)
+and [split slots]({W}Closing-the-Loop#one-writer-per-slot)). Prefer seeds whenever the site offers a short key for its
+work, and use url batches when it doesn't.
 
 
 ---
