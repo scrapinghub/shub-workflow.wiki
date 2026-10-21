@@ -148,8 +148,8 @@ stops the filters and the crawl managers, which come back with the new filters o
 the deduplicated items into batches per source and filter, with a size per source adapted to the cost of its
 downloads, forming the **download queue**.
 
-The downloads run in a separate ScrapyCloud project, so that their resources and job lists don't mix with the
-discovery ones; the downloader managers schedule there with `--project-id`. They claim batches by moving them, one per
+In this example the downloads run in a different ScrapyCloud project, where the downloader managers schedule their
+jobs with `--project-id`, as any shub-workflow script can. They claim batches by moving them, one per
 source in turn, and include two governors: a ban rate jail, which reduces a source to a single job while its error
 rate is high, and a monthly target, which stops scheduling downloads once the month's volume is reached. The delivery,
 every 15 minutes, reads the finished downloader jobs, writes one metadata file per job next to the downloaded files,
@@ -161,8 +161,7 @@ a permanently running discovery spider (so that its items are flushed into the w
 source and schedules a seed job. The crawl managers also apply a time of day factor to their number of jobs.
 
 **Key points.** Configuration that changes often lives in data and is applied by restarting the agents that use it;
-the downloads are isolated in their own project; every queue between stages is visible, so the governors can act on
-it.
+every queue between stages is visible, so the governors can act on it.
 
 
 ## D. Two-tier discovery and extraction
