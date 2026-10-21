@@ -34,6 +34,10 @@ if it's a continuous stage). It is generic over two type parameters: the **item 
 (`ITEMTYPE`, a subtype of `IssuerItem`) and the **per-input args** passed from input discovery to
 input processing (`PROCESS_INPUT_ARGS_TYPE`).
 
+This appendix is the **complete reference**. For an example-led introduction read the
+[Issuers](https://github.com/scrapinghub/shub-workflow/wiki/Issuers) tutorial chapter first, and
+[The Post-Crawl Data Chain](https://github.com/scrapinghub/shub-workflow/wiki/Post-Crawl-Data-Chain) for how issuers are combined into a pipeline.
+
 > Issuers also supersede the old delivery base class — see
 > [Delivery as an issuer](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes#delivery-as-an-issuer).
 
@@ -376,3 +380,7 @@ if __name__ == "__main__":
 
 As with any shub-workflow script, register the file in your project's `setup.py` so it deploys and
 runs on Scrapy Cloud as `py:myissuer.py`; deployment is out of scope here.
+
+---
+
+Next Chapter: [Appendix H: Glossary](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-H:-Glossary)

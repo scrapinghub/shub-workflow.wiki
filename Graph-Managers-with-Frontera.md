@@ -3,6 +3,18 @@ Previous Chapter: [Managing Hubstorage Crawl Frontiers with Frontera](https://gi
 
 ---
 
+> **Legacy approach.** This chapter describes how spiders handle the crawl frontier themselves, through Frontera,
+> `hcf-backend` and `scrapy-frontera`, coordinated by graph managers. It works for small projects, and many projects
+> still use it, but it is not the recommended approach anymore: see
+> [Who reads and who writes the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers#who-reads-and-who-writes-the-frontier)
+> and [Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation)
+> for the reasons, and for the architecture that replaces it.
+
+* [Long running producers](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera#long-running-producers)
+* [Even longer running producers: broad crawler use case](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera#even-longer-running-producers-broad-crawler-use-case)
+* [Cleaning the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Graph-Managers-with-Frontera#cleaning-the-frontier)
+
+
 Lets suppose we have the following spider:
 
 
@@ -295,7 +307,3 @@ And additionally, for the broad crawler example:
 
         (...)
 ```
-
----
-
-Next Chapter: [Monitors](https://github.com/scrapinghub/shub-workflow/wiki/Monitors)

@@ -25,6 +25,9 @@ They give you, for free: argument parsing (with reusable command-line "programs"
 resolution, the ScrapinghubClient, job scheduling with flow/name tagging, job querying with
 pagination and retries, a Scrapy stats collector, and (for the loop variants) a managed run loop.
 
+This appendix is the **complete reference**. For an example-led introduction to scripts, jobs and tags read the
+[Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals) tutorial chapter first.
+
 This appendix documents the four classes you subclass directly:
 
 | Class | Use it when |

@@ -55,26 +55,44 @@ Let's analyze the help printed when the script is called without parameters from
 
 ```
 > python crawlmanager.py -h
-usage: You didn't set description for this script. Please set description property accordingly.
-       [-h] [--project-id PROJECT_ID] [--flow-id FLOW_ID] [--children-tag TAG]
-       [--loop-mode SECONDS] [--max-running-time SECONDS] [--max-running-jobs MAX_RUNNING_JOBS]
-       [--spider-args SPIDER_ARGS] [--job-settings JOB_SETTINGS]
-       [--units UNITS]
+usage:
+    Schedules a single spider job. If loop mode is enabled, it will shutdown only after the scheduled spider
+    finished. Close reason of the manager will be inherited from spider one.
+
+       [-h] [--program PROGRAM] [--program-variables PROGRAM_VARIABLES]
+       [--project-id PROJECT_ID] [--flow-id FLOW_ID]
+       [--children-tag CHILDREN_TAG] [--load-sc-settings]
+       [--loop-mode SECONDS] [--max-running-time SECONDS]
+       [--max-running-jobs MAX_RUNNING_JOBS] [--spider-args SPIDER_ARGS]
+       [--job-settings JOB_SETTINGS] [--units UNITS]
        name spider
 
 positional arguments:
-  name                  Script name (omit if set via the `name` class attribute)
-  spider                Spider name (omit if set via the `spider` class attribute)
+  name                  Script name.
+  spider                Spider name
 
-optional arguments:
+options:
   -h, --help            show this help message and exit
+  --program PROGRAM, -g PROGRAM
+                        Use command line program shortcut with the given
+                        alias.
+  --program-variables PROGRAM_VARIABLES, -v PROGRAM_VARIABLES
+                        Set keyword arguments for program shortcut. Format:
+                        key1:val1,key2:val2,...
   --project-id PROJECT_ID
-                        Either numeric id, or entry keyword in scrapinghub.yml. Overrides target project id.
+                        Either numeric id, or entry keyword in
+                        scrapinghub.yml. Overrides target project id.
   --flow-id FLOW_ID     If given, use the given flow id.
-  --children-tag TAG             Add given tag to the scheduled jobs. Can be given
-                        multiple times.
+  --children-tag CHILDREN_TAG, -t CHILDREN_TAG
+                        Additional tag added to the scheduled jobs. Can be
+                        given multiple times.
+  --load-sc-settings    If provided, and running on a local environment, load
+                        scrapy cloud settings.
   --loop-mode SECONDS   If provided, manager will run in loop mode, with a
                         cycle each given number of seconds. Default: 0
+  --max-running-time SECONDS
+                        Set max time after which the script will auto
+                        shutdown.
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running
                         at once. Default: 1000
@@ -82,13 +100,15 @@ optional arguments:
                         Spider arguments dict in json format
   --job-settings JOB_SETTINGS
                         Job settings dict in json format
-  --units UNITS         Set number of ScrapyCloud units for each job
+  --units UNITS         Set default number of ScrapyCloud units for each job
 ```
 
-Some of the options are inherited from parent classes, other ones are added by `CrawlManager` class. A first message that may grab your attention, is the initial
-description message: `You didn't set description for this script. Please set description property accordingly.`. Every script subclassed from
-[base script class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/script.py) will print this message if a description for it (or a parent
-class) was not created. For creating it you have to add the property `description`. In our example, it could be something like this:
+Some of the options are inherited from parent classes, other ones are added by `CrawlManager` class. The first lines of the help show the
+description of the script. A crawl manager uses its class docstring as description, so here we see the docstring of the base `CrawlManager` class.
+Other scripts subclassed from the [base script class](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/script.py) print instead
+`You didn't set description for this script. Please set description property accordingly.` if neither them nor a parent class define a description.
+In both cases, you can set your own description with a docstring in your crawl manager class, or with the property `description`. In our example, it
+could be something like this:
 
 ```python
 import logging
@@ -113,7 +133,17 @@ if __name__ == '__main__':
     crawlmanager.run()
 ```
 
-Let's focus on the command line options and arguments. The first options are inherited from the base script class.
+Let's focus on the command line options and arguments. We will describe here the ones that are most relevant for a crawl manager. The
+others are explained in other chapters:
+
+- `--program` / `-g` and `--program-variables` / `-v`: command line shortcuts, that any script can define. See
+  [Programs: reusable command line shortcuts](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs#programs-reusable-command-line-shortcuts).
+- `--load-sc-settings`: when running the script locally, load the ScrapyCloud project settings, as the script would see them when running in
+  ScrapyCloud. See [Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#arguments-it-adds).
+- `--max-running-time`: close the script after the given number of seconds. See
+  [One-shot and loop scripts](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals#one-shot-and-loop-scripts).
+
+The first options described are inherited from the base script class.
 
 * `--project-id`
 
@@ -141,7 +171,7 @@ workflow instance.
 
 * `--children-tag`
 
-The `--children-tag` command line option allows to add custom tags to the children jobs.
+The `--children-tag` (or `-t`) command line option allows to add custom tags to the children jobs.
 
 * `--loop-mode`
 
@@ -160,7 +190,7 @@ execution (except if you set `loop_mode = 0`, which is the default and disables 
 Another configuration inherited from the base workflow manager allows to set the maximal number of children jobs that can be running at a given moment. By default
 this limit is 1000. You can change it either by the class attribute `default_max_jobs`, or by the command line option `--max-running-jobs`.
 
-The remaining set of options, and the main argument, are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
+The remaining set of options (`--spider-args`, `--job-settings`, `--units`), and the main argument (`spider`), are added by the `CrawlManager` class itself and they are self explicative, considering the purpose of the crawl manager script.
 
 So, let's exemplify the usage of the crawl manager. Let's suppose you have a spider called `mysite.com` that accepts some parameters like `section` and `search_string`.
 From command line, assuming you have a fully installed development environment for your project, you may call your script in this way:

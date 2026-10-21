@@ -1,7 +1,21 @@
 
-Previous Chapter: [Managing Hubstorage Crawl Frontiers](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers)
+Previous Chapter: [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs)
 
 ---
+
+> **Legacy approach.** This chapter describes how spiders handle the crawl frontier themselves, through Frontera,
+> `hcf-backend` and `scrapy-frontera`, coordinated by graph managers. It works for small projects, and many projects
+> still use it, but it is not the recommended approach anymore: see
+> [Who reads and who writes the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers#who-reads-and-who-writes-the-frontier)
+> and [Independent Agents and Role Separation](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation)
+> for the reasons, and for the architecture that replaces it.
+
+* [Prerequisites](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera#prerequisites)
+* [Generalities](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera#generalities)
+* [Preparing a Scrapy project for a crawl frontier with scrapy-frontera](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera#preparing-a-scrapy-project-for-a-crawl-frontier-with-scrapy-frontera)
+* [Method 1: Separated producer and consumer](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera#method-1-separated-producer-and-consumer)
+* [Method 2: Single spider, all frontier configuration provided externally on runtime](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera#method-2-single-spider-all-frontier-configuration-provided-externally-on-runtime)
+
 
 ## Prerequisites
 

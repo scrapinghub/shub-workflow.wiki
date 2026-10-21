@@ -63,9 +63,13 @@ The chapters are meant to be read in order, each one building on the previous on
   stats and alerts over a whole workflow, and [ScanJobs](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs),
   for extracting and plotting data from many jobs.
 
+After them, two legacy chapters describe the older approach where the spiders handle the crawl frontier themselves
+through Frontera, still in use in many small projects.
+
 The appendices are the complete reference of the library classes, starting from
-[Appendix A: Classes Diagram](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-A:-Classes-Diagram). The
-tutorial chapters link to them wherever more detail is available.
+[Appendix A: Classes Diagram](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-A:-Classes-Diagram), plus a
+[glossary](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-H:-Glossary) of the terms used across the wiki. The tutorial chapters link to them wherever
+more detail is available.
 
 ## Shub-workflow vs Airflow
 

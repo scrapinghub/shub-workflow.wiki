@@ -346,3 +346,7 @@ To discover the programs defined in a project, read its `PROGRAMS` dict, or run 
 | `--project-id` | ScrapyCloud project to read jobs from (required outside ScrapyCloud) |
 | `-g`, `--program` | run a predefined `PROGRAMS` alias |
 | `-v`, `--program-variables` | `key1:val1,...` placeholder values for the program |
+
+---
+
+Next Chapter: [Managing Hubstorage Crawl Frontiers with Frontera](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers-with-Frontera)

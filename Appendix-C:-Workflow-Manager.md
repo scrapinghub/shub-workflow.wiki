@@ -26,7 +26,8 @@ You don't usually subclass `WorkFlowManager` directly; you subclass one of its s
 - the **graph manager** —
   [Appendix E: Graph Manager Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-E:-Graph-Manager-Classes).
 
-This appendix documents the shared layer those classes inherit.
+This appendix documents the shared layer those classes inherit. For an example-led introduction to workflow identity,
+owned jobs, resuming and acquiring, read the [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals) tutorial chapter first.
 
 ## Class hierarchy
 
