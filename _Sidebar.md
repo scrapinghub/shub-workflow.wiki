@@ -4,7 +4,6 @@ Tutorial TOC
 **Foundations**
 
 * [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
-* [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
 * [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals)
 
 **Building blocks**
@@ -45,3 +44,4 @@ Appendices
 * [Appendix F: Monitor Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes)
 * [Appendix G: Issuer Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-G:-Issuer-Classes)
 * [Appendix H: Glossary](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-H:-Glossary)
+* [Appendix I: Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup)

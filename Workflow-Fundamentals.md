@@ -1,4 +1,4 @@
-Previous Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
+Previous Chapter: [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Home)
 
 ---
 

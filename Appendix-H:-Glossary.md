@@ -58,3 +58,7 @@ separately.
 | **Storage contract** | What a stage depends on from another one: where it reads (a slot, a folder and its filename standard, a tag), and nothing else. | [The principles](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation#the-principles) |
 | **Target** (issuer) | The positional argument of a job input issuer selecting the spiders it reads: `spider:`, `canonical:` or `class:`. | [A first issuer](https://github.com/scrapinghub/shub-workflow/wiki/Issuers#a-first-issuer-consuming-spider-jobs) |
 | **Target project** | The project where a script schedules and queries jobs (`--project-id`), as opposed to the one where it runs. | [Target project and own project](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals#target-project-and-own-project) |
+
+---
+
+Next Chapter: [Appendix I: Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup)

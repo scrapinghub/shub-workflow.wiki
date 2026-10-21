@@ -41,8 +41,7 @@ e.g. `pip install shub-workflow[with-gcs-tools,with-hcf-backend]`.
 
 The chapters are meant to be read in order, each one building on the previous ones:
 
-- **Foundations.** This introduction, [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
-  and [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals): scripts,
+- **Foundations.** This introduction and [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals): scripts,
   jobs, and how jobs are related to each other and resumed through tags.
 - **Building blocks.** The three main kinds of workflow components:
   [Crawl Managers](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers), which schedule spiders;
@@ -68,7 +67,8 @@ through Frontera, still in use in many small projects.
 
 The appendices are the complete reference of the library classes, starting from
 [Appendix A: Classes Diagram](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-A:-Classes-Diagram), plus a
-[glossary](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-H:-Glossary) of the terms used across the wiki. The tutorial chapters link to them wherever
+[glossary](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-H:-Glossary) of the terms used across the wiki, and how to
+[set up the ScrapyCloud credentials](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup) your scripts need. The tutorial chapters link to them wherever
 more detail is available.
 
 ## Shub-workflow vs Airflow
@@ -100,4 +100,4 @@ one single-task DAG per component, but then Airflow would only act as a periodic
 
 ---
 
-Next Chapter: [Credentials Setup](https://github.com/scrapinghub/shub-workflow/wiki/Credentials-Setup)
+Next Chapter: [Workflow Fundamentals](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals)
