@@ -365,10 +365,6 @@ so the listing by prefix selects the batches of one source.
 
 ## Url frontiers: batch files built from the frontier
 
-> **A proposed pattern.** It combines two mechanisms already described and proven separately — a crawl manager that
-> reads the frontier, and spiders fed with batch files — but it has not been used yet, in this combination, by the
-> projects this documentation is based on.
-
 Seeds don't always fit. Sometimes the units of work are urls that can't be reduced to a short key: urls found in
 pages, urls coming from an external list, urls of very heterogeneous sites. Even then, the frontier is worth having:
 it deduplicates every url, with memory, and it keeps the pending work safe between jobs. But a spider argument can't
