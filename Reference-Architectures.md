@@ -222,6 +222,14 @@ data.
 The architectures combine: C and D extend the loop of B, and any of them can include an A-like request flow for
 special crawls, or a weekly graph manager for its reports.
 
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-architectures` skill helps you design the architecture of your own project in an
+> interactive session: it asks about your requirements, proposes an architecture built on the ideas of these
+> chapters, writes a design document, and scaffolds the scripts. Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and ask Claude to help you
+> design your project architecture.
+
 The diagrams of this chapter are generated from a model, `diagrams/reference_architectures_gen.py` in this wiki
 repository, with the engine of the `shub-workflow-diagrams` skill.
 

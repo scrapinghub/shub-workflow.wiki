@@ -216,6 +216,14 @@ consumers write the frontier, the post-crawl data chain, how the agents are kept
 finally, complete reference architectures.
 
 
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
+> plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-architectures` skill helps you design the architecture of your own project in an
+> interactive session: it asks about your requirements, proposes an architecture built on the ideas of these
+> chapters, writes a design document, and scaffolds the scripts. Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and ask Claude to help you
+> design your project architecture.
+
 ---
 
 Next Chapter: [Feeding Spiders](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders)
