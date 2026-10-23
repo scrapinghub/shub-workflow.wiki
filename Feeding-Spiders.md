@@ -370,7 +370,7 @@ pages, urls coming from an external list, urls of very heterogeneous sites. Even
 it deduplicates every url, with memory, and it keeps the pending work safe between jobs. But a spider argument can't
 carry the thousands of urls a job needs, and letting the spiders read the frontier would bring back the problems the
 independent agents architecture avoids (see
-[Who reads and who writes the frontier]({W}Managing-Hubstorage-Crawl-Frontiers#who-reads-and-who-writes-the-frontier)).
+[Who reads and who writes the frontier](https://github.com/scrapinghub/shub-workflow/wiki/Managing-Hubstorage-Crawl-Frontiers#who-reads-and-who-writes-the-frontier)).
 
 The solution is to let the crawl manager do what the spider can't: read the urls from the frontier, write them into
 a batch file, and pass the spider the path of the file. The rest of the workflow doesn't change: the spider puts the
@@ -389,7 +389,7 @@ of the canonical url as fingerprint, and put the url in the qdata). The slot wor
 source and kind (for example, `mysite.com_urls`), a single writer (the consumer), and each url crawled once per slot.
 
 **The crawl manager.** It converts the frontier into batch files just in time, one at a time, and feeds the spiders
-with them as in [Feeding spiders with batch files]({W}Feeding-Spiders#feeding-spiders-with-batch-files). The files go
+with them as in [Feeding spiders with batch files](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#feeding-spiders-with-batch-files). The files go
 first into a **pending** folder, and they are claimed into a **processing** folder when their job is scheduled. This
 two-step design is what makes the manager safe to stop at any moment:
 
@@ -506,8 +506,8 @@ manager saw can be moved back to pending by hand, or by a sweep at start.
 
 **Costs.** Compared with seeds, this pattern adds a storage round trip per job and a folder of files to manage. It
 also moves much more data through the frontier: every url is written, and read, once, which can make the consumer
-writes the bottleneck (see [Writing without blocking the consumer]({W}Closing-the-Loop#writing-without-blocking-the-consumer)
-and [split slots]({W}Closing-the-Loop#one-writer-per-slot)). Prefer seeds whenever the site offers a short key for its
+writes the bottleneck (see [Writing without blocking the consumer](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop#writing-without-blocking-the-consumer)
+and [split slots](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop#one-writer-per-slot)). Prefer seeds whenever the site offers a short key for its
 work, and use url batches when it doesn't.
 
 

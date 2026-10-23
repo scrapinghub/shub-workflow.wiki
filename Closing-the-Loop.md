@@ -151,13 +151,41 @@ can spend most of its time waiting for the frontier. A common optimization is a 
 the consumer puts the seeds of each job into the queue of the slot writer and continues with the next job, while the
 writer thread adds and flushes them. As each slot has a single writer thread, the single writer rule still holds.
 
-This optimization has a cost in guarantees, and it must be implemented with care:
+This optimization trades some seeds for a consumer that never stalls, and it must be implemented with care:
 
+- The queue of each writer must be bounded, and when it is full, the consumer **drops** the seeds of that job and
+  moves on. **Do not block** the consumer on a full queue. A blocking put slows the consumer down to the pace of
+  the frontier: when the spiders produce many jobs with large seed sets (a big source, or a backlog after a stop),
+  the consumer spends long periods waiting to write seeds and reads no new jobs in the meantime. The backlog of
+  finished jobs then grows without end, and with it the delay of every item of every source down the whole data
+  chain. The consumer's job is to keep the items flowing, and seeds only feed future crawling. A consumer that
+  writes synchronously, as above, has the same problem at that scale: that is the point at which you move to
+  background writers.
+- Make the drops visible: count them in a stat (for example `seeds/dropped/<slot>`), so the loss can be measured
+  instead of guessed.
 - The job is tagged as consumed when its items are written, possibly before its seeds are flushed into the frontier.
-  If the consumer stops at that moment, the seeds still in the queue are lost.
-- The queue of each writer must be bounded, and putting seeds into a full queue must **block** the consumer, not
-  drop the seeds. A blocking queue is what slows the consumer down to the pace of the frontier.
-- On close, the consumer must wait for all the writer queues to be empty before finishing.
+  If the consumer stops at that moment, the seeds still in the queue are lost too. Don't try to close this gap by
+  delaying the consumed tag until the seeds are flushed: that ties the consumer to the frontier again.
+- On close, the consumer waits for the writer queues to be empty before finishing.
+
+```python
+from queue import Queue
+
+
+class SlotWriter:
+    def __init__(self, slot: str, maxsize: int = 20):
+        self.slot = slot
+        self.queue: Queue = Queue(maxsize)   # bounded on purpose
+
+    def enqueue(self, seeds, stats):
+        if self.queue.full():
+            # never block here: dropping seeds is cheaper than stalling the consumer
+            stats.inc_value(f"seeds/dropped/{self.slot}", len(seeds))
+            return
+        self.queue.put(seeds)
+        # ... make sure the writer thread of this slot is running: it gets seed lists from the
+        # queue, and adds and flushes them into the frontier slot
+```
 
 Start with the simple synchronous version above, and move to background writers only when the frontier writes
 are proven to be the bottleneck.
