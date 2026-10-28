@@ -7,6 +7,7 @@ Previous Chapter: [Independent Agents and Role Separation](https://github.com/sc
 * [Slot naming](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#slot-naming)
 * [The crawl manager side: reading seeds](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-crawl-manager-side-reading-seeds)
 * [Per source configuration](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#per-source-configuration)
+* [The ready-made seeds crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-ready-made-seeds-crawl-manager)
 * [How many seeds per job](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#how-many-seeds-per-job)
 * [The seeds of a failed job](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-seeds-of-a-failed-job)
 * [Bootstrapping a crawl](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#bootstrapping-a-crawl)
@@ -193,14 +194,25 @@ A few details are worth noticing:
 
 ## Per source configuration
 
-Different sources need different settings: seeds per job, running jobs, units. A common approach is a dictionary at
-the top of the crawl manager module, with an entry per enabled spider, which also serves as the list of enabled
-spiders:
+Different sources need different settings: seeds per job, running jobs, units. The recommended approach is a single
+dictionary at the top of the crawl manager module, with an entry per enabled spider whose value holds **all** the
+parameters of that spider. It also serves as the list of enabled spiders. Prefer it over one dictionary per parameter
+(a `SEEDS_PER_JOB` dict, a `RUNNING_JOBS` dict, ...): each spider's configuration stays in one place, and typing the
+entries with a `TypedDict` lets mypy catch a misspelled key:
 
 ```python
-ENABLED_SPIDERS = {
+from typing import Dict, Optional, TypedDict
+
+
+class SpiderConfig(TypedDict, total=False):
+    RUNNING_JOBS: Optional[int]  # None or absent: read from the ScrapyCloud project settings
+    SEEDS_PER_JOB: int  # default 1
+    SC_UNITS: int  # default 1
+
+
+ENABLED_SPIDERS: Dict[str, SpiderConfig] = {
     "mysite.com_tags": {"SEEDS_PER_JOB": 10, "RUNNING_JOBS": 4},
-    "mysite.com_authors": {"SEEDS_PER_JOB": 100, "RUNNING_JOBS": None, "UNITS": 2},
+    "mysite.com_authors": {"SEEDS_PER_JOB": 100, "RUNNING_JOBS": None, "SC_UNITS": 2},
 }
 
 
@@ -209,11 +221,11 @@ class CrawlManager(GeneratorCrawlManager):
 
     @property
     def seeds_per_job(self) -> int:
-        return ENABLED_SPIDERS[self.spider]["SEEDS_PER_JOB"]
+        return ENABLED_SPIDERS[self.spider].get("SEEDS_PER_JOB", 1)
 
     @property
     def max_running_jobs(self) -> int:
-        running_jobs = ENABLED_SPIDERS[self.spider]["RUNNING_JOBS"]
+        running_jobs = ENABLED_SPIDERS[self.spider].get("RUNNING_JOBS")
         if running_jobs is None:
             # read it from the ScrapyCloud project settings, so it can be changed without a deploy
             settings = self.get_sc_project_settings()
@@ -226,6 +238,69 @@ project settings, as above: they can be changed from the dashboard, and the runn
 its next loop, with no deploy at all. Setting it to `0` pauses a source. As `max_running_jobs` is a property, it
 can also implement more elaborate policies, which are described in
 [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running).
+
+
+## The ready-made seeds crawl manager
+
+shub-workflow ships the crawl manager described in the previous sections, ready to subclass:
+[`HCFSeedsCrawlManager`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/hcf.py), in
+`shub_workflow.utils.hcf` (it requires the `with-hcf-backend` extra). It reads the slot of the target spider,
+deleting the batches as it reads them, schedules one job per chunk of seeds, ends when the slot is empty, owns all
+the jobs of its target spider (`acquire_all_jobs` plus the `get_owned_jobs()` override shown above), and takes the
+running jobs, seeds per job and units of each spider from an `ENABLED_SPIDERS` dictionary of `SeedsSpiderConfig`
+entries, as in the previous section:
+
+```python
+from shub_workflow.script import SpiderName
+from shub_workflow.utils.hcf import HCFSeedsCrawlManager
+
+
+class CrawlManager(HCFSeedsCrawlManager):
+
+    name = "crawlmanager"
+    loop_mode = 60
+    ENABLED_SPIDERS = {
+        SpiderName("mysite.com_tags"): {"SEEDS_PER_JOB": 10, "RUNNING_JOBS": 4},
+        SpiderName("mysite.com_authors"): {"SEEDS_PER_JOB": 100, "RUNNING_JOBS": None, "SC_UNITS": 2},
+    }
+
+
+if __name__ == "__main__":
+    CrawlManager().run()
+```
+
+Starting it for a spider that is not in `ENABLED_SPIDERS` is an error. The rest of its behavior is set with class
+attributes and hooks:
+
+| Attribute / hook | Default | Purpose |
+| --- | --- | --- |
+| `frontier_name` | the `FRONTIER_NAME` project setting | the frontier to read |
+| `seeds_argument` | `"seeds"` | the spider argument that receives the json list of seeds |
+| `SLOT_SPLITS` | `{}` | number of slots of a split source, by canonical name (see below) |
+| `fatal_outcomes` | `()` | close reasons of the spider jobs that stop the crawl (i.e. a suspended account) |
+| `get_base_slotname()` | `<canonical name>_<seeds_source>`, or the canonical name if the spider has no `seeds_source` | the slot of the spider, following the naming above |
+| `filter_out_seed(seed, qdata)` | discard seeds whose `qdata` is marked `processed` | drop seeds read from the frontier |
+| `requested_seeds()` | `SEEDS_PER_JOB * max_running_jobs` | how many seeds to read each time |
+| `process_seeds(seeds)` | unchanged | transform the seeds before they are chunked into jobs |
+| `build_schedule_args(seeds)` | `{seeds_argument: <json>, "units": SC_UNITS}` | the scheduling arguments of each job (add spider arguments, job settings, tags) |
+| `on_empty_frontier()` | log | called when the frontier of the spider is empty, before the generator ends (i.e. reset the slot and schedule a seed job) |
+
+`max_running_jobs` is also a property you can override, to add policies such as the back-pressure described in
+[Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running). It reads the frontier only,
+so it fits with any consumer that writes the slots with the same naming.
+
+When a source is too big for a single consumer, its slot can be split (see
+[One writer per slot](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop#one-writer-per-slot)). Set
+`SLOT_SPLITS = {"mysite.com": 5}` and the crawl manager reads the slots `mysite.com_tags`, `mysite.com_tags_1`, ...,
+`mysite.com_tags_4` in rotation: each read starts with the slot that follows the last one read, and an empty slot is
+skipped, so the generator only ends when all of them are empty.
+
+> **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code) plugin,
+> [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),
+> whose `shub-workflow-hcf` skill teaches Claude how to read and write seeds in a crawl frontier, including this
+> crawl manager. Install it as described in the
+> [repository README](https://github.com/scrapinghub/shub-workflow#claude-code-plugin) and Claude will be able to
+> assist you.
 
 
 ## How many seeds per job

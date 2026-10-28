@@ -135,7 +135,9 @@ When a single consumer cannot keep up, there are two ways of splitting the work 
 - **Split slots.** When a single source is too big for one consumer, its slot can be split into N slots
   (`mysite.com_tags`, `mysite.com_tags_1`, ..., `mysite.com_tags_<N-1>`). Then N consumer instances split the jobs
   of that source among them (for example, by the job number modulo N), each one writing only into its own split
-  slot. The crawl manager reads from all the split slots, in turn.
+  slot. The crawl manager reads from all the split slots, in turn: the ready-made
+  [seeds crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-ready-made-seeds-crawl-manager)
+  does it with its `SLOT_SPLITS` attribute.
 
 Each additional consumer instance of a split also produces its own output batches, which is no problem: the
 downstream stages are partitioned by item id, not by consumer.
