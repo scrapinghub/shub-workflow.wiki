@@ -20,6 +20,8 @@ digraph G {
 
   "AsyncSchedulerCrawlManagerMixin" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>AsyncSchedulerCrawlManagerMixin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ async workflow_loop()  (async scheduler)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
 
+  "HCFSeedsCrawlManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#d5e8d4"><B>HCFSeedsCrawlManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ ENABLED_SPIDERS / SLOT_SPLITS<BR ALIGN="LEFT"/>+ read_seeds()<BR ALIGN="LEFT"/>+ filter_out_seed()<BR ALIGN="LEFT"/>+ process_seeds()<BR ALIGN="LEFT"/>+ build_schedule_args()<BR ALIGN="LEFT"/>+ on_empty_frontier()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
   "GraphManager" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#f8cecc"><B>GraphManager</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ configure_workflow()<BR ALIGN="LEFT"/>+ run_job()<BR ALIGN="LEFT"/>+ run_pending_jobs()<BR ALIGN="LEFT"/>+ handle_retry()<BR ALIGN="LEFT"/>+ bad_outcome_hook()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
 
   "BaseClonner" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>BaseClonner</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ clone_job()<BR ALIGN="LEFT"/>+ is_cloned()<BR ALIGN="LEFT"/>+ schedule_generic()<BR ALIGN="LEFT"/>+ job_params_hook()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
@@ -27,6 +29,8 @@ digraph G {
   "CloneJobScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>CloneJobScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ run()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
 
   "WatchdogBaseScript" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>WatchdogBaseScript</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ check_failed_scripts()<BR ALIGN="LEFT"/>+ check_running_spider_jobs()<BR ALIGN="LEFT"/>+ send_alert()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+  "FrontierTool" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>FrontierTool</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ add_seeds()<BR ALIGN="LEFT"/>+ move_slot()<BR ALIGN="LEFT"/>+ dump_slot()<BR ALIGN="LEFT"/>+ count_slot()<BR ALIGN="LEFT"/>+ delete_slot()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
 
   "ScanJobs" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5"><TR><TD BGCOLOR="#ffe6cc"><B>ScanJobs</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ scan_jobs()<BR ALIGN="LEFT"/>+ filter_stats_pattern()<BR ALIGN="LEFT"/>+ filter_log_pattern()<BR ALIGN="LEFT"/>+ run()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
 
@@ -50,6 +54,7 @@ digraph G {
   "BaseScript" -> "BaseLoopScript" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseScript" -> "BaseClonner" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseScript" -> "ScanJobs" [dir=back, arrowtail=onormal, color="#333333"];
+  "BaseScript" -> "FrontierTool" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseScript" -> "AlertSenderMixin" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseLoopScript" -> "WorkFlowManager" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseLoopScript" -> "IssuerScript" [dir=back, arrowtail=onormal, color="#333333"];
@@ -59,6 +64,7 @@ digraph G {
   "WorkFlowManager" -> "GraphManager" [dir=back, arrowtail=onormal, color="#333333"];
   "CrawlManager" -> "PeriodicCrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
   "CrawlManager" -> "GeneratorCrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
+  "GeneratorCrawlManager" -> "HCFSeedsCrawlManager" [dir=back, arrowtail=onormal, color="#333333"];
   "BaseLoopScriptAsyncMixin" -> "AsyncSchedulerCrawlManagerMixin" [dir=back, arrowtail=onormal, color="#333333"];
   "GeneratorCrawlManager" -> "AsyncSchedulerCrawlManagerMixin" [dir=back, arrowtail=onormal, style=dashed, color="#888888"];
   "BaseClonner" -> "CloneJobScript" [dir=back, arrowtail=onormal, color="#333333"];

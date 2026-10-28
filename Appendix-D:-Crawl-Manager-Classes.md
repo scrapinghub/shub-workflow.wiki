@@ -9,6 +9,7 @@ Previous Chapter: [Appendix C: Workflow Manager](https://github.com/scrapinghub/
 * [PeriodicCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#periodiccrawlmanager)
 * [GeneratorCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#generatorcrawlmanager)
 * [AsyncSchedulerCrawlManagerMixin](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#asyncschedulercrawlmanagermixin)
+* [HCFSeedsCrawlManager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#hcfseedscrawlmanager)
 * [Parameter types](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#parameter-types)
 * [Writing and running a crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-D:-Crawl-Manager-Classes#writing-and-running-a-crawl-manager)
 
@@ -35,6 +36,7 @@ Pick the class by how jobs are produced:
 | `PeriodicCrawlManager` | the **same** spider job again and again — reschedules after each finish. Runs forever. |
 | `GeneratorCrawlManager` | a **stream** of jobs whose arguments come from a generator you write; stops when the generator is exhausted and all jobs finished. **The one you'll use most.** |
 | `AsyncSchedulerCrawlManagerMixin` | mixed into a `GeneratorCrawlManager` to schedule each cycle's jobs **concurrently** (asyncio). |
+| `HCFSeedsCrawlManager` | a ready-made `GeneratorCrawlManager` that feeds one spider with **seeds read from its crawl frontier slot** (in `shub_workflow/utils/hcf.py`). |
 
 ## Class hierarchy
 
@@ -45,8 +47,11 @@ CrawlManager                         schedule one spider, check running jobs, ou
       ▲
       ├── PeriodicCrawlManager       reschedule the same job forever
       └── GeneratorCrawlManager      schedule from set_parameters_gen(), with dedup + retries
-                ▲  (mix in for concurrent scheduling)
-          AsyncSchedulerCrawlManagerMixin
+                ▲
+                ├── HCFSeedsCrawlManager            feed a spider with seeds from its frontier slot
+                │                                   (shub_workflow/utils/hcf.py)
+                └── (mix in for concurrent scheduling)
+                    AsyncSchedulerCrawlManagerMixin
 ```
 
 All of them are also `SpiderStatsAggregatorMixin` (via `CrawlManager`), so finished spider stats are
@@ -161,6 +166,28 @@ class CrawlManager(AsyncSchedulerCrawlManagerMixin, GeneratorCrawlManager):
 It overrides `workflow_loop` and `schedule_spider_with_jobargs` to be coroutines. Because `run()` is
 now async, the entry point must use `asyncio.run(script.run())` (see below). `set_parameters_gen()`
 itself stays an ordinary (synchronous) generator.
+
+## HCFSeedsCrawlManager
+
+A `GeneratorCrawlManager` that implements the seeds crawl manager pattern: it runs one instance per
+spider, reads the seed batches of the spider's frontier slot (deleting them as it reads them),
+schedules one job per chunk of `SEEDS_PER_JOB` seeds, and ends when the slot is empty. It lives in
+[`shub_workflow/utils/hcf.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/hcf.py)
+and requires the `with-hcf-backend` extra.
+
+- **Configuration:** the `ENABLED_SPIDERS` class attribute, a dict of spider name to
+  `SeedsSpiderConfig` (`RUNNING_JOBS`, `SEEDS_PER_JOB`, `SC_UNITS`; a `TypedDict` you can extend). A
+  `RUNNING_JOBS` of `None` reads the `<SPIDER>_RUNNING_JOBS` project setting on every loop. Starting it
+  for a spider not in the dict is an argument error.
+- **Job ownership:** `acquire_all_jobs = True` and `dont_acquire_finished_jobs = True`, with
+  `get_owned_jobs()` narrowed to the target spider, as fits a manager scheduled automatically.
+- **Split slots:** `SLOT_SPLITS` (source → number of slots) makes it read `<slot>`, `<slot>_1`, ... in
+  rotation.
+- **Stats:** `hcf/batches/<slot>/read` and `hcf/seeds/<slot>/filtered`.
+
+The full list of attributes and hooks (`filter_out_seed()`, `process_seeds()`, `build_schedule_args()`,
+`on_empty_frontier()`, ...) and a usage example are in
+[The ready-made seeds crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Feeding-Spiders#the-ready-made-seeds-crawl-manager).
 
 ## Parameter types
 
