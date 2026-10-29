@@ -278,12 +278,20 @@ attributes and hooks:
 | `seeds_argument` | `"seeds"` | the spider argument that receives the json list of seeds |
 | `SLOT_SPLITS` | `{}` | number of slots of a split source, by canonical name (see below) |
 | `fatal_outcomes` | `()` | close reasons of the spider jobs that stop the crawl (i.e. a suspended account) |
-| `get_base_slotname()` | `<canonical name>_<seeds_source>`, or the canonical name if the spider has no `seeds_source` | the slot of the spider, following the naming above |
-| `filter_out_seed(seed, qdata)` | discard seeds whose `qdata` is marked `processed` | drop seeds read from the frontier |
+| `get_base_slotname(spider)` | `<canonical name>_<seeds_source>`, or the canonical name if the spider has no `seeds_source` | the slot of the given spider, following the naming above. It is computed for every enabled spider (see below), so an override must use the `spider` argument |
+| `filter_out_seed(seed, qdata)` | keep every seed | drop seeds read from the frontier (i.e. by their `qdata`) |
 | `requested_seeds()` | `SEEDS_PER_JOB * max_running_jobs` | how many seeds to read each time |
 | `process_seeds(seeds)` | unchanged | transform the seeds before they are chunked into jobs |
 | `build_schedule_args(seeds)` | `{seeds_argument: <json>, "units": SC_UNITS}` | the scheduling arguments of each job (add spider arguments, job settings, tags) |
 | `on_empty_frontier()` | log | called when the frontier of the spider is empty, before the generator ends (i.e. reset the slot and schedule a seed job) |
+
+Each enabled spider must have its own slots. Two crawl managers reading the same slot would both schedule the seeds
+they read, as reading a slot doesn't remove its batches until they are deleted. So, on start, the crawl manager
+checks the slots of every enabled spider, and refuses to start (with an argument error) if a slot of its spider is also
+a slot of another one. Only the managers of the spiders involved fail, so the rest of the sources keep running. The
+usual cause is a spider variant that misses its own `seeds_source` and so inherits the one of the spider it derives
+from. Spiders that are not in `ENABLED_SPIDERS`, such as periodic seeders that run with their own seeds, may share
+slots.
 
 `max_running_jobs` is also a property you can override, to add policies such as the back-pressure described in
 [Keeping It Running](https://github.com/scrapinghub/shub-workflow/wiki/Keeping-It-Running). It reads the frontier only,

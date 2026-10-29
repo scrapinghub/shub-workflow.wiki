@@ -175,7 +175,7 @@ schedules one job per chunk of `SEEDS_PER_JOB` seeds, and ends when the slot is 
 [`shub_workflow/utils/hcf.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/hcf.py)
 and requires the `with-hcf-backend` extra.
 
-- **Configuration:** the `ENABLED_SPIDERS` class attribute, a dict of spider name to
+- **Configuration:** the `ENABLED_SPIDERS` class attribute, a mapping of spider name to
   `SeedsSpiderConfig` (`RUNNING_JOBS`, `SEEDS_PER_JOB`, `SC_UNITS`; a `TypedDict` you can extend). A
   `RUNNING_JOBS` of `None` reads the `<SPIDER>_RUNNING_JOBS` project setting on every loop. Starting it
   for a spider not in the dict is an argument error.
@@ -183,6 +183,8 @@ and requires the `with-hcf-backend` extra.
   `get_owned_jobs()` narrowed to the target spider, as fits a manager scheduled automatically.
 - **Split slots:** `SLOT_SPLITS` (source → number of slots) makes it read `<slot>`, `<slot>_1`, ... in
   rotation.
+- **One slot, one enabled spider:** it refuses to start if a slot of its spider is also a slot of
+  another enabled spider (`check_shared_slots()`).
 - **Stats:** `hcf/batches/<slot>/read` and `hcf/seeds/<slot>/filtered`.
 
 The full list of attributes and hooks (`filter_out_seed()`, `process_seeds()`, `build_schedule_args()`,
