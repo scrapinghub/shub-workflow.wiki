@@ -89,7 +89,7 @@ python scanjobs.py --project-id=<PROJECT_ID> py:deliver.py -l 'delivered (\d+) i
 
 ## What you can extract
 
-There are four sources of data, each selected with its own flag. All of them are repeatable — pass
+There are five sources of data, each selected with its own flag. All of them are repeatable — pass
 the flag several times to match several things — and all of them take a regular expression.
 
 * **Stats** — `-s` / `--stat-pattern`. The pattern is matched against the **stat keys**. For every
@@ -116,6 +116,32 @@ the flag several times to match several things — and all of them take a regula
     pattern is a plain regex matched against the job command line. For example,
     `-a 'py:deliver.py.+--source=mysource'` restricts the scan to `py:deliver.py` jobs launched with
     `--source=mysource`.
+
+* **Job metadata** — `-m` / `--meta-pattern`, in the form `<field>:<regex>`, where `<field>` is a
+  job metadata field such as `close_reason`, `version` (the deployed code version), `units`,
+  `state`, `items` or `priority`. It both **filters** and **produces data**:
+  * Only jobs where *every* `-m` pattern matches are scanned. The regex is searched in the field
+    value; an empty regex just requires the field to exist, so `-m close_reason:` keeps every
+    finished job, while `-m 'close_reason:memusage|oom'` keeps only the jobs that died from memory.
+  * Each pattern captures **one** value: its first regex group if it has one, otherwise the whole
+    field value. So `-m 'version:^([0-9a-f]+)-'` captures just the commit hash of a version like
+    `015273e-main`.
+  * The captured values are put **in front of every data point the job produces**, after any post
+    processing. If the job produces no other data point, for example a job killed for memory before
+    it saved any stats, the captured values become a data point of their own. So no job disappears
+    from the output.
+
+  This makes a quick census of a spider's jobs easy: how many ended with each close reason, from
+  which deployed version, and with which stats:
+
+  ```
+  python scanjobs.py --project-id=production myspider -p "3 days" -z UTC \
+      -m close_reason: -m 'version:^([0-9a-f]+)-' -s '^memusage/max$' \
+      --data-headers=close_reason,commit,memusage -w census.jl
+  ```
+
+  > Scrapy samples `memusage/max` only every 60 seconds (`MEMUSAGE_CHECK_INTERVAL_SECONDS`), so a
+  > job killed for memory sooner than that reports only its startup memory. Rely on the close reason.
 
 You can additionally restrict which jobs are scanned with `--tag-pattern` / `--has-tag` (only jobs
 carrying a tag), `--include-running-jobs` (by default only finished jobs are scanned), and
@@ -210,6 +236,8 @@ record:
 * `--data-headers=name1,name2,...` assigns the given names to the values in order.
 * `--data-headers=auto` derives the names automatically, which requires the extraction to alternate
   text and value (as the stats extraction naturally does: a captured label followed by its value).
+  Job metadata captures (`-m`) are named after their field in this mode, so they need no extra care.
+  With explicit names, list the `-m` captures first, because they come first in the data point.
 
 Naming is what makes the data legible in the written JSON and, crucially, it is **required for
 plotting**, because the plot options refer to the data by name.
@@ -320,6 +348,7 @@ To discover the programs defined in a project, read its `PROGRAMS` dict, or run 
 | `-l`, `--log-pattern` | regex on log lines; emits groups (repeatable) |
 | `-i`, `--item-field-pattern` | `jmespath:regex` on items; empty regex matches existence (repeatable) |
 | `-a`, `--argument-pattern` | spiders: `arg:regex` (matched against spider arg `arg`); scripts (`py:`): bare `regex` matched against the job command line. Filters the scan to matching jobs (repeatable) |
+| `-m`, `--meta-pattern` | `field:regex` on job metadata (`close_reason`, `version`, `units`, …). Only jobs where every pattern matches are scanned. Each pattern captures one value (first group, else the whole value), placed in front of the job's data points, or forming one of its own (repeatable) |
 | `--tag-pattern` | only scan jobs whose tag matches (repeatable) |
 | `--has-tag` | only scan jobs carrying the given tag (repeatable) |
 | `--include-running-jobs` | also scan running jobs (default: finished only) |
