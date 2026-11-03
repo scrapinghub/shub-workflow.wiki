@@ -153,44 +153,61 @@ can spend most of its time waiting for the frontier. A common optimization is a 
 the consumer puts the seeds of each job into the queue of the slot writer and continues with the next job, while the
 writer thread adds and flushes them. As each slot has a single writer thread, the single writer rule still holds.
 
-This optimization trades some seeds for a consumer that never stalls, and it must be implemented with care:
+This optimization trades some seeds for a consumer that never stalls:
 
-- The queue of each writer must be bounded, and when it is full, the consumer **drops** the seeds of that job and
-  moves on. **Do not block** the consumer on a full queue. A blocking put slows the consumer down to the pace of
-  the frontier: when the spiders produce many jobs with large seed sets (a big source, or a backlog after a stop),
-  the consumer spends long periods waiting to write seeds and reads no new jobs in the meantime. The backlog of
-  finished jobs then grows without end, and with it the delay of every item of every source down the whole data
-  chain. The consumer's job is to keep the items flowing, and seeds only feed future crawling. A consumer that
-  writes synchronously, as above, has the same problem at that scale: that is the point at which you move to
-  background writers.
-- Make the drops visible: count them in a stat (for example `seeds/dropped/<slot>`), so the loss can be measured
-  instead of guessed.
+- The queue of each writer is bounded, and when it is full, the consumer **drops** the seeds of that job and
+  moves on. It **does not block** on a full queue. A blocking put slows the consumer down to the pace of the
+  frontier: when the spiders produce many jobs with large seed sets (a big source, or a backlog after a stop), the
+  consumer spends long periods waiting to write seeds and reads no new jobs in the meantime. The backlog of finished
+  jobs then grows without end, and with it the delay of every item of every source down the whole data chain. The
+  consumer's job is to keep the items flowing, and seeds only feed future crawling. A consumer that writes
+  synchronously, as above, has the same problem at that scale: that is the point at which you move to background
+  writers.
+- The drops are visible: they are counted in a stat, so the loss can be measured instead of guessed.
 - The job is tagged as consumed when its items are written, possibly before its seeds are flushed into the frontier.
   If the consumer stops at that moment, the seeds still in the queue are lost too. Don't try to close this gap by
   delaying the consumed tag until the seeds are flushed: that ties the consumer to the frontier again.
-- On close, the consumer waits for the writer queues to be empty before finishing.
+- On close, the consumer writes the queued seeds before finishing. But if it crashes, it must fail right away: a
+  writer thread that keeps the process alive after the main loop died leaves a job that outputs nothing until
+  ScrapyCloud cancels it as stalled, hiding the error that killed it.
+
+shub-workflow implements this as the mixin `HCFSeedsWriterMixin`, in
+[`shub_workflow/utils/hcf.py`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/hcf.py)
+(it requires the optional `hcf-backend` package). Add it to the consumer, and replace the synchronous writes by
+`write_seeds()` (the `self.hcf` manager of the consumer is no longer needed):
 
 ```python
-from queue import Queue
+from shub_workflow.issuer import IssuerScriptWithSCJobInput
+from shub_workflow.utils.hcf import HCFSeedsWriterMixin
 
 
-class SlotWriter:
-    def __init__(self, slot: str, maxsize: int = 20):
-        self.slot = slot
-        self.queue: Queue = Queue(maxsize)   # bounded on purpose
+class MyConsumer(HCFSeedsWriterMixin, IssuerScriptWithSCJobInput[MyItem]):
+    frontier_name = "myfrontier"   # if not set, read from the project setting FRONTIER_NAME
 
-    def enqueue(self, seeds, stats):
-        if self.queue.full():
-            # never block here: dropping seeds is cheaper than stalling the consumer
-            stats.inc_value(f"seeds/dropped/{self.slot}", len(seeds))
-            return
-        self.queue.put(seeds)
-        # ... make sure the writer thread of this slot is running: it gets seed lists from the
-        # queue, and adds and flushes them into the frontier slot
+    ...
+
+    def post_process_input_items(self, spider_job, args):
+        _, _, canonical_name, spidercls = args
+        for field in spidercls.seeds_fields:
+            if seeds := self.job_seeds.get(field):
+                self.write_seeds(get_slotname(canonical_name, field), list(seeds))   # never blocks
+        self.job_seeds.clear()
 ```
 
-Start with the simple synchronous version above, and move to background writers only when the frontier writes
-are proven to be the bottleneck.
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `frontier_name` | `None` | The frontier. If not set, read from the project setting `FRONTIER_NAME`. |
+| `seeds_queue_size` | `20` | Max seed lists queued for writing in each slot. When full, new seeds are dropped. |
+| `seeds_write_chunk_size` | `100` | The writer flushes into the frontier each this number of seeds. |
+| `seeds_writers_stop_timeout` | `1800` | Max seconds to wait on close for each slot writer to write its queued seeds. |
+
+The writers report the stats `seeds/enqueued/<slot>`, `seeds/dropped/<slot>` and `seeds/written/<slot>` (seeds sent
+to the frontier, which may still discard the already seen ones). The writer threads are daemons, so a crash of the
+consumer ends the job right away as failed, with its traceback, losing only the queued seeds. A writer thread that
+dies on an error is restarted with the next seeds of its slot.
+
+Start with the simple synchronous version above, and move to the mixin only when the frontier writes are proven to
+be the bottleneck.
 
 
 ## A seed runs once
