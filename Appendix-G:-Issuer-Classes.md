@@ -225,6 +225,7 @@ deduplication.
 | `MAX_ITEMS` | `200_000_000` | bloom capacity; also the loop's processed-items ceiling. |
 | `ERRORS_RATE` | `1e-8` | bloom false-positive rate. |
 | `LOAD_DELIVERED_IDS_DAYS` | *(unset)* | days of prior output to reload into `seen` (needs `load_last_outputs`). |
+| `load_last_outputs_threads` | `16` | files `load_last_outputs` downloads in parallel; a long dedup history is many small files, whose reload time is per-file latency. |
 | `close_on_no_inputs` | `False` | stop when there are no more inputs (vs. keep looping). |
 | `max_inputs_per_loop` | `-1` | cap inputs processed per loop cycle (`-1` = unlimited). |
 | `min_wait_time_secs_to_flush_stopped_spiders` | `0` | grace before flushing pending items of a source whose spider has stopped. |
