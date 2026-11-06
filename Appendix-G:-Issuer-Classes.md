@@ -129,6 +129,17 @@ If you set `LOAD_DELIVERED_IDS_DAYS` but never call `load_last_outputs`, `on_sta
 against silently-incomplete dedup). Bloom filters have a small false-positive rate (a unique item
 dropped as a dupe) — acceptable for throughput-oriented pipelines.
 
+A long dedup history means reading many output files, full of fields dedup does not need. Set
+`ids_cache_folder` to make the reload cheaper: `load_last_outputs` then reads the ids cache files in
+that folder first, lists the output folders, and reads in full only the output files that no cache
+file covers. Coverage is by file name, so an output file moved downstream with its name kept stays
+covered. The ids of those uncovered files, and of the cache files with fewer than
+`ids_cache_merge_size` ids, are written to new cache files of about that many ids, uploaded as each
+one fills (the merged cache files are removed only after that). The first reload therefore builds the
+cache of the existing history, and later ones read a handful of cache files plus the output files
+written since the previous reload. Nothing is written while the issuer runs: an output file not cached
+yet is simply read in full on the next reload, so a shutdown at any point loses no id.
+
 ## The two ready-made input subclasses
 
 Pick one; it implements `get_new_inputs` / `process_input` / `remove_inputs` so you only write
@@ -226,6 +237,8 @@ deduplication.
 | `ERRORS_RATE` | `1e-8` | bloom false-positive rate. |
 | `LOAD_DELIVERED_IDS_DAYS` | *(unset)* | days of prior output to reload into `seen` (needs `load_last_outputs`). |
 | `load_last_outputs_threads` | `16` | files `load_last_outputs` downloads in parallel; a long dedup history is many small files, whose reload time is per-file latency. |
+| `ids_cache_folder` | `None` | where `load_last_outputs` keeps the ids of the output files it has read, in files of about `ids_cache_merge_size` ids. The next reload reads those cache files, and in full only the output files no cache file covers (by name, in whichever folder they are now), which it then caches. The first reload builds the cache of the existing history; output files are never touched. One folder (or one `load_last_outputs` prefix) per instance. |
+| `ids_cache_merge_size` | `5_000_000` | ids per cache file; cache files with fewer are merged again on the next reload. |
 | `close_on_no_inputs` | `False` | stop when there are no more inputs (vs. keep looping). |
 | `max_inputs_per_loop` | `-1` | cap inputs processed per loop cycle (`-1` = unlimited). |
 | `min_wait_time_secs_to_flush_stopped_spiders` | `0` | grace before flushing pending items of a source whose spider has stopped. |
