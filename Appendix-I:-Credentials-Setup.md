@@ -6,6 +6,7 @@ Previous Chapter: [Appendix H: Glossary](https://github.com/scrapinghub/shub-wor
 * [From the ScrapyCloud project settings](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup#from-the-scrapycloud-project-settings)
 * [From a Docker build argument](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup#from-a-docker-build-argument)
 * [Google Cloud Storage credentials](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup#google-cloud-storage-credentials)
+* [Alerting before a GCS key expires](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-I:-Credentials-Setup#alerting-before-a-gcs-key-expires)
 
 
 ## Introduction
@@ -67,7 +68,7 @@ available the '-b' option to 'shub deploy' command. At the moment of writing the
 ## Google Cloud Storage credentials
 
 Operations on `gs://` paths (through `FSHelper` or the
-[`gcstorage`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/gcstorage.py) module) need a
+[`gcstorage`](https://github.com/scrapinghub/shub-workflow/tree/master/shub_workflow/utils/gcstorage) module) need a
 Google service account key. Two environment variables are accepted:
 
 | Variable | Holds | Typical use |
@@ -92,3 +93,43 @@ it. Put the key in `GOOGLE_APPLICATION_CREDENTIALS_JSON` instead and drop the co
 
 Errors about the key in either variable (not JSON, not a JSON object, a key that can't be loaded) are raised as
 `shub_workflow.utils.gcstorage.InvalidCredentialsError`, whose message names the variable but never includes its value.
+
+## Alerting before a GCS key expires
+
+A service account key can also be generated on your side (e.g. with `openssl`) and its public certificate uploaded to the
+service account, typically by whoever administers the bucket you write to. Such a key inherits the validity of its
+certificate: Google stops accepting it at the certificate's expiration date, and from then on every `gs://` operation
+fails. Renewing it needs that administrator to act, so you want to know well in advance.
+
+The [`certificate`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/gcstorage/certificate.py)
+module of `gcstorage` checks it for the key in use, read from the same variables as the storage client. The certificate
+doesn't need to be kept anywhere: Google publishes the public certificates of every service account at the url the key
+carries in `client_x509_cert_url`, and the one of your key is selected by its `private_key_id`.
+
+`get_expiration_alert()` returns an alert message when the certificate expires within a window (30 days by default) or
+already expired, and `None` otherwise. It also returns an alert when the date can't be verified at all (no key, network
+error, a key id the service account doesn't publish), since a check that fails silently is the same as no check; such a
+message names the exception type only, never anything from the key. A natural place to call it is the beginning of a
+daily [monitor](https://github.com/scrapinghub/shub-workflow/wiki/Monitors), sending the message at once instead of
+queueing it, so the alert goes out even if the rest of the monitor fails:
+
+```python
+from shub_workflow.contrib.slack import SlackMixin
+from shub_workflow.utils.gcstorage.certificate import get_expiration_alert
+from shub_workflow.utils.monitor import BaseMonitor
+
+
+class MyMonitor(SlackMixin, BaseMonitor):
+
+    def run(self):
+        message = get_expiration_alert(
+            "the README section 'Credentials rotation'",  # where your rotation procedure is described
+            note="The key is also used by project B.",  # optional, appended to the expiration messages
+        )
+        if message is not None:
+            self.sender.send_slack_messages([message], self.args.subject)
+        super().run()
+```
+
+`get_certificate_expiration()` returns the service account email and the expiration date, if you prefer to build your own
+message. The module needs the `cryptography` package, included in the `with-gcs-tools` extra.
