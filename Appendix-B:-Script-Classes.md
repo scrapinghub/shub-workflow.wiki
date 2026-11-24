@@ -187,7 +187,7 @@ uploaded periodically during the loop (`stats_interval`).
 ```python
 class MyLoop(BaseLoopScript):
     loop_mode = 60          # default seconds between cycles (0 = run once); --loop-mode overrides
-    max_running_time = 0    # if >0, auto-stop after this many seconds
+    max_running_time = 0    # if >0, auto-stop after this many seconds (plus a random jitter)
 
     def on_start(self):
         ...                 # one-time setup
@@ -205,7 +205,8 @@ class MyLoop(BaseLoopScript):
 | Attribute / method | Meaning |
 | --- | --- |
 | `loop_mode` | default seconds between cycles; `0` = run the body once. Overridden by `--loop-mode`. |
-| `max_running_time` | if `>0`, the loop self-terminates after this many seconds (also `--max-running-time`). |
+| `max_running_time` | if `>0`, the loop self-terminates after this many seconds, plus a random jitter (also `--max-running-time`). |
+| `max_running_time_jitter` | fraction of `max_running_time` (default `0.05`): a random extra time, between 0 and this fraction of `max_running_time`, is always added to it, so jobs started together don't all stop together. `0` disables it. |
 | `stats_interval` | seconds between periodic stats uploads during the loop (default 120). |
 | `on_start()` / `on_close()` | one-time hooks around the loop. |
 | `base_loop_tasks()` | optional work run at the start of *every* cycle (before `workflow_loop()`). |

@@ -108,7 +108,7 @@ from shub_workflow.script import BaseLoopScript
 class MyLoopScript(BaseLoopScript):
 
     loop_mode = 120         # seconds between loops. 0 (default) runs a single loop
-    max_running_time = 0    # if > 0, close the script after this number of seconds
+    max_running_time = 0    # if > 0, close the script after this number of seconds (plus a random jitter)
 
     def on_start(self):
         ...                 # one time setup
@@ -123,7 +123,8 @@ class MyLoopScript(BaseLoopScript):
 
 Both attributes can be overridden by the command line options `--loop-mode` and `--max-running-time`. The
 script finishes when `workflow_loop()` returns `False`, when it reaches its maximal running time, or when it is
-not in loop mode. Its stats are uploaded periodically while it runs, and when it closes.
+not in loop mode. The maximal running time effectively used is `max_running_time` plus a random extra time of up
+to `max_running_time_jitter` (default `0.05`, i.e. 5%) of it. Its stats are uploaded periodically while it runs, and when it closes.
 
 Crawl managers, graph managers and issuers are all loop scripts.
 

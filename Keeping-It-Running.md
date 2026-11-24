@@ -83,7 +83,9 @@ crawl manager stopping a permanent spider, so that its items are flushed to the 
 manager whose slot is empty), when they reach a capacity limit (a deduplicator at `MAX_ITEMS`), when they fail, or
 when they reach their `max_running_time`. Setting a maximal running time on purpose (a day, a week) recycles the
 continuous components regularly: they release their memory, they pick up any new deploy, and the scheduler starts
-them again.
+them again. A random extra time, of up to `max_running_time_jitter` (default 5%) of `max_running_time`, is always
+added to it, so the components started together (say, a set of deduplicator slots) don't all stop, and restart,
+together again: as the extra time is always positive, successive restarts keep drifting them apart.
 
 **Run to completion** components process the work available and stop: the deliveries and the reducers
 (`close_on_no_inputs = True`), the monitors. Their periodicity is the period of their periodic job.

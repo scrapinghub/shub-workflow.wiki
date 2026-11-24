@@ -91,8 +91,10 @@ options:
   --loop-mode SECONDS   If provided, manager will run in loop mode, with a
                         cycle each given number of seconds. Default: 0
   --max-running-time SECONDS
-                        Set max time after which the script will auto
-                        shutdown.
+                        Set max time, in seconds, after which the script will
+                        auto shutdown. A random positive jitter of up to
+                        max_running_time_jitter (class attribute, default 5%)
+                        of this value is added.
   --max-running-jobs MAX_RUNNING_JOBS
                         If given, don't allow more than the given jobs running
                         at once. Default: 1000
@@ -140,7 +142,7 @@ others are explained in other chapters:
   [Programs: reusable command line shortcuts](https://github.com/scrapinghub/shub-workflow/wiki/ScanJobs#programs-reusable-command-line-shortcuts).
 - `--load-sc-settings`: when running the script locally, load the ScrapyCloud project settings, as the script would see them when running in
   ScrapyCloud. See [Appendix B: Script Classes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-B:-Script-Classes#arguments-it-adds).
-- `--max-running-time`: close the script after the given number of seconds. See
+- `--max-running-time`: close the script after the given number of seconds, plus a small random jitter. See
   [One-shot and loop scripts](https://github.com/scrapinghub/shub-workflow/wiki/Workflow-Fundamentals#one-shot-and-loop-scripts).
 
 The first options described are inherited from the base script class.
