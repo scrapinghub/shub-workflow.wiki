@@ -1,0 +1,32 @@
+digraph G {
+  bgcolor="#F4F1DE"; splines=ortho; esep=6; forcelabels=true;
+  graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
+  node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
+  edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
+  _background="c 7 -#E07A5F p 4 24 400 279 400 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 384 -1 132 20 -BROKEN SPIDERS CHECK c 7 -#E07A5F p 4 359 400 614 400 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 384 -1 85 13 -CRAWL MANAGER c 7 -#E07A5F p 4 694 400 949 400 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 384 -1 72 11 -SPIDER JOBS F 11 9 -Helvetica c 7 -#393C56 T 486 193 0 211 32 -item counts of the finished jobs F 13 14 -Helvetica-Bold c 7 -#393C56 T 486 510 0 351 45 -A. Periodic crawl of many independent spiders";
+
+  // canvas corners, so the background layer is never clipped
+  "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
+  "__br" [shape=point, style=invis, width=0.01, pos="973,528"];
+
+  "registry" [label=<project spiders<BR/>(and their tags)>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="319,472", penwidth=1.2];
+  "delivered" [label=<delivery bucket>, shape=ellipse, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=2.639, height=0.889, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,472", penwidth=1.2];
+  "bs" [label=<broken spiders check>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,271", penwidth=1.2];
+  "wp_h" [shape=point, style=invis, width=0.01, pos="151,181"];
+  "role_health" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Run periodically</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Tag deactivated the spiders<BR ALIGN="LEFT"/>   with no items in their last<BR ALIGN="LEFT"/>   jobs</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Notify</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="151,88"];
+  "cm" [label=<crawl manager>, shape=box, style="filled", fillcolor="#F2CC8F", color="#E07A5F", fixedsize=true, width=1.667, height=0.444, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,271", penwidth=1.2];
+  "wp_c" [shape=point, style=invis, width=0.01, pos="486,181"];
+  "role_crawl" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Started daily by a periodic<BR ALIGN="LEFT"/>   job</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One job per active spider</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Retry failed jobs</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Finish when all are done</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="486,88"];
+  "sp" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="2" CELLPADDING="2"><TR><TD PORT="p0" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD PORT="p1" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD PORT="p2" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR><TR><TD BORDER="0"><FONT COLOR="#8A8DA6" POINT-SIZE="11">⋮</FONT></TD></TR><TR><TD PORT="p3" BGCOLOR="#F2CC8F" COLOR="#E07A5F" WIDTH="120" HEIGHT="20">site spider</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,271", penwidth=1.2];
+  "wp_s" [shape=point, style=invis, width=0.01, pos="821,181"];
+  "role_spiders" [label=<<TABLE BORDER="1" COLOR="#E07A5F" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#F4F1DE"><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• One spider per site</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Check their own items</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="205">• Deliver one file directly</TD></TR></TABLE>>, shape=plaintext, fontname="Helvetica", fontsize=10, fontcolor="#393C56", pos="821,88"];
+
+  "bs" -> "registry" [color="#393C56", penwidth=2.2];
+  "registry" -> "cm" [color="#393C56", penwidth=2.2];
+  "cm" -> "sp" [color="#393C56"];
+  "sp" -> "delivered" [color="#393C56", penwidth=13, arrowsize=1.1];
+  "sp" -> "wp_s" [color="#393C56", penwidth=2.2, style=dashed, arrowhead="none"];
+  "wp_s" -> "wp_c" [color="#393C56", penwidth=2.2, style=dashed, arrowhead="none"];
+  "wp_c" -> "wp_h" [color="#393C56", penwidth=2.2, style=dashed, arrowhead="none"];
+  "wp_h" -> "bs" [color="#393C56", penwidth=2.2, style=dashed];
+}

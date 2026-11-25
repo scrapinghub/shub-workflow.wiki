@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Model of the four diagrams of the Reference-Architectures wiki page.
+"""Model of the five diagrams of the Reference-Architectures wiki page.
 
     python3 diagrams/reference_architectures_gen.py
 
@@ -14,9 +14,54 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent
 
 
+PERIODIC_SPIDERS = {
+    "name": "arch_periodic_spiders",
+    "title": "A. Periodic crawl of many independent spiders",
+    "stages": [
+        top(
+            {
+                "registry": storage("project spiders\n(and their tags)", align=("health", "crawl")),
+                "delivered": storage("delivery bucket", align="spiders"),
+            }
+        ),
+        band(
+            "health",
+            "BROKEN SPIDERS CHECK",
+            {"bs": box("broken spiders check", col=0), "wp_h": waypoint(col=0, dminor=90)},
+            role=["Run periodically", "Tag deactivated the spiders with no items in their last jobs", "Notify"],
+        ),
+        band(
+            "crawl",
+            "CRAWL MANAGER",
+            {"cm": box("crawl manager", col=0), "wp_c": waypoint(col=0, dminor=90)},
+            role=["Started daily by a periodic job", "One job per active spider", "Retry failed jobs", "Finish when all are done"],
+        ),
+        band(
+            "spiders",
+            "SPIDER JOBS",
+            {"sp": stack("site spider", col=0), "wp_s": waypoint(col=0, dminor=90)},
+            role=["One spider per site", "Check their own items", "Deliver one file directly"],
+        ),
+    ],
+    "edges": [
+        ("bs", "registry", "", "thick"),
+        ("registry", "cm", "", "thick"),
+        ("cm", "sp", "", "thin"),
+        ("sp", "delivered", "", "trunk"),
+        ("sp", "wp_s", "", "dashed", {"arrowhead": "none"}),
+        ("wp_s", "wp_c", "", "dashed", {"arrowhead": "none"}),
+        ("wp_c", "wp_h", "", "dashed", {"arrowhead": "none"}),
+        ("wp_h", "bs", "", "dashed"),
+    ],
+    "annotations": [
+        {"text": "item counts of the finished jobs", "at": "wp_c", "dx": 0, "dy": -12, "just": 0},
+    ],
+}
+
+
 REQUEST_DRIVEN = {
     "name": "arch_request_driven",
-    "title": "A. Request-driven batch crawling",
+    "title": "B. Request-driven batch crawling",
     "stages": [
         top(
             {
@@ -77,7 +122,7 @@ REQUEST_DRIVEN = {
 
 DISCOVERY_LOOP = {
     "name": "arch_discovery_loop",
-    "title": "B. Self-replenishing discovery loop",
+    "title": "C. Self-replenishing discovery loop",
     "stages": [
         top(
             {
@@ -131,7 +176,7 @@ DISCOVERY_LOOP = {
 
 DOWNLOAD_PIPELINE = {
     "name": "arch_download_pipeline",
-    "title": "C. Discovery, filtering, download and delivery",
+    "title": "D. Discovery, filtering, download and delivery",
     "stages": [
         top(
             {
@@ -207,7 +252,7 @@ DOWNLOAD_PIPELINE = {
 
 TWO_TIER = {
     "name": "arch_two_tier",
-    "title": "D. Two-tier discovery and extraction",
+    "title": "E. Two-tier discovery and extraction",
     "stages": [
         top(
             {
@@ -271,4 +316,4 @@ TWO_TIER = {
 
 
 if __name__ == "__main__":
-    render([REQUEST_DRIVEN, DISCOVERY_LOOP, DOWNLOAD_PIPELINE, TWO_TIER], dot_dir=HERE, png_dir=ROOT)
+    render([PERIODIC_SPIDERS, REQUEST_DRIVEN, DISCOVERY_LOOP, DOWNLOAD_PIPELINE, TWO_TIER], dot_dir=HERE, png_dir=ROOT)

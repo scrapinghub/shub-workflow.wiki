@@ -3,17 +3,18 @@ Previous Chapter: [Keeping It Running](https://github.com/scrapinghub/shub-workf
 ---
 
 * [Introduction](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#introduction)
-* [A. Request-driven batch crawling](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#a-request-driven-batch-crawling)
-* [B. Self-replenishing discovery loop](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#b-self-replenishing-discovery-loop)
-* [C. Discovery, filtering, download and delivery](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#c-discovery-filtering-download-and-delivery)
-* [D. Two-tier discovery and extraction](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#d-two-tier-discovery-and-extraction)
+* [A. Periodic crawl of many independent spiders](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#a-periodic-crawl-of-many-independent-spiders)
+* [B. Request-driven batch crawling](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#b-request-driven-batch-crawling)
+* [C. Self-replenishing discovery loop](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#c-self-replenishing-discovery-loop)
+* [D. Discovery, filtering, download and delivery](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#d-discovery-filtering-download-and-delivery)
+* [E. Two-tier discovery and extraction](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#e-two-tier-discovery-and-extraction)
 * [Choosing a starting point](https://github.com/scrapinghub/shub-workflow/wiki/Reference-Architectures#choosing-a-starting-point)
 
 
 ## Introduction
 
 The previous chapters described the parts of the independent agents architecture one at a time. This chapter puts
-them together in four **reference architectures**, each one distilled from real projects of increasing complexity.
+them together in five **reference architectures**, each one distilled from real projects of increasing complexity.
 They are not templates to copy as they are, but proven combinations of the patterns, with the reasons behind each
 choice. The figures given (number of jobs, slots, sizes) are only indicative of the scale each design has supported.
 
@@ -23,14 +24,88 @@ the same kind), ellipses are storages, and the bulleted box of each band summari
 data flows.
 
 
-## A. Request-driven batch crawling
+## A. Periodic crawl of many independent spiders
+
+**The problem.** Crawl every day hundreds of independent sites, and deliver a fresh file per site. Each site has its
+own spider. The sites are unrelated to each other: there is no processing of the items across jobs, and nothing to
+discover. The list of sites is the list of spiders of the project.
+
+![A. Periodic crawl of many independent spiders](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_periodic_spiders.png)
+
+**Components.**
+
+| Component | Built on | Started by | Reads | Writes |
+| --- | --- | --- | --- | --- |
+| crawl manager | `GeneratorCrawlManager` | daily periodic job | the spiders of the project and their tags | one job per active spider |
+| site spiders | Scrapy spiders | the crawl manager | their own settings | one delivered file per spider, directly |
+| broken spiders check | `BaseScript` | periodic job | the item counts of the last finished jobs of each spider | a `deactivated` tag on the spiders that stopped producing; a notification |
+
+**How it works.** The crawl manager is a
+[generator crawl manager](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#generator-crawl-manager)
+whose generator yields one job per spider of the project, skipping the spiders tagged `deactivated` in ScrapyCloud:
+
+```python
+from shub_workflow.crawl import GeneratorCrawlManager
+from shub_workflow.script import SpiderName
+
+
+class CrawlManager(GeneratorCrawlManager):
+
+    name = "crawl"
+    loop_mode = 120
+    spider = SpiderName("")  # every set of parameters yielded names its spider
+    default_max_jobs = 16
+    MAX_RETRIES = 3
+
+    def set_parameters_gen(self):
+        project = self.get_project()
+        deactivated = {spider["id"] for spider in project.spiders.list() if "deactivated" in spider["tags"]}
+        for spidername in self.spider_loader.list():
+            if spidername not in deactivated:
+                yield {"spider": spidername}
+```
+
+When the generator is exhausted and the last job has finished, the crawl manager finishes too, and the periodic job
+starts a new one the next day. So adding a site to the crawl is only deploying its spider: there is no list of sites
+to keep anywhere else. A run is much shorter than the period (a few hours, for around five hundred spiders), so two
+runs never overlap; if yours could, see
+[Crawl managers scheduled automatically](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#crawl-managers-scheduled-automatically).
+`MAX_RETRIES` reschedules the jobs that end with a failed outcome (see
+[Handling bad outcomes](https://github.com/scrapinghub/shub-workflow/wiki/Crawl-Managers#handling-bad-outcomes)).
+
+The maximal number of jobs is deliberately set higher than the number of ScrapyCloud units of the project (16 jobs
+for 8 units). The extra jobs wait in the ScrapyCloud pending queue, so a unit freed by a finishing spider is taken at
+once, instead of waiting for the next loop of the crawl manager. With many short jobs, this keeps every unit busy.
+
+The spiders deliver their own file, with a Scrapy feed export enabled only in the production project: this is the
+[simpler variant](https://github.com/scrapinghub/shub-workflow/wiki/Independent-Agents-and-Role-Separation#simpler-variants-and-where-graph-managers-still-fit)
+of the architecture, with no consumer and no data chain. The quality of the items is checked inside each job too, by
+the spider's own monitors (for example, with Spidermon: a minimal number of items, a drop compared with the previous
+job, the coverage of each field, the item schema), which alert when a check fails.
+
+What a single job cannot see is a spider that broke for good: sites change their layout, or move to another system,
+and their spider starts returning nothing, every day. The **broken spiders check**, a periodic script, reads the last
+finished jobs of each active spider and, when its last jobs (for example, the last seven) produced no item at all,
+adds the `deactivated` tag to the spider and sends a notification (for example, with the Slack mixin in
+[`shub_workflow.contrib.slack`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/contrib/slack.py)).
+From then on the crawl manager skips it, so broken spiders neither take units nor repeat their alerts every day.
+Once the spider is fixed, removing the tag in the ScrapyCloud UI puts it back into the next daily run. A third
+or more of the spiders may be deactivated at a given time: the tag is the to-do list of the maintainers.
+
+**Key points.** The spiders of the project are the list of work, and a spider tag is the switch that takes one out
+of it; a generator crawl manager that starts and finishes every day; the quality of each job is checked within the
+job, and the health of each spider across its jobs, by a periodic script. When the items of a site must be
+deduplicated across runs, or the crawl must feed itself with new seeds, move on to the next architectures.
+
+
+## B. Request-driven batch crawling
 
 **The problem.** Customers submit crawl requests at any time: each request is a file with a list of sites to crawl,
 possibly hundreds, with some options for each one. Every request must be crawled as a unit, its results delivered in a
 folder of its own, and the customer notified when it is completed. Sites are crawled again in later requests, so the
 history of each site matters too.
 
-![A. Request-driven batch crawling](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_request_driven.png)
+![B. Request-driven batch crawling](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_request_driven.png)
 
 **Components.**
 
@@ -77,13 +152,13 @@ reports. A watchdog cancels the spiders that run far longer than expected.
 sequence, independent agents for what watches everything.
 
 
-## B. Self-replenishing discovery loop
+## C. Self-replenishing discovery loop
 
 **The problem.** Discover, continuously and from dozens of sources, all the items (for example, image urls) that the
 sources publish, and deliver each new one once. The sources are explored through branch seeds — tags, usernames —, and
 every listing reveals more seeds. There is no end: the crawl runs for years.
 
-![B. Self-replenishing discovery loop](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_discovery_loop.png)
+![C. Self-replenishing discovery loop](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_discovery_loop.png)
 
 **Components.**
 
@@ -115,19 +190,19 @@ cause is a drained slot (see [A seed runs once](https://github.com/scrapinghub/s
 and the next check is the speed control logs of its crawl manager.
 
 
-## C. Discovery, filtering, download and delivery
+## D. Discovery, filtering, download and delivery
 
 **The problem.** Discover items (for example, videos) from many sources, keep only the ones that match the customer's
 filters (language, length, keywords), download each selected file, and deliver the files with their metadata, with a
 monthly volume target. Some sources are huge, and downloads fail often.
 
-![C. Discovery, filtering, download and delivery](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_download_pipeline.png)
+![D. Discovery, filtering, download and delivery](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_download_pipeline.png)
 
 **Components.**
 
 | Component | Built on | Instances | Mode |
 | --- | --- | --- | --- |
-| crawl managers and spiders | as in B | one manager per spider | continuous |
+| crawl managers and spiders | as in C | one manager per spider | continuous |
 | consumers | `IssuerScriptWithSCJobInput` | one per source; 5 for the biggest one | continuous |
 | filters | `IssuerScriptWithFileSystemInput` | one per slot | continuous |
 | deduplicators | `IssuerScriptWithFileSystemInput` | one per slot | continuous |
@@ -137,7 +212,7 @@ monthly volume target. Some sources are huge, and downloads fail often.
 | delivery | `IssuerScriptWithSCJobInput` | one, every 15 minutes | run to completion |
 | keep-alive scheduler, monitor | `BaseScript`, `BaseMonitor` | hourly, daily | run to completion |
 
-**How it works.** Discovery is the loop of B, with one consumer per source instead of a single one. The biggest source
+**How it works.** Discovery is the loop of C, with one consumer per source instead of a single one. The biggest source
 has its slots [split](https://github.com/scrapinghub/shub-workflow/wiki/Closing-the-Loop#one-writer-per-slot) in five,
 each written by its own consumer instance, which takes the jobs whose number modulo five is its own.
 
@@ -164,21 +239,21 @@ source and schedules a seed job. The crawl managers also apply a time of day fac
 every queue between stages is visible, so the governors can act on it.
 
 
-## D. Two-tier discovery and extraction
+## E. Two-tier discovery and extraction
 
 **The problem.** Build datasets of items (for example, products with all their images) where every item must be
 extracted from its own page, because the listings only show a summary. The same items appear in many listings, and
 items keep changing: a new version may have more images than the previous one.
 
-![D. Two-tier discovery and extraction](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_two_tier.png)
+![E. Two-tier discovery and extraction](https://raw.githubusercontent.com/wiki/scrapinghub/shub-workflow/arch_two_tier.png)
 
 **Components.**
 
 | Component | Built on | Instances | Mode |
 | --- | --- | --- | --- |
-| discovery crawl managers and spiders | as in B | one manager per spider | continuous |
+| discovery crawl managers and spiders | as in C | one manager per spider | continuous |
 | discovery consumer | `IssuerScriptWithSCJobInput` that issues nothing | one | continuous |
-| extraction crawl managers and spiders | as in B, fed with leaf seeds | one manager per spider | continuous |
+| extraction crawl managers and spiders | as in C, fed with leaf seeds | one manager per spider | continuous |
 | extraction consumer | `IssuerScriptWithSCJobInput` | one per kind of dataset | continuous |
 | deduplicator | `IssuerScriptWithFileSystemInput` | one per kind of dataset | continuous |
 | reducer | `IssuerScriptWithFileSystemInput` | one, when needed | run to completion |
@@ -214,13 +289,15 @@ data.
 
 | Your problem | Start from |
 | --- | --- |
-| Crawls on demand, each one a unit with its own delivery | A |
-| Continuous discovery of new items, delivered as they are found | B |
-| Items must be selected by customer criteria, and files downloaded | C |
-| Items must be extracted from their own pages, or have versions | D |
+| A fixed set of sites, crawled periodically and delivered each one on its own | A |
+| Crawls on demand, each one a unit with its own delivery | B |
+| Continuous discovery of new items, delivered as they are found | C |
+| Items must be selected by customer criteria, and files downloaded | D |
+| Items must be extracted from their own pages, or have versions | E |
 
-The architectures combine: C and D extend the loop of B, and any of them can include an A-like request flow for
-special crawls, or a weekly graph manager for its reports.
+The architectures combine: D and E extend the loop of C, and any of them can include a B-like request flow for
+special crawls, a weekly graph manager for its reports, or the broken spiders check of A when it runs many spiders
+of its own. And A grows into B when the crawls must be requested on demand instead of run every day.
 
 > **💡 Claude assistance.** shub-workflow ships a [Claude Code](https://claude.com/claude-code)
 > plugin, [`shub-workflow-toolkit`](https://github.com/scrapinghub/shub-workflow/tree/master/plugins/shub-workflow-toolkit),

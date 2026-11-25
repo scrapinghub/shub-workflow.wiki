@@ -3,7 +3,7 @@ digraph G {
   graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
   node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
   edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
-  _background="c 7 -#E07A5F p 4 24 349 279 349 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 333 -1 39 6 -INTAKE c 7 -#E07A5F p 4 359 349 614 349 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 333 -1 165 25 -PER-REQUEST GRAPH MANAGER c 7 -#E07A5F p 4 694 349 949 349 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 333 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 1029 349 1284 349 1284 24 1029 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1039 333 -1 33 5 -STATS c 7 -#E07A5F p 4 1364 349 1619 349 1619 24 1364 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1374 333 -1 85 13 -WEEKLY ALERTS F 13 14 -Helvetica-Bold c 7 -#393C56 T 821 459 0 249 32 -A. Request-driven batch crawling";
+  _background="c 7 -#E07A5F p 4 24 349 279 349 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 333 -1 39 6 -INTAKE c 7 -#E07A5F p 4 359 349 614 349 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 333 -1 165 25 -PER-REQUEST GRAPH MANAGER c 7 -#E07A5F p 4 694 349 949 349 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 333 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 1029 349 1284 349 1284 24 1029 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1039 333 -1 33 5 -STATS c 7 -#E07A5F p 4 1364 349 1619 349 1619 24 1364 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1374 333 -1 85 13 -WEEKLY ALERTS F 13 14 -Helvetica-Bold c 7 -#393C56 T 821 459 0 249 32 -B. Request-driven batch crawling";
 
   // canvas corners, so the background layer is never clipped
   "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];

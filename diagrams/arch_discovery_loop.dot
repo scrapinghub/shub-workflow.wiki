@@ -3,7 +3,7 @@ digraph G {
   graph [fontname="Helvetica", fontsize=11, fontcolor="#393C56"];
   node [fontname="Helvetica", fontsize=10, fontcolor="#393C56"];
   edge [fontname="Helvetica", fontsize=9, fontcolor="#393C56"];
-  _background="c 7 -#E07A5F p 4 24 305 279 305 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 289 -1 92 14 -CRAWL MANAGERS c 7 -#E07A5F p 4 359 305 614 305 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 289 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 694 305 949 305 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 289 -1 52 8 -CONSUMER c 7 -#E07A5F p 4 1299 305 1554 305 1554 24 1299 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1309 289 -1 85 13 -DEDUPLICATORS F 13 14 -Helvetica-Bold c 7 -#393C56 T 789 415 0 273 35 -B. Self-replenishing discovery loop";
+  _background="c 7 -#E07A5F p 4 24 305 279 305 279 24 24 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 34 289 -1 92 14 -CRAWL MANAGERS c 7 -#E07A5F p 4 359 305 614 305 614 24 359 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 369 289 -1 72 11 -SPIDER JOBS c 7 -#E07A5F p 4 694 305 949 305 949 24 694 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 704 289 -1 52 8 -CONSUMER c 7 -#E07A5F p 4 1299 305 1554 305 1554 24 1299 24 F 11 14 -Helvetica-Bold c 7 -#393C56 T 1309 289 -1 85 13 -DEDUPLICATORS F 13 14 -Helvetica-Bold c 7 -#393C56 T 789 415 0 273 35 -C. Self-replenishing discovery loop";
 
   // canvas corners, so the background layer is never clipped
   "__tl" [shape=point, style=invis, width=0.01, pos="0,0"];
