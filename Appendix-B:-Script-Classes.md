@@ -149,7 +149,64 @@ scheduled), `--flow-id`, `--children-tag/-t` (repeatable), `--load-sc-settings`,
 - **Spiders** — `get_canonical_spidername()` (maps spiders sharing a site to a common
   `canonical_name`), `get_project_running_spiders(...)`.
 
-All Scrapy-Cloud-touching calls are wrapped with a retry decorator (`dash_retry_decorator`).
+### Retrying Scrapy Cloud errors
+
+All Scrapy-Cloud-touching calls are wrapped with a retry decorator,
+[`dash_retry_decorator`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/__init__.py),
+so a script survives temporary Scrapy Cloud problems instead of failing. It sorts errors into two
+groups, each retried differently:
+
+- **Temporary errors** (`DASH_TEMPORARY_EXCEPTIONS`): `ServerError` (a 5xx response), and the
+  `requests` errors `ReadTimeout`, `ConnectionError` and `HTTPError`. These are treated as a passing
+  problem, so they are retried for a long time (by default, once a minute for a whole day).
+- **Ambiguous errors** (`DASH_AMBIGUOUS_EXCEPTIONS`): currently `Unauthorized` (a 401 response).
+  Usually this is a real error, such as an API key without access to the project, but Scrapy Cloud
+  also returns it for a short while during an outage. These are retried only a few times, so a real
+  permission error still fails the job quickly.
+
+Any other error, such as `NotFound` or `BadRequest`, is raised at once. The retry counts apply to
+each decorated call separately, and only ambiguous failures count against the ambiguous limit.
+
+The retries are configured with environment variables:
+
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `DASH_RETRY_MAX` | `1440` | max **attempts** of a call, whatever the error. |
+| `DASH_AMBIGUOUS_RETRY_MAX` | `5` | max **retries** of a call after an ambiguous error (`0` disables them). |
+| `DASH_RETRY_WAIT_SECS` | `60` | seconds to wait between attempts. |
+| `DASH_RETRY_LOGGING_LEVEL` | `ERROR` | log level of the message logged before each retry. |
+
+The usual place to set them is the Scrapy Cloud project settings. Your project's `settings.py`
+copies them from there into the environment with
+[`kumo_settings()`](https://github.com/scrapinghub/shub-workflow/blob/master/shub_workflow/utils/__init__.py),
+which returns the project and spider settings of the running Scrapy Cloud job:
+
+```python
+import os
+
+from shub_workflow.utils import kumo_settings
+
+settings_from_kumo = kumo_settings()
+for key in ("DASH_RETRY_MAX", "DASH_AMBIGUOUS_RETRY_MAX", "DASH_RETRY_WAIT_SECS", "DASH_RETRY_LOGGING_LEVEL"):
+    if key in settings_from_kumo:
+        os.environ[key] = settings_from_kumo[key]
+```
+
+This works because the variables are read each time a retry happens, not when shub-workflow is
+imported, and `BaseScript` loads the project settings before it makes any Scrapy Cloud call. The same
+loop is the usual way to pass any other environment variable your project needs, such as API keys.
+
+You can apply the same decorator to your own methods that call the Scrapy Cloud API:
+
+```python
+from shub_workflow.script import BaseScript
+from shub_workflow.utils import dash_retry_decorator
+
+class MyScript(BaseScript):
+    @dash_retry_decorator
+    def read_job_meta(self, jobkey):
+        return self.get_project().jobs.get(jobkey).metadata.get("close_reason")
+```
 
 ### The project-base-mixin pattern
 
