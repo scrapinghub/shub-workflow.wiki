@@ -53,13 +53,14 @@ BaseScript                           (Appendix B)
 2. **auto-discover and run every `check_*` method** (so adding a `check_foo(self, start_limit,
    end_limit)` method registers a new check with no wiring). The built-ins are `check_spiders`,
    `check_scripts_stats`, `check_script_logs`;
-3. `stats_postprocessing(start_limit, end_limit)` — your derived stats;
-4. `run_stats_ratios()` — compute the `stats_ratios`;
-5. `generate_report()` if `--generate-report`;
-6. `run_stats_hooks(start_limit, end_limit)` — fire `stats_hooks`;
-7. `save_stats_to_collection(...)` — persist the stats to a Scrapy Cloud collection if
+3. the **job outcome check** (see [Job outcomes](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#job-outcomes));
+4. `stats_postprocessing(start_limit, end_limit)` — your derived stats;
+5. `run_stats_ratios()` — compute the `stats_ratios`;
+6. `generate_report()` if `--generate-report`;
+7. `run_stats_hooks(start_limit, end_limit)` — fire `stats_hooks`;
+8. `save_stats_to_collection(...)` — persist the stats to a Scrapy Cloud collection if
    `--collection-name` was given (see [Persisting stats to a collection](https://github.com/scrapinghub/shub-workflow/wiki/Appendix-F:-Monitor-Classes#persisting-stats-to-a-collection));
-8. `upload_stats()`, `print_stats()`, then `close()` (which sends queued alerts).
+9. `upload_stats()`, `print_stats()`, then `close()` (which sends queued alerts).
 
 All aggregated values live in `self.stats` (the Scrapy stats collector). When `--flow-id` is set (or
 the monitor is scheduled by a graph manager, inheriting its flow id), the checks only consider jobs
@@ -80,6 +81,9 @@ The monitor is mostly **declarative** — set these on your subclass:
 | `stats_hooks` | `((stat_regex, method_name), …)` | call a method when a stat matches (see below). |
 | `report_table` | `tuple[tuple[str, …], …]` | header row + data rows for `generate_report()`. |
 | `additional_projects` | `tuple[int, …]` | also scan these project ids (multi-project setups). |
+| `max_abnormal_outcome_ratio` | `float \| None` | job outcome check threshold (see Job outcomes). Default `0.0`; `None` disables. |
+| `max_abnormal_outcome_ratio_per_job` | `{name_regex: float \| None}` | per spider/script overrides of the threshold. |
+| `normal_close_reasons` | `tuple[str, ...]` | close reasons counted as a normal outcome. Default `("finished",)`. |
 | `default_subject` | `str` | default alert subject (`AlertSenderMixin`; `--subject` overrides). |
 
 `BASE_TARGET_SPIDER_STATS` (always aggregated from spiders): `downloader/response_status_count/`,
@@ -91,17 +95,50 @@ The monitor is mostly **declarative** — set these on your subclass:
 
 | Member | Purpose |
 | --- | --- |
-| `check_spiders(start, end)` | scan finished jobs of `target_spider_classes` spiders; call `spider_job_hook(jobdict)` then `aggregate_spider_stats`. |
+| `check_spiders(start, end)` | scan finished jobs of `target_spider_classes` spiders; call `spider_job_hook(jobdict)` then `aggregate_spider_stats`. It also counts the close reason of **every** finished job in the window (spiders and scripts) for the job outcome check. |
 | `check_scripts_stats(start, end)` | aggregate `target_script_stats` from finished script jobs; calls `script_job_hook(jobdict)`. |
 | `check_script_logs(start, end)` | aggregate `target_script_logs` from running+finished script jobs' logs. |
 | `check_<name>(self, start, end)` | **your own** check — auto-discovered and run; use for filesystem counts, API quotas, etc. |
 | `spider_job_hook(jobdict)` / `script_job_hook(jobdict)` | *override* — per-job custom aggregation. |
 | `stats_postprocessing(start, end)` | *override* — derive stats after all checks. |
 | `aggregate_spider_stats(jobdict, prefix="")` | the aggregation primitive (override to customize). |
+| `abnormal_outcome_hook(start, end, name, total, abnormal, threshold)` | *override* — reaction to a spider/script above its abnormal outcome threshold; default appends an alert. |
 
 **`stats_hooks`** map a stat regex to a method called as
 `hook(start_limit, end_limit, value, *regex_groups)` — one extra arg per regex group. Typical use is
 to compare `value` against a threshold and `self.append_message(...)` an alert.
+
+## Job outcomes
+
+A job that ends with a close reason other than `finished` — `memusage_exceeded`, `cancelled`,
+`failed`, `shutdown`, … — usually means lost work that no per-job monitor reports (a job killed for
+memory may not even run its Spidermon monitors). After every `check_*` method, the monitor computes,
+for each spider and script with finished jobs in the window, the ratio of those whose close reason is
+not in `normal_close_reasons`, and calls `abnormal_outcome_hook()` — by default an alert like
+
+```
+deviantart: 7 of 24 finished jobs (29.2%) ended abnormally (memusage_exceeded: 7). Max allowed: 0.0%.
+```
+
+when the ratio is above the job's threshold. The threshold is `max_abnormal_outcome_ratio` (default
+`0.0`, so any abnormal job alerts; `None` disables the check), unless an entry of
+`max_abnormal_outcome_ratio_per_job` matches the job name first. Its keys are regexes matched in full
+against the spider name or the script name (`py:deliver.py`); jobs from `additional_projects` are named
+`<project_id>/<name>`:
+
+```python
+class Monitor(SlackMixin, BaseMonitor):
+    max_abnormal_outcome_ratio_per_job = {
+        r"py:crawlmanager\.py": None,      # restarted by design: cancelled jobs are expected
+        r"heavy_spider": 0.05,             # tolerate up to 5%
+        r"857827/.*": 0.1,                 # every job of an additional project
+    }
+```
+
+For names with abnormal jobs it also emits `job_outcomes/<name>/total`,
+`job_outcomes/<name>/abnormal/<close_reason>` and `job_outcomes/<name>/abnormal_ratio`. The outcomes
+are counted during `check_spiders`' scan, so a subclass overriding `check_spiders` must call
+`super()` to keep the check working.
 
 ## Stat ratios
 
